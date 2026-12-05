@@ -146,7 +146,8 @@ class GameState:
             self.player_states.append(self.player_states.pop(0))
             _LOGGER.info(f"New turn order: {', '.join([player_state.player.name() for player_state in self.player_states])}")
 
-            # Reset bird tray
+            # Reset bird tray (the old cards go to the discard pile)
+            self.discarded_birds.extend(self.bird_tray)
             self.bird_tray = []
             self.refill_bird_tray()
 

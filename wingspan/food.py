@@ -92,13 +92,14 @@ class Birdfeeder:
     def gain_all_matching(self, player: Player, food: Food) -> int:
         if self.can_reset():
             if not self.dice[0].meets_restriction([food]):
+                # nothing to take, so reroll for free
                 self.reset()
-                self.gain_all_matching(player, food)
+                return self.gain_all_matching(player, food)
             
             # Take what you have or try to reroll for more?
             if player.decide(f"Gain {len(self.dice)} {food.name} or reset?", [f"Gain {len(self.dice)}", "RESET"]) == "RESET":
                 self.reset()
-                self.gain_all_matching(player, food)
+                return self.gain_all_matching(player, food)
 
         num_gained = 0
         for die in list(self.dice):
@@ -110,7 +111,6 @@ class Birdfeeder:
             self.reset()
 
         return num_gained
-
 
 
 class FoodCost(ABC):

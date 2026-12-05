@@ -80,6 +80,7 @@ class Board:
         selected_bird_name = player.decide_if_multiple("Choose a bird to discard an egg from", list(birds_with_eggs.keys()))
         _LOGGER.info(f"{player.name()} discards an egg from {selected_bird_name}")
         birds_with_eggs[selected_bird_name].eggs -= 1
+        return True
 
     def disable_pink_abilities(self):
         for bird_state in self.all_birds():

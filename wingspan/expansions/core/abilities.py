@@ -235,7 +235,7 @@ class GainFoodIfAvailable(Ability):
 
     def description(self) -> str:
         food_str = 'food' if self.restriction is None else '/'.join(food.name for food in self.restriction)
-        desc = f"WHEN ACTIVATED: Gain 1 {food_str} from the birdfeeder{'' if self.restriction is None else ', if available.'}."
+        desc = f"WHEN ACTIVATED: Gain 1 {food_str} from the birdfeeder{'' if self.restriction is None else ', if available'}."
         if self.option_to_cache:
             desc += " You may cache it on this bird."
         return desc
