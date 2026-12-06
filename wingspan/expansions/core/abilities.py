@@ -431,7 +431,7 @@ class BenefitForSmallest(Ability):
         action_desc = {
             Habitat.FOREST: "gain 1 food from the birdfeeder",
             Habitat.WETLANDS: "draw 1 bird card",
-        }
+        }[self.habitat]
         return f"WHEN ACTIVATED: Player(s) with the fewest birds in their {self.habitat.name} {action_desc}."
 
     def ability_color(self) -> AbilityColor:
