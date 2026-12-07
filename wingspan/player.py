@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 
 if ty.TYPE_CHECKING:
     from wingspan.bird import Bird
+    from wingspan.game import PlayerView
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,8 +39,13 @@ class Player(ABC):
     def receive_whisper(self, message: str):
         """A user player should hear this message but bots won't care"""
 
+    def set_game_view_handle(self, view_handle: ty.Callable[[Player], PlayerView]):
+        """If the player wants to look at the games state they should record it here"""
 
 class TerminalUser(Player):
+    def __init__(self):
+        self.view_handle = None
+
     def name(self) -> str:
         return "Player"
 
@@ -57,3 +63,6 @@ class TerminalUser(Player):
 
     def receive_whisper(self, message):
         _LOGGER.info(message)
+
+    def set_game_view_handle(self, view_handle):
+        self.view_handle = view_handle

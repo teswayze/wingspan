@@ -98,6 +98,17 @@ class Board:
 
 
 @dataclass
+class PublicPlayerState:
+    food: list[Food]
+    num_birds_in_hand: int
+    num_bonus_cards: int
+    board: Board
+    actions_left: int
+    end_of_round_scores: list[int]
+    end_of_turn_discards: int
+
+
+@dataclass
 class PlayerState:
     player: Player
     food: list[Food]
@@ -107,6 +118,17 @@ class PlayerState:
     actions_left: int = 8
     end_of_round_scores: list[int] = field(default_factory=list)
     end_of_turn_discards: int = 0
+
+    def public(self) -> PublicPlayerState:
+        return PublicPlayerState(
+            food=self.food,
+            num_birds_in_hand=len(self.birds_in_hand),
+            num_bonus_cards=len(self.bonus_cards),
+            board=self.board,
+            actions_left=self.actions_left,
+            end_of_round_scores=self.end_of_round_scores,
+            end_of_turn_discards=self.end_of_turn_discards,
+        )
 
     def can_play_bird(self, bird: Bird) -> bool:
         return bird.food_cost.can_pay(self.food) and self.board.can_play(bird.habitats)

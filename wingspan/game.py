@@ -5,13 +5,25 @@ from dataclasses import dataclass, field
 
 from wingspan.ability import Trigger
 from wingspan.bird import Bird, Habitat
-from wingspan.board import PlayerState
+from wingspan.board import PlayerState, PublicPlayerState
 from wingspan.bonus import BonusCard
 from wingspan.food import Birdfeeder, Food
 from wingspan.goal import EndOfRoundGoal, GoalBoardColor
 from wingspan.player import Player
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class PlayerView:
+    bird_tray: list[Bird]
+    birdfeeder: Birdfeeder
+    end_of_round_goals: list[EndOfRoundGoal]
+    current_round: int
+    goal_board_color: GoalBoardColor
+    discarded_birds: list[Bird]
+    own_player_state: PlayerState
+    other_player_states: list[PublicPlayerState]
 
 
 @dataclass
@@ -72,6 +84,19 @@ class GameState:
 
         return all_players
 
+    def view_from_perspective(self, player: Player) -> PlayerView:
+        player_state = next(ps for ps in self.player_states if ps.player is player)
+        own, *others = self.player_order_starting_with(player_state)
+        return PlayerView(
+            bird_tray=self.bird_tray,
+            birdfeeder=self.birdfeeder,
+            end_of_round_goals=self.end_of_round_goals,
+            current_round=self.current_round,
+            goal_board_color=self.goal_board_color,
+            discarded_birds=self.discarded_birds,
+            own_player_state=own,
+            other_player_states=[other.public() for other in others],
+        )
 
     def setup(self, players: list[Player], expansion_sets: list[ty.types.ModuleType], goal_board_color: GoalBoardColor):
         self.discarded_birds = []
@@ -90,7 +115,12 @@ class GameState:
         self.bonus_deck = [bonus_card for expansion_set in expansion_sets for bonus_card in expansion_set.BONUS_CARDS]
         random.shuffle(self.bonus_deck)
 
-        self.player_states: list[PlayerState] = []
+        for player in players:
+            player.set_game_view_handle(self.view_from_perspective)
+
+        all_player_states = []
+        all_discarded_birds = []
+        log_lines = []
         for player in players:
             food = [Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE]
             bird_cards = [self.draw_bird_from_deck() for _ in range(5)]
@@ -118,12 +148,17 @@ class GameState:
                     discarded_bonus_cards.append(bc_to_discard)
 
             discard_names = [bird.name for bird in discarded_birds] + [bc.name for bc in discarded_bonus_cards]
-            _LOGGER.info(
+            log_lines.append(
                 f"{player.name()} starts with {len(bird_cards)} bird cards and {'+'.join([f.name for f in food])}, "
                 f"discarding:\n\t{'\n\t'.join(discard_names)}"
             )
-            self.player_states.append(PlayerState(player=player, food=food, birds_in_hand=bird_cards, bonus_cards=bonus_cards))
-            self.discarded_birds.extend(discarded_birds)
+            all_player_states.append(PlayerState(player=player, food=food, birds_in_hand=bird_cards, bonus_cards=bonus_cards))
+            all_discarded_birds.extend(discarded_birds)
+
+        for line in log_lines:
+            _LOGGER.info(line)
+        self.player_states = all_player_states
+        self.discarded_birds = all_discarded_birds        
 
         random.shuffle(self.player_states)
         _LOGGER.info(f"Player order: {', '.join([player_state.player.name() for player_state in self.player_states])}")
