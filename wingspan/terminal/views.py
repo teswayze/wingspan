@@ -54,24 +54,27 @@ def render_resources(view: PlayerView) -> str:
         (
             f"{own.player.name()} (you)", _food_summary(own.food), len(own.birds_in_hand), len(own.bonus_cards),
             own.actions_left, own.end_of_round_scores,
+            own.board.num_eggs(), own.board.num_cached(), own.board.num_tucked(),
         ),
     ]
     rows += [
         (
             other.name, _food_summary(other.food), other.num_birds_in_hand, other.num_bonus_cards,
-            other.actions_left, other.end_of_round_scores,
+            other.actions_left, other.end_of_round_scores, 
+            other.board.num_eggs(), other.board.num_cached(), other.board.num_tucked(),
         )
         for other in view.other_player_states
     ]
 
     lines = [_heading("Resources")]
-    for name, food, birds, bonus, actions, scores in rows:
+    for name, food, birds, bonus, actions, scores, eggs, cached, tucked in rows:
         goals = f"{sum(scores)} ({'+'.join(str(s) for s in scores)})" if scores else "0"
         lines.append(
             f"{name}\n"
             f"    Food: {food}\n"
             f"    Hand: {birds} bird card{'s' if birds != 1 else ''}, {bonus} bonus card{'s' if bonus != 1 else ''}\n"
-            f"    Actions left: {actions}    Goal points so far: {goals}"
+            f"    Actions left: {actions}    Goal points so far: {goals}\n"
+            f"    Eggs: {eggs}    Cached: {cached}    Tucked: {tucked}"
         )
     return "\n".join(lines)
 
@@ -118,6 +121,7 @@ def render_hand(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
         lines.append("(none)")
     for card in own.bonus_cards:
         lines.append(f"{card.name} (currently worth {card.score(own)} points)\n{card.description()}")
+        lines.append("")
     return "\n".join(lines)
 
 

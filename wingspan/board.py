@@ -39,6 +39,12 @@ class Board:
     def num_eggs(self) -> int:
         return sum(bird_state.eggs for bird_state in self.all_birds())
 
+    def num_tucked(self) -> int:
+        return sum(bird_state.tucked_cards for bird_state in self.all_birds())
+
+    def num_cached(self) -> int:
+        return sum(bird_state.cached_food for bird_state in self.all_birds())
+
     def can_play(self, habitat_list: list[Habitat]) -> bool:
         egg_count = self.num_eggs()
         for habitat in habitat_list:
@@ -110,6 +116,12 @@ class PublicPlayerState:
 
 
 @dataclass
+class SetupDiscards:
+    birds: list[Bird]
+    bonus_card: BonusCard
+
+
+@dataclass
 class PlayerState:
     player: Player
     food: list[Food]
@@ -131,6 +143,32 @@ class PlayerState:
             end_of_round_scores=self.end_of_round_scores,
             end_of_turn_discards=self.end_of_turn_discards,
         )
+
+    def setup(self) -> SetupDiscards:
+        discarded_birds = []
+        discarded_bonus_card = None
+
+        while len(self.food) + len(self.birds_in_hand) > 5 or len(self.bonus_cards) > 1:
+            options = []
+            if len(self.food) + len(self.birds_in_hand) > 5:
+                options += [f.name for f in self.food] + [bird.name for bird in self.birds_in_hand]
+            if len(self.bonus_cards) > 1:
+                options += [card.name for card in self.bonus_cards]
+            decision = self.player.decide("Discard until you have 5 food + birds and 1 bonus card", options)
+
+            if decision in [f.name for f in self.food]:
+                self.food.remove(Food[decision])
+            elif decision in [bird.name for bird in self.birds_in_hand]:
+                bird_to_discard = next(bird for bird in self.birds_in_hand if bird.name == decision)
+                self.birds_in_hand.remove(bird_to_discard)
+                discarded_birds.append(bird_to_discard)
+            elif decision in [card.name for card in self.bonus_cards]:
+                bc_to_discard = next(card for card in self.bonus_cards if card.name == decision)
+                self.bonus_cards.remove(bc_to_discard)
+                discarded_bonus_card = bc_to_discard
+
+        return SetupDiscards(discarded_birds, discarded_bonus_card)
+
 
     def can_play_bird(self, bird: Bird) -> bool:
         return bird.food_cost.can_pay(self.food) and self.board.can_play(bird.habitats)
@@ -332,11 +370,11 @@ class PlayerState:
         _LOGGER.info(f"Egg points: {eggs}")
         total += eggs
 
-        tucked_cards = sum(bird_state.tucked_cards for bird_state in self.board.all_birds())
+        tucked_cards = self.board.num_tucked()
         _LOGGER.info(f"Tucked cards: {tucked_cards}")
         total += tucked_cards
 
-        cached_foods = sum(bird_state.cached_food for bird_state in self.board.all_birds())
+        cached_foods = self.board.num_cached()
         _LOGGER.info(f"Cached foods: {cached_foods}")
         total += cached_foods
 

@@ -115,50 +115,24 @@ class GameState:
         self.bonus_deck = [bonus_card for expansion_set in expansion_sets for bonus_card in expansion_set.BONUS_CARDS]
         random.shuffle(self.bonus_deck)
 
+        self.player_states = []
         for player in players:
             player.set_game_view_handle(self.view_from_perspective)
-
-        all_player_states = []
-        all_discarded_birds = []
-        log_lines = []
-        for player in players:
-            food = [Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE]
-            bird_cards = [self.draw_bird_from_deck() for _ in range(5)]
-            bonus_cards = [self.bonus_deck.pop() for _ in range(2)]
-
-            discarded_birds = []
-            discarded_bonus_cards = []
-            while len(food) + len(bird_cards) > 5 or len(bonus_cards) > 1:
-                options = []
-                if len(food) + len(bird_cards) > 5:
-                    options += [f.name for f in food] + [bird.name for bird in bird_cards]
-                if len(bonus_cards) > 1:
-                    options += [card.name for card in bonus_cards]
-                decision = player.decide("Discard until you have 5 food + birds and 1 bonus card", options)
-
-                if decision in [f.name for f in food]:
-                    food.remove(Food[decision])
-                elif decision in [bird.name for bird in bird_cards]:
-                    bird_to_discard = next(bird for bird in bird_cards if bird.name == decision)
-                    bird_cards.remove(bird_to_discard)
-                    discarded_birds.append(bird_to_discard)
-                elif decision in [card.name for card in bonus_cards]:
-                    bc_to_discard = next(card for card in bonus_cards if card.name == decision)
-                    bonus_cards.remove(bc_to_discard)
-                    discarded_bonus_cards.append(bc_to_discard)
-
-            discard_names = [bird.name for bird in discarded_birds] + [bc.name for bc in discarded_bonus_cards]
-            log_lines.append(
-                f"{player.name()} starts with {len(bird_cards)} bird cards and {'+'.join([f.name for f in food])}, "
-                f"discarding:\n\t{'\n\t'.join(discard_names)}"
+            self.player_states.append(
+                PlayerState(
+                    player=player, 
+                    food=[Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE], 
+                    birds_in_hand=[self.draw_bird_from_deck() for _ in range(5)], 
+                    bonus_cards=[self.bonus_deck.pop() for _ in range(2)],
+                )
             )
-            all_player_states.append(PlayerState(player=player, food=food, birds_in_hand=bird_cards, bonus_cards=bonus_cards))
-            all_discarded_birds.extend(discarded_birds)
 
-        for line in log_lines:
-            _LOGGER.info(line)
-        self.player_states = all_player_states
-        self.discarded_birds = all_discarded_birds        
+        discards = [ps.setup() for ps in self.player_states]
+
+        for ps, disc in zip(self.player_states, discards):
+            _LOGGER.info(f"{ps.player.name()} starts with {', '.join(f.name for f in ps.food)} and {len(ps.birds_in_hand)} birds")
+            _LOGGER.info(f'{ps.player.name()} discarded {', '.join([disc.bonus_card.name] + [b.name for b in disc.birds])}')
+            self.discarded_birds.extend(disc.birds)   
 
         random.shuffle(self.player_states)
         _LOGGER.info(f"Player order: {', '.join([player_state.player.name() for player_state in self.player_states])}")

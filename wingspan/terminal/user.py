@@ -18,6 +18,7 @@ class TerminalUser(Player):
         "\tboard <player>: Look at another player's board\n"
         "\thand: Look at your bird cards and bonus cards\n"
         "\tdiscard: See the discard pile\n"
+        "\tprompt: Show the decision prompt and options again\n"
         "\thelp: Show this message"
     )
 
@@ -27,15 +28,22 @@ class TerminalUser(Player):
     def name(self) -> str:
         return "Player"
 
-    def decide(self, prompt: str, options: list[str]) -> str:
-        print()
+    def show_prompt_and_options(self, prompt: str, options: list[str]) -> str:
         print(prompt)
         for i, opt in enumerate(options):
             print(f'{i+1} {opt}')
         print("\nEnter the number corresponding to your choice, or type 'help' for more options")
 
+    def decide(self, prompt: str, options: list[str]) -> str:
+        print()
+        self.show_prompt_and_options(prompt, options)
+
         while True:
             response = input().strip()
+            if response.lower() == "prompt":
+                self.show_prompt_and_options(prompt, options)
+                continue
+
             try:
                 return options[int(response) - 1]
             except (ValueError, IndexError):
