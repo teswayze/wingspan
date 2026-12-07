@@ -53,13 +53,30 @@ class TerminalUser(Player):
         print(prompt)
         for i, opt in enumerate(options):
             print(f'{i+1} {opt}')
+        instruction = "Enter the number corresponding to your choice, or type 'help' for more options"
+        print()
 
-        response = input()
-        try:
-            return options[int(response) - 1]
-        except (ValueError, IndexError):
-            print('Invalid response! Please enter the number corresponding to your choice')
-            return self.decide(prompt, options)
+        while True:
+            response = input()
+
+            if response == "help":
+                print(
+                    "Available commands:\n"
+                    "\tcommon: Show the bird tray, birdfeeder, and end of round goals\n"
+                    "\tresource: See what resources all players have, including yourslef\n"
+                    "\tboard: Look at your own board\n"
+                    "\tboard <player>: Look at another player's board\n"
+                    "\thand: Look at your bird cards and bonus cards"
+                )
+
+            # Claude help me out with the other ones please
+
+            else:
+                try:
+                    return options[int(response) - 1]
+                except (ValueError, IndexError):
+                    print(f"Invalid response! {instruction}")
+                    return self.decide(prompt, options)
 
     def receive_whisper(self, message):
         _LOGGER.info(message)

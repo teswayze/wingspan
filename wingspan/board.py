@@ -99,6 +99,7 @@ class Board:
 
 @dataclass
 class PublicPlayerState:
+    name: str
     food: list[Food]
     num_birds_in_hand: int
     num_bonus_cards: int
@@ -121,6 +122,7 @@ class PlayerState:
 
     def public(self) -> PublicPlayerState:
         return PublicPlayerState(
+            name=self.player.name(),
             food=self.food,
             num_birds_in_hand=len(self.birds_in_hand),
             num_bonus_cards=len(self.bonus_cards),
