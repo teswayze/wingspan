@@ -320,6 +320,16 @@ def test_play_additional_bird_needs_an_affordable_bird_for_the_habitat():
     assert ability.can_activate(player, state, game)
 
 
+def test_play_additional_bird_needs_an_egg_to_pay_for_the_second_bird():
+    game, [state] = scene()
+    ability = ab.PlayAdditionalBird()
+    player = place(state, F, make_bird(ability=ability))
+    hand(state, make_bird(habitats=[F]))  # a second forest bird costs an egg
+    assert not ability.can_activate(player, state, game)
+    player.eggs = 1
+    assert ability.can_activate(player, state, game)
+
+
 def test_play_additional_bird_needs_room_in_the_habitat():
     game, [state] = scene()
     ability = ab.PlayAdditionalBird()
@@ -373,6 +383,15 @@ def test_repeat_needs_another_power_in_the_habitat_that_can_be_activated():
     hand(state, "CARD")
     assert ability.can_activate(repeater, state, game)
     assert ability.repeatable_birds(repeater, state, game) == [stuck]
+
+
+def test_repeat_never_repeats_another_repeater():
+    game, [state] = scene()
+    ability = ab.RepeatBrownPower(hunt_only=False)
+    mine = host(state, ability)
+    other = host(state, ab.RepeatBrownPower(hunt_only=False))
+    assert not ability.can_activate(mine, state, game)
+    assert not other.bird.ability.can_activate(other, state, game)
 
 
 def test_repeat_ignores_powers_in_other_habitats():

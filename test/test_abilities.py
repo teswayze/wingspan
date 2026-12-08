@@ -91,13 +91,6 @@ def test_lay_egg_on_this_bird():
     assert (bird_state.eggs, other.eggs) == (1, 0)
 
 
-def test_lay_egg_on_this_bird_respects_the_nest_size():
-    game, [state], _ = scene()
-    bird_state = place(state, F, make_bird(nest_size=2), eggs=2)
-    ab.LayEggOnThisBird().activate(bird_state, state, game)
-    assert bird_state.eggs == 2
-
-
 def test_all_players_lay_on_nest_gives_the_active_player_a_second_egg_on_a_different_bird():
     game, [p0, p1, p2], [pl0, pl1, pl2] = scene(("A1", "A3"), (), ("C2",))
     a1, a2, a3 = (place(p0, F, make_bird(f"A{i}", nest=BOWL)) for i in (1, 2, 3))
@@ -144,12 +137,6 @@ def test_tuck_and_draw_tucks_the_chosen_card_then_draws_one():
     assert names(state.birds_in_hand) == ["H1", "DECK-0"]
 
 
-def test_tuck_and_draw_does_nothing_without_a_card_to_tuck():
-    game, [state], _ = scene()
-    bird_state = run(ab.TuckAndDraw(), state, game)
-    assert bird_state.tucked_cards == 0 and state.birds_in_hand == []
-
-
 def test_discard_food_tuck_two_pays_food_and_tucks_from_the_deck():
     game, [state], _ = scene()
     state.food = [S, W]
@@ -160,25 +147,12 @@ def test_discard_food_tuck_two_pays_food_and_tucks_from_the_deck():
     assert state.birds_in_hand == []
 
 
-def test_discard_food_tuck_two_needs_the_right_food():
-    game, [state], _ = scene()
-    state.food = [W]
-    bird_state = run(ab.DiscardFoodTuckTwo(S), state, game)
-    assert state.food == [W] and bird_state.tucked_cards == 0 and len(game.bird_deck) == 40
-
-
 def test_tuck_and_lay_egg_on_this_bird():
     game, [state], _ = scene()
     hand(state, "H")
     bird_state = run(ab.TuckAndLayEggOnThis(), state, game, bird=make_bird(nest_size=2))
     assert (bird_state.tucked_cards, bird_state.eggs) == (1, 1)
     assert state.birds_in_hand == []
-
-
-def test_tuck_and_lay_egg_on_this_bird_without_a_card_lays_nothing():
-    game, [state], _ = scene()
-    bird_state = run(ab.TuckAndLayEggOnThis(), state, game, bird=make_bird(nest_size=2))
-    assert (bird_state.tucked_cards, bird_state.eggs) == (0, 0)
 
 
 def test_tuck_and_lay_egg_on_this_bird_with_a_full_nest_still_tucks():
@@ -197,13 +171,6 @@ def test_tuck_and_lay_egg_on_any_bird():
     assert bird_state.tucked_cards == 1 and other.eggs == 1
 
 
-def test_tuck_and_lay_egg_on_any_bird_without_a_card_lays_nothing():
-    game, [state], _ = scene()
-    other = place(state, F, make_bird("OTHER"))
-    run(ab.TuckAndLayEggOnAnyBird(), state, game)
-    assert other.eggs == 0
-
-
 def test_tuck_then_gain_a_fixed_food():
     game, [state], _ = scene()
     hand(state, "H")
@@ -217,12 +184,6 @@ def test_tuck_then_gain_a_choice_of_food():
     run(ab.TuckThenGain([S, FI]), state, game)
     assert state.food == [FI]
     assert player.log[0][1] == ["SEED", "FISH"]
-
-
-def test_tuck_then_gain_needs_a_card_to_tuck():
-    game, [state], _ = scene()
-    run(ab.TuckThenGain([S]), state, game)
-    assert state.food == []
 
 
 # ---------------------------------------------------------------------------
@@ -356,19 +317,6 @@ def test_eat_eggs_trades_an_egg_from_another_bird_for_food():
     assert player.log[0][1] == ["WORM", "SEED", "FRUIT", "FISH", "MOUSE"]
 
 
-def test_eat_eggs_cannot_use_its_own_eggs():
-    game, [state], _ = scene()
-    bird_state = run(ab.EatEggs(2), state, game, bird=make_bird(nest_size=3), eggs=2)
-    assert bird_state.eggs == 2 and state.food == []
-
-
-def test_eat_eggs_does_nothing_without_eggs():
-    game, [state], _ = scene()
-    place(state, F, make_bird("OTHER"))
-    run(ab.EatEggs(1), state, game)
-    assert state.food == []
-
-
 def test_birdfeeder_draft_lets_everyone_take_a_die_starting_with_the_chosen_player():
     journal = []
     game, [p0, p1, p2], _ = scene(("P1", "WORM"), ("FISH",), ("SEED",), journal=journal)
@@ -412,12 +360,6 @@ def test_trade_food_chooses_which_food_to_give():
     assert sorted(f.name for f in state.food) == ["MOUSE", "SEED", "WORM"]
 
 
-def test_trade_food_without_food_does_nothing():
-    game, [state], _ = scene()
-    run(ab.TradeFood(), state, game)
-    assert state.food == []
-
-
 # ---------------------------------------------------------------------------
 # Cards
 # ---------------------------------------------------------------------------
@@ -443,12 +385,6 @@ def test_discard_egg_to_draw_two():
     run(ab.DiscardEggDrawTwo(), state, game)
     assert egg_bird.eggs == 0
     assert names(state.birds_in_hand) == ["DECK-0", "DECK-1"]
-
-
-def test_discard_egg_to_draw_two_needs_an_egg():
-    game, [state], _ = scene()
-    run(ab.DiscardEggDrawTwo(), state, game)
-    assert state.birds_in_hand == []
 
 
 @pytest.mark.parametrize("num_drawn", [1, 2])
@@ -506,15 +442,6 @@ def test_move_if_rightmost_goes_to_the_far_end_of_the_new_row():
     assert state.board.rows[WET] == [first, mover]
 
 
-def test_move_if_rightmost_does_nothing_if_another_bird_is_to_the_right():
-    game, [state], _ = scene()
-    mover = place(state, F, make_bird("MOVER", habitats=[F, G, WET]))
-    right = place(state, F, make_bird("RIGHT"))
-    ab.MoveIfRightmost().activate(mover, state, game)
-    assert state.board.rows[F] == [mover, right]
-    assert state.board.rows[G] == []
-
-
 def test_move_if_rightmost_cannot_move_into_a_full_habitat():
     game, [state], _ = scene()
     for _ in range(5):
@@ -522,16 +449,6 @@ def test_move_if_rightmost_cannot_move_into_a_full_habitat():
     mover = place(state, F, make_bird("MOVER", habitats=[F, G, WET]))
     ab.MoveIfRightmost().activate(mover, state, game)  # only wetlands is open, so no decision
     assert state.board.rows[WET] == [mover]
-
-
-def test_move_if_rightmost_stays_put_when_every_other_habitat_is_full():
-    game, [state], _ = scene()
-    for habitat in (G, WET):
-        for _ in range(5):
-            place(state, habitat)
-    mover = place(state, F, make_bird("MOVER", habitats=[F, G, WET]))
-    ab.MoveIfRightmost().activate(mover, state, game)
-    assert state.board.rows[F] == [mover]
 
 
 # ---------------------------------------------------------------------------
@@ -567,18 +484,6 @@ def test_repeat_brown_power_lets_the_player_choose_among_brown_powers_only():
     assert state.food == [S] and x.cached_food == 0
 
 
-def test_repeat_brown_power_with_nothing_to_repeat_does_nothing():
-    game, [state], _ = scene()
-    place(state, F, make_bird("WHITE", ability=ab.NoAbility()))
-    run(ab.RepeatBrownPower(hunt_only=False), state, game)
-
-
-def test_repeat_brown_power_never_repeats_another_repeater():
-    game, [state], _ = scene()
-    other_repeater = place(state, F, make_bird("R2", ability=ab.RepeatBrownPower(hunt_only=False)))
-    ab.RepeatBrownPower(hunt_only=False).activate(other_repeater, state, game)  # would recurse forever if it could
-
-
 def test_two_repeaters_in_one_habitat_do_not_recurse(monkeypatch):
     game, [state], _ = scene()
     game.birdfeeder.dice = [FoodDie.WORM] * 4
@@ -601,18 +506,13 @@ def test_repeat_hunt_power_only_repeats_predators(monkeypatch):
 
 def test_repeat_hunt_power_offers_every_predator_in_the_habitat():
     game, [state], [player] = scene(("BIRD-HUNTER",))
+    game.birdfeeder.dice = [FoodDie.WORM] * 4  # a food hunt needs a die outside the feeder
     game.bird_deck.append(make_bird("TOP", wingspan=10))
     place(state, F, make_bird("FOOD-HUNTER", ability=ab.HuntForFood(FI)))
     bird_hunter = place(state, F, make_bird("BIRD-HUNTER", ability=ab.HuntForBird(50)))
     run(ab.RepeatBrownPower(hunt_only=True), state, game)
     assert player.log[0][1] == ["FOOD-HUNTER", "BIRD-HUNTER"]
     assert bird_hunter.tucked_cards == 1
-
-
-def test_repeat_hunt_power_with_no_predator_does_nothing():
-    game, [state], _ = scene()
-    place(state, F, make_bird("X", ability=ab.CacheFromSupply(FI)))
-    run(ab.RepeatBrownPower(hunt_only=True), state, game)
 
 
 # ---------------------------------------------------------------------------
@@ -709,14 +609,6 @@ def test_play_additional_bird_pays_the_birds_food_cost():
     run(ab.PlayAdditionalBird(), state, game)
     assert state.food == [W]
     assert len(state.board.rows[F]) == 2
-
-
-def test_play_additional_bird_needs_a_legal_play():
-    game, [state], _ = scene()
-    hand(state, make_bird("NO-EGGS", ability=BrownNoop()))  # second forest bird needs an egg
-    run(ab.PlayAdditionalBird(), state, game)
-    assert names(state.birds_in_hand) == ["NO-EGGS"]
-    assert len(state.board.rows[F]) == 1
 
 
 def test_gain_all_matching_food_from_the_feeder():

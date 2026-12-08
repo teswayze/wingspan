@@ -131,11 +131,11 @@ def test_lay_egg_offers_every_bird_with_room():
     assert sorted(player.log[0][1]) == ["A", "B"]
 
 
-def test_discard_egg_removes_one_egg_from_the_chosen_bird_and_reports_success():
+def test_discard_egg_removes_one_egg_from_the_chosen_bird():
     _, state, player = solo("A")
     a = place(state, F, make_bird("A"), eggs=2)
     b = place(state, F, make_bird("B"), eggs=1)
-    assert state.board.discard_egg(player) is True
+    state.board.discard_egg(player)
     assert (a.eggs, b.eggs) == (1, 1)
 
 
@@ -148,11 +148,19 @@ def test_discard_egg_only_offers_birds_with_eggs():
     assert sorted(player.log[0][1]) == ["B", "C"]
 
 
-def test_discard_egg_with_conditions_that_exclude_every_egg_fails_without_changing_anything():
+def test_discard_egg_asserts_when_no_egg_qualifies():
     _, state, player = solo()
     a = place(state, F, make_bird("A"), eggs=1)
-    assert state.board.discard_egg(player, lambda bs: bs is not a) is False
+    with pytest.raises(AssertionError):
+        state.board.discard_egg(player, lambda bs: bs is not a)
     assert a.eggs == 1
+
+
+def test_discard_egg_asserts_when_there_are_no_eggs():
+    _, state, player = solo()
+    place(state, F, make_bird("A"))
+    with pytest.raises(AssertionError):
+        state.board.discard_egg(player)
 
 
 def test_num_eggs_and_all_birds_span_every_row():
@@ -301,15 +309,16 @@ def test_tuck_from_hand_moves_a_card_behind_the_bird():
     _, state, _ = solo("B")
     hand(state, "A", "B")
     bird_state = place(state, F)
-    assert state.tuck_from_hand(bird_state) is True
+    state.tuck_from_hand(bird_state)
     assert names(state.birds_in_hand) == ["A"]
     assert bird_state.tucked_cards == 1
 
 
-def test_tuck_from_an_empty_hand_does_nothing():
+def test_tuck_from_an_empty_hand_asserts():
     _, state, _ = solo()
     bird_state = place(state, F)
-    assert state.tuck_from_hand(bird_state) is False
+    with pytest.raises(AssertionError):
+        state.tuck_from_hand(bird_state)
     assert bird_state.tucked_cards == 0
 
 
@@ -529,7 +538,7 @@ def test_draw_bird_cards_action_activates_wetland_powers():
 
 
 def test_take_turn_offers_only_affordable_birds():
-    game, state, player = solo("PLAY_A_BIRD", "CHEAP", "NO")
+    game, state, player = solo("PLAY_A_BIRD", "CHEAP")
     hand(
         state,
         make_bird("CHEAP"),
@@ -541,7 +550,6 @@ def test_take_turn_offers_only_affordable_birds():
     assert player.log == [
         ("Choose an action", ["PLAY_A_BIRD", "GAIN_FOOD", "DRAW_BIRD_CARDS"]),
         ("Choose a bird to play", ["CHEAP", "CHEAP2"]),
-        ("Activate CHEAP ability?", ["YES", "NO"]),
     ]
 
 
