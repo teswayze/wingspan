@@ -1,6 +1,6 @@
 import logging
 import random
-import typing as ty
+import types
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -57,7 +57,7 @@ class GameState:
 
     def draw_bird_from_deck(self) -> Bird:
         if len(self.bird_deck) == 0:
-            _LOGGER.info(f'Deck is empty! Shuffling {len(self.discarded_birds)} to form new deck')
+            _LOGGER.info(f"Deck is empty! Shuffling {len(self.discarded_birds)} to form new deck")
             self.bird_deck = self.discarded_birds
             self.discarded_birds = []
             random.shuffle(self.bird_deck)
@@ -65,7 +65,7 @@ class GameState:
 
     def draw_bird(self, player: Player) -> Bird:
         decision = player.decide_if_multiple(
-            "Choose a bird from tray or draw from deck", 
+            "Choose a bird from tray or draw from deck",
             self.bird_tray + [DrawFromDeck.DRAW_FROM_DECK],
         )
 
@@ -102,7 +102,7 @@ class GameState:
             other_player_states=[other.public() for other in others],
         )
 
-    def setup(self, players: list[Player], expansion_sets: list[ty.types.ModuleType], goal_board_color: GoalBoardColor):
+    def setup(self, players: list[Player], expansion_sets: list[types.ModuleType], goal_board_color: GoalBoardColor):
         self.discarded_birds = []
         self.bird_deck = [bird for expansion_set in expansion_sets for bird in expansion_set.BIRDS]
         random.shuffle(self.bird_deck)
@@ -124,9 +124,9 @@ class GameState:
             player.set_game_view_handle(self.view_from_perspective)
             self.player_states.append(
                 PlayerState(
-                    player=player, 
-                    food=[Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE], 
-                    birds_in_hand=[self.draw_bird_from_deck() for _ in range(5)], 
+                    player=player,
+                    food=[Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE],
+                    birds_in_hand=[self.draw_bird_from_deck() for _ in range(5)],
                     bonus_cards=[self.bonus_deck.pop() for _ in range(2)],
                 )
             )
@@ -134,16 +134,20 @@ class GameState:
         discards = [ps.setup() for ps in self.player_states]
 
         for ps, disc in zip(self.player_states, discards):
-            _LOGGER.info(f"{ps.player.name()} starts with {', '.join(f.name for f in ps.food)} and {len(ps.birds_in_hand)} birds")
-            _LOGGER.info(f'{ps.player.name()} discarded {', '.join([disc.bonus_card.name] + [b.name for b in disc.birds])}')
-            self.discarded_birds.extend(disc.birds)   
+            _LOGGER.info(
+                f"{ps.player.name()} starts with {', '.join(f.name for f in ps.food)} and {len(ps.birds_in_hand)} birds"
+            )
+            _LOGGER.info(
+                f"{ps.player.name()} discarded {', '.join([disc.bonus_card.name] + [b.name for b in disc.birds])}"
+            )
+            self.discarded_birds.extend(disc.birds)
 
         random.shuffle(self.player_states)
         _LOGGER.info(f"Player order: {', '.join([player_state.player.name() for player_state in self.player_states])}")
 
     def play_round(self):
         while self.player_states[0].actions_left > 0:
-            _LOGGER.info(f'{self.player_states[0].actions_left} turns left in round {self.current_round}')
+            _LOGGER.info(f"{self.player_states[0].actions_left} turns left in round {self.current_round}")
             for player_state in self.player_states:
                 assert player_state.actions_left > 0, "No actions left"
                 player_state.take_turn(self)
@@ -157,7 +161,9 @@ class GameState:
         if self.current_round < 4:
             # Rotate first player
             self.player_states.append(self.player_states.pop(0))
-            _LOGGER.info(f"New turn order: {', '.join([player_state.player.name() for player_state in self.player_states])}")
+            _LOGGER.info(
+                f"New turn order: {', '.join([player_state.player.name() for player_state in self.player_states])}"
+            )
 
             # Reset bird tray (the old cards go to the discard pile)
             self.discarded_birds.extend(self.bird_tray)

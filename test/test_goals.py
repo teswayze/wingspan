@@ -32,7 +32,9 @@ class FixedScores(EndOfRoundGoal):
 
 
 def players(n: int) -> list[PlayerState]:
-    return [PlayerState(player=ScriptedPlayer(name=f"P{i}"), food=[], birds_in_hand=[], bonus_cards=[]) for i in range(n)]
+    return [
+        PlayerState(player=ScriptedPlayer(name=f"P{i}"), food=[], birds_in_hand=[], bonus_cards=[]) for i in range(n)
+    ]
 
 
 def score_round(color, round_number, raw_scores: list[int]) -> list[int]:
@@ -48,10 +50,14 @@ def score_round(color, round_number, raw_scores: list[int]) -> list[int]:
 # Blue (casual) board
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("raw, expected", [
-    ([0, 1, 3, 5], [0, 1, 3, 5]),
-    ([6, 12, 5, 4], [5, 5, 5, 4]),
-])
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ([0, 1, 3, 5], [0, 1, 3, 5]),
+        ([6, 12, 5, 4], [5, 5, 5, 4]),
+    ],
+)
 @pytest.mark.parametrize("round_number", [1, 2, 3, 4])
 def test_blue_board_is_one_point_per_item_capped_at_five(raw, expected, round_number):
     assert score_round(GoalBoardColor.BLUE, round_number, raw) == expected
@@ -94,7 +100,11 @@ def test_green_board_tie_for_first_splits_first_and_second_rounding_down(round_n
 @pytest.mark.parametrize("round_number, points", GREEN_POINTS.items())
 def test_green_board_tie_for_second_splits_second_and_third(round_number, points):
     first, second, third = points
-    assert score_round(GoalBoardColor.GREEN, round_number, [6, 3, 3]) == [first, (second + third) // 2, (second + third) // 2]
+    assert score_round(GoalBoardColor.GREEN, round_number, [6, 3, 3]) == [
+        first,
+        (second + third) // 2,
+        (second + third) // 2,
+    ]
 
 
 @pytest.mark.parametrize("round_number, points", GREEN_POINTS.items())
@@ -155,6 +165,7 @@ def test_scoring_appends_one_entry_per_round(n):
 # The core goal tiles
 # ---------------------------------------------------------------------------
 
+
 def board_with_eggs():
     """A board with one bird per nest type plus a bird with no nest, and some eggs.
 
@@ -170,31 +181,40 @@ def board_with_eggs():
     return state
 
 
-@pytest.mark.parametrize("nest, expected", [
-    (NestType.BOWL, 2 + 2),       # the star nest counts as every nest type
-    (NestType.CAVITY, 0 + 2),
-    (NestType.GROUND, 1 + 2),
-    (NestType.PLATFORM, 3 + 2),
-])
+@pytest.mark.parametrize(
+    "nest, expected",
+    [
+        (NestType.BOWL, 2 + 2),  # the star nest counts as every nest type
+        (NestType.CAVITY, 0 + 2),
+        (NestType.GROUND, 1 + 2),
+        (NestType.PLATFORM, 3 + 2),
+    ],
+)
 def test_eggs_in_nest_type(nest, expected):
     assert EggsInNestType(nest).score(board_with_eggs()) == expected
 
 
-@pytest.mark.parametrize("nest, expected", [
-    (NestType.BOWL, 2),
-    (NestType.CAVITY, 1),   # only the star nest has an egg
-    (NestType.GROUND, 2),
-    (NestType.PLATFORM, 2),
-])
+@pytest.mark.parametrize(
+    "nest, expected",
+    [
+        (NestType.BOWL, 2),
+        (NestType.CAVITY, 1),  # only the star nest has an egg
+        (NestType.GROUND, 2),
+        (NestType.PLATFORM, 2),
+    ],
+)
 def test_nests_of_type_with_egg(nest, expected):
     assert NestsOfTypeWithEgg(nest).score(board_with_eggs()) == expected
 
 
-@pytest.mark.parametrize("habitat, birds, eggs", [
-    (Habitat.FOREST, 2, 2),
-    (Habitat.GRASSLAND, 2, 4),
-    (Habitat.WETLANDS, 2, 2),
-])
+@pytest.mark.parametrize(
+    "habitat, birds, eggs",
+    [
+        (Habitat.FOREST, 2, 2),
+        (Habitat.GRASSLAND, 2, 4),
+        (Habitat.WETLANDS, 2, 2),
+    ],
+)
 def test_birds_and_eggs_in_habitat(habitat, birds, eggs):
     state = board_with_eggs()
     assert BirdsInHabitat(habitat).score(state) == birds
@@ -233,6 +253,7 @@ def test_goal_scores_are_zero_on_an_empty_board():
 # The goal tile set
 # ---------------------------------------------------------------------------
 
+
 def test_there_are_eight_tiles_with_sixteen_distinct_goals():
     goals = [side for tile in GOAL_TILES for side in (tile.front, tile.back)]
     assert len(GOAL_TILES) == 8
@@ -242,14 +263,24 @@ def test_there_are_eight_tiles_with_sixteen_distinct_goals():
 
 def test_every_nest_type_has_a_tile_on_both_sides():
     for nest in (NestType.PLATFORM, NestType.BOWL, NestType.CAVITY, NestType.GROUND):
-        assert any(isinstance(t.front, EggsInNestType) and t.front.nest_type == nest and
-                   isinstance(t.back, NestsOfTypeWithEgg) and t.back.nest_type == nest for t in GOAL_TILES)
+        assert any(
+            isinstance(t.front, EggsInNestType)
+            and t.front.nest_type == nest
+            and isinstance(t.back, NestsOfTypeWithEgg)
+            and t.back.nest_type == nest
+            for t in GOAL_TILES
+        )
 
 
 def test_every_habitat_has_a_bird_count_and_egg_count_tile():
     for habitat in Habitat:
-        assert any(isinstance(t.front, BirdsInHabitat) and t.front.habitat == habitat and
-                   isinstance(t.back, EggsInHabitat) and t.back.habitat == habitat for t in GOAL_TILES)
+        assert any(
+            isinstance(t.front, BirdsInHabitat)
+            and t.front.habitat == habitat
+            and isinstance(t.back, EggsInHabitat)
+            and t.back.habitat == habitat
+            for t in GOAL_TILES
+        )
 
 
 def test_total_birds_is_paired_with_sets_of_eggs():

@@ -1,4 +1,5 @@
 """GameState: setup, decks and trays, round and game flow, and whole-game invariants."""
+
 import random
 import types
 
@@ -14,6 +15,7 @@ from wingspan.expansions.core.goal_tiles import GOAL_TILES, TotalBirds
 from wingspan.food import Food
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
+from wingspan.player import Player
 
 F, G, WET = Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS
 
@@ -44,6 +46,7 @@ def fake_expansion(num_birds=40, num_bonus=10):
 # ---------------------------------------------------------------------------
 # Decks and tray
 # ---------------------------------------------------------------------------
+
 
 def test_refill_bird_tray_tops_up_to_three():
     game, _ = make_game()
@@ -106,6 +109,7 @@ def test_player_order_rejects_strangers():
 # Setup
 # ---------------------------------------------------------------------------
 
+
 def keep_birds_discard_food_and_first_bonus():
     """Script for a starting player: discard all five food, keep five birds, keep the first bonus card."""
     return [Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE, lambda _p, options: options[0]]
@@ -138,7 +142,7 @@ def test_setup_deals_the_starting_hands():
 
 
 def test_setup_discards_go_to_the_discard_pile_and_cards_are_conserved():
-    players = [ScriptedPlayer(*keep_food_discard_birds_and_first_bonus()) for _ in range(3)]
+    players: list[Player] = [ScriptedPlayer(*keep_food_discard_birds_and_first_bonus()) for _ in range(3)]
     game = GameState()
     game.setup(players, [fake_expansion(num_birds=60)], GoalBoardColor.BLUE)
     assert len(game.discarded_birds) == 15
@@ -170,14 +174,19 @@ def test_setup_offers_only_legal_discards():
 
 def test_setup_chooses_four_distinct_goals_and_starts_in_round_one():
     game = GameState()
-    game.setup([ScriptedPlayer(*keep_birds_discard_food_and_first_bonus()) for _ in range(2)],
-               [fake_expansion()], GoalBoardColor.GREEN)
+    game.setup(
+        [ScriptedPlayer(*keep_birds_discard_food_and_first_bonus()) for _ in range(2)],
+        [fake_expansion()],
+        GoalBoardColor.GREEN,
+    )
     assert len(game.end_of_round_goals) == 4
     assert game.current_round == 1
     assert game.goal_board_color == GoalBoardColor.GREEN
     all_goals = [side for tile in GOAL_TILES for side in (tile.front, tile.back)]
     assert all(any(goal is g for g in all_goals) for goal in game.end_of_round_goals)
-    tiles_used = {next(i for i, t in enumerate(GOAL_TILES) if goal in (t.front, t.back)) for goal in game.end_of_round_goals}
+    tiles_used = {
+        next(i for i, t in enumerate(GOAL_TILES) if goal in (t.front, t.back)) for goal in game.end_of_round_goals
+    }
     assert len(tiles_used) == 4  # never both sides of one tile
 
 
@@ -210,10 +219,12 @@ def test_games_do_not_share_trigger_registrations():
 # Round and game flow
 # ---------------------------------------------------------------------------
 
+
 def lay_eggs_forever(journal=None, name="P"):
     """Lays eggs when it can, otherwise takes the first option offered (usually gaining food on an empty board)."""
-    return ScriptedPlayer(default=lambda _p, options: "LAY_EGGS" if "LAY_EGGS" in options else options[0],
-                          name=name, journal=journal)
+    return ScriptedPlayer(
+        default=lambda _p, options: "LAY_EGGS" if "LAY_EGGS" in options else options[0], name=name, journal=journal
+    )
 
 
 def turns(journal):
@@ -334,6 +345,7 @@ def test_pink_powers_trigger_during_another_players_turn_and_reset_after_the_own
 # Whole games
 # ---------------------------------------------------------------------------
 
+
 def play_random_game(num_players: int) -> GameState:
     game = GameState()
     game.setup([RandomBot() for _ in range(num_players)], [core], GoalBoardColor.GREEN)
@@ -372,8 +384,11 @@ def test_random_games_never_lose_bird_cards(num_players):
         game = play_random_game(num_players)
         board_birds = [bs for s in game.player_states for bs in s.board.all_birds()]
         total = (
-            len(game.bird_deck) + len(game.bird_tray) + len(game.discarded_birds)
+            len(game.bird_deck)
+            + len(game.bird_tray)
+            + len(game.discarded_birds)
             + sum(len(s.birds_in_hand) for s in game.player_states)
-            + len(board_birds) + sum(bs.tucked_cards for bs in board_birds)
+            + len(board_birds)
+            + sum(bs.tucked_cards for bs in board_birds)
         )
         assert total == len(core.BIRDS)

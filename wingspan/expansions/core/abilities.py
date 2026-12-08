@@ -15,6 +15,7 @@ _LOGGER = logging.getLogger(__name__)
 # Brown: eggs
 # ---------------------------------------------------------------------------
 
+
 class LayEggOnAnyBird(Ability):
     def description(self):
         return "WHEN ACTIVATED: Lay 1 egg on any bird."
@@ -71,6 +72,7 @@ class AllPlayersLayOnNest(Ability):
 # Brown: tucking (flocking)
 # ---------------------------------------------------------------------------
 
+
 class TuckAndDraw(Ability):
     def description(self):
         return "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card."
@@ -108,7 +110,7 @@ class DiscardFoodTuckTwo(Ability):
         game_state.draw_bird_from_deck()
         game_state.draw_bird_from_deck()
         bird_state.tucked_cards += 2
-        _LOGGER.info(f'{player_state.player.name()} tucked two cards behind {bird_state.bird.name}')
+        _LOGGER.info(f"{player_state.player.name()} tucked two cards behind {bird_state.bird.name}")
 
 
 class TuckAndLayEggOnThis(Ability):
@@ -159,13 +161,14 @@ class TuckThenGain(Ability):
     def activate(self, bird_state, player_state, game_state):
         if player_state.tuck_from_hand(bird_state):
             food = player_state.player.decide_if_multiple("Choose a food to gain from the supply", self.foods)
-            _LOGGER.info(f'{player_state.player.name()} gains {food.name} from the supply')
+            _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
             player_state.food.append(food)
 
 
 # ---------------------------------------------------------------------------
 # Brown: predators
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class HuntForFood(Ability):
@@ -227,13 +230,14 @@ class HuntForBird(Ability):
 # Brown: food
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class GainFoodIfAvailable(Ability):
     restriction: list[Food] | None
     option_to_cache: bool
 
     def description(self) -> str:
-        food_str = 'food' if self.restriction is None else '/'.join(food.name for food in self.restriction)
+        food_str = "food" if self.restriction is None else "/".join(food.name for food in self.restriction)
         desc = f"WHEN ACTIVATED: Gain 1 {food_str} from the birdfeeder{'' if self.restriction is None else ', if available'}."
         if self.option_to_cache:
             desc += " You may cache it on this bird."
@@ -269,7 +273,7 @@ class EatEggs(Ability):
         if success:
             for _ in range(self.num_food_gained):
                 food = player_state.player.decide("Choose a food to gain from the supply", list(Food))
-                _LOGGER.info(f'{player_state.player.name()} gains {food.name} from the supply')
+                _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
                 player_state.food.append(food)
 
 
@@ -328,7 +332,7 @@ class AllPlayersGainFromSupply(Ability):
 
     def activate(self, bird_state, player_state, game_state):
         for ps in game_state.player_states:
-            _LOGGER.info(f'{ps.player.name()} gained {self.food.name} from the supply')
+            _LOGGER.info(f"{ps.player.name()} gained {self.food.name} from the supply")
             ps.food.append(self.food)
 
 
@@ -352,6 +356,7 @@ class TradeFood(Ability):
 # ---------------------------------------------------------------------------
 # Brown: cards
 # ---------------------------------------------------------------------------
+
 
 class AllPlayersDraw(Ability):
     def description(self):
@@ -415,6 +420,7 @@ class DrawThenDiscardAtEnd(Ability):
 # Brown: other
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class BenefitForSmallest(Ability):
     habitat: Habitat
@@ -434,7 +440,7 @@ class BenefitForSmallest(Ability):
 
         smallest = min(len(ps.board.rows[self.habitat]) for ps in ordered_players)
         players_with_fewest = [ps for ps in ordered_players if len(ps.board.rows[self.habitat]) == smallest]
-        
+
         for ps in players_with_fewest:
             if self.habitat == Habitat.FOREST:
                 ps.food.append(game_state.birdfeeder.gain_food(ps.player))
@@ -478,9 +484,7 @@ class RepeatBrownPower(Ability):
 
     def can_repeat(self, ability: Ability) -> bool:
         return ability.ability_color() == AbilityColor.BROWN and (
-            ability.ability_type() == AbilityType.HUNT 
-            if self.hunt_only
-            else not isinstance(ability, RepeatBrownPower)
+            ability.ability_type() == AbilityType.HUNT if self.hunt_only else not isinstance(ability, RepeatBrownPower)
         )
 
     def activate(self, bird_state, player_state, game_state):
@@ -491,7 +495,7 @@ class RepeatBrownPower(Ability):
             return
 
         bird_to_repeat = player_state.player.decide_if_multiple("Choose a bird to repeat", candidates)
-        _LOGGER.info(f'Repeating ability of {bird_to_repeat.bird.name}')
+        _LOGGER.info(f"Repeating ability of {bird_to_repeat.bird.name}")
 
         bird_to_repeat.bird.ability.activate(bird_to_repeat, player_state, game_state)
 
@@ -499,6 +503,7 @@ class RepeatBrownPower(Ability):
 # ---------------------------------------------------------------------------
 # White: when played
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class GainThreeFromSupply(Ability):
@@ -574,7 +579,7 @@ class DrawTwoBonusKeepOne(Ability):
         kept_card = player_state.player.decide_on_item_to_remove("Choose a bonus card to keep", bonus_cards)
         player_state.bonus_cards.append(kept_card)
         for card in bonus_cards:
-            _LOGGER.info(f'{player_state.player.name()} discards {card.name}')
+            _LOGGER.info(f"{player_state.player.name()} discards {card.name}")
 
 
 class DrawTwo(Ability):
@@ -600,7 +605,8 @@ class PlayAdditionalBird(Ability):
         habitat = player_state.board.habitat_of(bird_state)
 
         playable_birds = [
-            bird for bird in player_state.birds_in_hand
+            bird
+            for bird in player_state.birds_in_hand
             if habitat in bird.habitats
             and bird.food_cost.can_pay(player_state.food)
             and player_state.board.can_play([habitat])
@@ -644,6 +650,7 @@ class DrawAllFromTray(Ability):
 # Pink: once between turns
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class BroodParasite(PinkAbility):
     nest_type: NestType
@@ -656,7 +663,9 @@ class BroodParasite(PinkAbility):
 
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
         player_state.board.lay_egg(
-            player_state.player, lambda bs: bs.bird.nest_type in [self.nest_type, NestType.STAR], lambda bs: bs != bird_state
+            player_state.player,
+            lambda bs: bs.bird.nest_type in [self.nest_type, NestType.STAR],
+            lambda bs: bs != bird_state,
         )
 
     def trigger(self, game_state: GameState) -> Trigger:

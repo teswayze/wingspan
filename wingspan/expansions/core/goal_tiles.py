@@ -12,7 +12,8 @@ class EggsInNestType(EndOfRoundGoal):
 
     def score(self, player_state: PlayerState) -> int:
         return sum(
-            bird_state.eggs for bird_state in player_state.board.all_birds() 
+            bird_state.eggs
+            for bird_state in player_state.board.all_birds()
             if bird_state.bird.nest_type in [self.nest_type, NestType.STAR]
         )
 
@@ -27,14 +28,15 @@ class NestsOfTypeWithEgg(EndOfRoundGoal):
     def score(self, player_state: PlayerState) -> int:
         return len(
             [
-                bird_state for bird_state in player_state.board.all_birds() 
+                bird_state
+                for bird_state in player_state.board.all_birds()
                 if bird_state.bird.nest_type in [self.nest_type, NestType.STAR] and bird_state.eggs > 0
             ]
         )
 
 
 class BirdsInHabitat(EndOfRoundGoal):
-    def __init__(self, habitat: str):
+    def __init__(self, habitat: Habitat):
         self.habitat = habitat
 
     def description(self) -> str:
@@ -45,7 +47,7 @@ class BirdsInHabitat(EndOfRoundGoal):
 
 
 class EggsInHabitat(EndOfRoundGoal):
-    def __init__(self, habitat: str):
+    def __init__(self, habitat: Habitat):
         self.habitat = habitat
 
     def description(self) -> str:

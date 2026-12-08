@@ -35,13 +35,13 @@ class TerminalUser(Player):
     def name(self) -> str:
         return "Player"
 
-    def show_prompt_and_options(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
+    def show_prompt_and_options(self, prompt: str, options: list[TypeWithName]) -> None:
         print(prompt)
 
         birds = []
         bonus_cards = []
         for i, opt in enumerate(options):
-            print(f'{i+1} {opt.name.replace('_', ' ')}')
+            print(f"{i + 1} {opt.name.replace('_', ' ')}")
             if isinstance(opt, Bird):
                 birds.append(opt)
             if isinstance(opt, BonusCard):

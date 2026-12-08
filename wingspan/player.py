@@ -11,7 +11,7 @@ if ty.TYPE_CHECKING:
     from wingspan.game import PlayerView
 
     # All these types have a 'name' attribute
-    TypeWithName = ty.TypeVar('TypeWithName', bound=Bird | BonusCard | BirdState | PlayerState | Enum)
+    TypeWithName = ty.TypeVar("TypeWithName", bound=Bird | BonusCard | BirdState | PlayerState | Enum)
 
 
 class BinaryAnswer(Enum):
@@ -31,7 +31,7 @@ class Player(ABC):
     def decide_if_multiple(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
         assert len(options) > 0
         if len(options) == 1:
-            self.receive_whisper(f'{prompt} Only option: {options[0].name}')
+            self.receive_whisper(f"{prompt} Only option: {options[0].name}")
             return options[0]
         return self.decide(prompt, options)
 

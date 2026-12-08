@@ -1,4 +1,5 @@
 """Data integrity for the core set's 180 birds and their powers."""
+
 import pytest
 
 from wingspan.ability import Ability, AbilityColor, AbilityType, PinkAbility, Trigger

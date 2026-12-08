@@ -5,10 +5,10 @@ from . import abilities
 
 BIRDS = [
     Bird(
-        name="ACORN WOODPECKER", 
-        habitats=[Habitat.FOREST], 
-        food_cost=SumFoodCost(Food.SEED, Food.SEED, Food.SEED), 
-        points=5, 
+        name="ACORN WOODPECKER",
+        habitats=[Habitat.FOREST],
+        food_cost=SumFoodCost(Food.SEED, Food.SEED, Food.SEED),
+        points=5,
         nest_type=NestType.CAVITY,
         nest_size=4,
         wingspan=46,
@@ -37,7 +37,7 @@ BIRDS = [
     Bird(
         name="AMERICAN COOT",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=3,
         nest_type=NestType.PLATFORM,
         nest_size=5,
@@ -47,7 +47,7 @@ BIRDS = [
     Bird(
         name="AMERICAN CROW",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD'),
+        food_cost=SumFoodCost("WILD"),
         points=4,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -137,7 +137,7 @@ BIRDS = [
     Bird(
         name="ANNA'S HUMMINGBIRD",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD'),
+        food_cost=SumFoodCost("WILD"),
         points=4,
         nest_type=NestType.BOWL,
         nest_size=2,
@@ -247,7 +247,7 @@ BIRDS = [
     Bird(
         name="BELTED KINGFISHER",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=4,
         nest_type=NestType.STAR,
         nest_size=4,
@@ -307,7 +307,7 @@ BIRDS = [
     Bird(
         name="BLACK-BILLED MAGPIE",
         habitats=[Habitat.GRASSLAND],
-        food_cost=SumFoodCost('WILD', 'WILD'),
+        food_cost=SumFoodCost("WILD", "WILD"),
         points=3,
         nest_type=NestType.STAR,
         nest_size=3,
@@ -317,7 +317,7 @@ BIRDS = [
     Bird(
         name="BLACK-CHINNED HUMMINGBIRD",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD'),
+        food_cost=SumFoodCost("WILD"),
         points=4,
         nest_type=NestType.BOWL,
         nest_size=2,
@@ -357,7 +357,7 @@ BIRDS = [
     Bird(
         name="BLUE JAY",
         habitats=[Habitat.FOREST],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=3,
         nest_type=NestType.BOWL,
         nest_size=2,
@@ -397,7 +397,7 @@ BIRDS = [
     Bird(
         name="BRANT",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=3,
         nest_type=NestType.GROUND,
         nest_size=2,
@@ -407,7 +407,7 @@ BIRDS = [
     Bird(
         name="BREWER'S BLACKBIRD",
         habitats=[Habitat.GRASSLAND],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=3,
         nest_type=NestType.BOWL,
         nest_size=3,
@@ -507,7 +507,7 @@ BIRDS = [
     Bird(
         name="CANVASBACK",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=4,
         nest_type=NestType.STAR,
         nest_size=4,
@@ -587,7 +587,7 @@ BIRDS = [
     Bird(
         name="CHIHUAHUAN RAVEN",
         habitats=[Habitat.GRASSLAND],
-        food_cost=SumFoodCost(Food.MOUSE, 'WILD', 'WILD'),
+        food_cost=SumFoodCost(Food.MOUSE, "WILD", "WILD"),
         points=4,
         nest_type=NestType.PLATFORM,
         nest_size=3,
@@ -627,7 +627,7 @@ BIRDS = [
     Bird(
         name="CLARK'S NUTCRACKER",
         habitats=[Habitat.FOREST],
-        food_cost=SumFoodCost(Food.SEED, Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, Food.SEED, "WILD"),
         points=5,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -637,7 +637,7 @@ BIRDS = [
     Bird(
         name="COMMON GRACKLE",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, "WILD"),
         points=3,
         nest_type=NestType.BOWL,
         nest_size=3,
@@ -647,7 +647,7 @@ BIRDS = [
     Bird(
         name="COMMON LOON",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=6,
         nest_type=NestType.GROUND,
         nest_size=1,
@@ -657,7 +657,7 @@ BIRDS = [
     Bird(
         name="COMMON MERGANSER",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=5,
         nest_type=NestType.CAVITY,
         nest_size=4,
@@ -677,7 +677,7 @@ BIRDS = [
     Bird(
         name="COMMON RAVEN",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.MOUSE, 'WILD', 'WILD'),
+        food_cost=SumFoodCost(Food.MOUSE, "WILD", "WILD"),
         points=5,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -727,7 +727,7 @@ BIRDS = [
     Bird(
         name="DOUBLE-CRESTED CORMORANT",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=3,
         nest_type=NestType.PLATFORM,
         nest_size=3,
@@ -797,7 +797,7 @@ BIRDS = [
     Bird(
         name="FISH CROW",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=6,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -817,7 +817,7 @@ BIRDS = [
     Bird(
         name="FRANKLIN'S GULL",
         habitats=[Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, "WILD"),
         points=3,
         nest_type=NestType.STAR,
         nest_size=2,
@@ -907,7 +907,7 @@ BIRDS = [
     Bird(
         name="GREATER ROADRUNNER",
         habitats=[Habitat.GRASSLAND],
-        food_cost=SumFoodCost(Food.WORM, Food.MOUSE, 'WILD'),
+        food_cost=SumFoodCost(Food.WORM, Food.MOUSE, "WILD"),
         points=7,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -1027,7 +1027,7 @@ BIRDS = [
     Bird(
         name="KING RAIL",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.WORM, Food.FISH, 'WILD'),
+        food_cost=SumFoodCost(Food.WORM, Food.FISH, "WILD"),
         points=4,
         nest_type=NestType.PLATFORM,
         nest_size=6,
@@ -1257,7 +1257,7 @@ BIRDS = [
     Bird(
         name="PURPLE GALLINULE",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, Food.FRUIT, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, Food.FRUIT, "WILD"),
         points=7,
         nest_type=NestType.PLATFORM,
         nest_size=4,
@@ -1347,7 +1347,7 @@ BIRDS = [
     Bird(
         name="RED-HEADED WOODPECKER",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.WORM, Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.WORM, Food.SEED, "WILD"),
         points=4,
         nest_type=NestType.CAVITY,
         nest_size=3,
@@ -1387,7 +1387,7 @@ BIRDS = [
     Bird(
         name="RING-BILLED GULL",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD', 'WILD'),
+        food_cost=SumFoodCost("WILD", "WILD"),
         points=4,
         nest_type=NestType.GROUND,
         nest_size=2,
@@ -1427,7 +1427,7 @@ BIRDS = [
     Bird(
         name="RUBY-THROATED HUMMINGBIRD",
         habitats=[Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD'),
+        food_cost=SumFoodCost("WILD"),
         points=4,
         nest_type=NestType.BOWL,
         nest_size=2,
@@ -1447,7 +1447,7 @@ BIRDS = [
     Bird(
         name="SANDHILL CRANE",
         habitats=[Habitat.GRASSLAND, Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, Food.SEED, "WILD"),
         points=5,
         nest_type=NestType.GROUND,
         nest_size=1,
@@ -1557,7 +1557,7 @@ BIRDS = [
     Bird(
         name="STELLER'S JAY",
         habitats=[Habitat.FOREST],
-        food_cost=SumFoodCost(Food.SEED, Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, Food.SEED, "WILD"),
         points=5,
         nest_type=NestType.BOWL,
         nest_size=2,
@@ -1587,7 +1587,7 @@ BIRDS = [
     Bird(
         name="TRUMPETER SWAN",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.SEED, Food.SEED, 'WILD'),
+        food_cost=SumFoodCost(Food.SEED, Food.SEED, "WILD"),
         points=9,
         nest_type=NestType.GROUND,
         nest_size=2,
@@ -1697,7 +1697,7 @@ BIRDS = [
     Bird(
         name="WHOOPING CRANE",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost('WILD', 'WILD', 'WILD'),
+        food_cost=SumFoodCost("WILD", "WILD", "WILD"),
         points=6,
         nest_type=NestType.GROUND,
         nest_size=1,
@@ -1747,7 +1747,7 @@ BIRDS = [
     Bird(
         name="WOOD STORK",
         habitats=[Habitat.WETLANDS],
-        food_cost=SumFoodCost(Food.FISH, Food.MOUSE, 'WILD'),
+        food_cost=SumFoodCost(Food.FISH, Food.MOUSE, "WILD"),
         points=6,
         nest_type=NestType.PLATFORM,
         nest_size=2,
@@ -1767,7 +1767,7 @@ BIRDS = [
     Bird(
         name="YELLOW-BILLED CUCKOO",
         habitats=[Habitat.FOREST],
-        food_cost=SumFoodCost(Food.WORM, Food.WORM, 'WILD'),
+        food_cost=SumFoodCost(Food.WORM, Food.WORM, "WILD"),
         points=5,
         nest_type=NestType.PLATFORM,
         nest_size=2,

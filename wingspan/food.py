@@ -11,6 +11,7 @@ _LOGGER = logging.getLogger(__name__)
 
 class Food(Enum):
     """Enum class representing different types of food in the Wingspan game."""
+
     WORM = 1
     SEED = 2
     FRUIT = 3
@@ -20,6 +21,7 @@ class Food(Enum):
 
 class FoodDie(Enum):
     """Enum class representing the faces of a food die in the Wingspan game."""
+
     WORM = Food.WORM
     SEED = Food.SEED
     FRUIT = Food.FRUIT
@@ -29,9 +31,9 @@ class FoodDie(Enum):
 
     def meets_restriction(self, restriction: list[Food] | None) -> bool:
         return (
-            restriction is None or
-            self.value in restriction or
-            (isinstance(self.value, tuple) and len(set(self.value).intersection(restriction)) > 0)
+            restriction is None
+            or self.value in restriction
+            or (isinstance(self.value, tuple) and len(set(self.value).intersection(restriction)) > 0)
         )
 
 
@@ -49,14 +51,16 @@ class Birdfeeder:
         return len(set(self.dice)) == 1
 
     @ty.overload
-    def gain_food(self, player: Player, restriction: None = None) -> Food:
-        ...
+    def gain_food(self, player: Player, restriction: None = None) -> Food: ...
+
+    @ty.overload
+    def gain_food(self, player: Player, restriction: list[Food]) -> Food | None: ...
 
     def gain_food(self, player: Player, restriction: list[Food] | None = None) -> Food | None:
         """Gain food from the birdfeeder based on the player's choice."""
         if self.can_reset() and (
             not self.dice[0].meets_restriction(restriction)
-            or player.decide_yes_no(f'All dice show {self.dice[0].name}. Reset the birdfeeder?')
+            or player.decide_yes_no(f"All dice show {self.dice[0].name}. Reset the birdfeeder?")
         ):
             self.reset()
             return self.gain_food(player, restriction=restriction)
@@ -88,7 +92,9 @@ class Birdfeeder:
     def gain_all_matching(self, player: Player, food: Food) -> int:
         if self.can_reset() and (
             not self.dice[0].meets_restriction([food])
-            or player.decide_yes_no(f"All dice show {food.name}. Reset the birdfeeder instead of taking all {len(self.dice)}?")
+            or player.decide_yes_no(
+                f"All dice show {food.name}. Reset the birdfeeder instead of taking all {len(self.dice)}?"
+            )
         ):
             self.reset()
             return self.gain_all_matching(player, food)
@@ -120,18 +126,18 @@ class FoodCost(ABC):
 
 
 class SumFoodCost(FoodCost):
-    def __init__(self, *food_costs: Food | ty.Literal['WILD']):
+    def __init__(self, *food_costs: Food | ty.Literal["WILD"]):
         self.food_costs = food_costs
 
     def description(self) -> str:
-        return '+'.join([f.name if isinstance(f, Food) else 'WILD' for f in self.food_costs])
+        return "+".join([f.name if isinstance(f, Food) else "WILD" for f in self.food_costs])
 
     def _match_common(self, food_list: list[Food]) -> tuple[list[Food], int]:
         """Helper function to match common food types between the cost and available food."""
         matched = []
         unmatched_wilds = 0
         for cost in self.food_costs:
-            if cost == 'WILD':
+            if cost == "WILD":
                 unmatched_wilds += 1
             elif cost in food_list:
                 food_list.remove(cost)
@@ -156,7 +162,7 @@ class SumFoodCost(FoodCost):
             # Ask the player to choose which food to use
             for i in range(unmatched_wilds):
                 food = player.decide_if_multiple(
-                    f"Choose a food type to pay ({unmatched_wilds - i} left)", 
+                    f"Choose a food type to pay ({unmatched_wilds - i} left)",
                     list(set(available_food)),
                 )
                 available_food.remove(food)
@@ -169,7 +175,7 @@ class UnionFoodCost(FoodCost):
         self.food_costs = food_costs
 
     def description(self) -> str:
-        return '/'.join([f.name for f in self.food_costs])
+        return "/".join([f.name for f in self.food_costs])
 
     def can_pay(self, available_food: list[Food]) -> bool:
         if len(available_food) == 0:

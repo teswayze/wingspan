@@ -16,15 +16,19 @@ def feeder(*dice: FoodDie) -> Birdfeeder:
 # Dice
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("face, restriction, expected", [
-    (FoodDie.FISH, None, True),
-    (FoodDie.FISH, [Food.FISH], True),
-    (FoodDie.FISH, [Food.WORM, Food.SEED], False),
-    (FoodDie.WORM_OR_SEED, [Food.WORM], True),
-    (FoodDie.WORM_OR_SEED, [Food.SEED], True),
-    (FoodDie.WORM_OR_SEED, [Food.FISH, Food.MOUSE], False),
-    (FoodDie.WORM, [Food.SEED], False),
-])
+
+@pytest.mark.parametrize(
+    "face, restriction, expected",
+    [
+        (FoodDie.FISH, None, True),
+        (FoodDie.FISH, [Food.FISH], True),
+        (FoodDie.FISH, [Food.WORM, Food.SEED], False),
+        (FoodDie.WORM_OR_SEED, [Food.WORM], True),
+        (FoodDie.WORM_OR_SEED, [Food.SEED], True),
+        (FoodDie.WORM_OR_SEED, [Food.FISH, Food.MOUSE], False),
+        (FoodDie.WORM, [Food.SEED], False),
+    ],
+)
 def test_die_meets_restriction(face, restriction, expected):
     assert face.meets_restriction(restriction) is expected
 
@@ -43,6 +47,7 @@ def test_can_reset_only_when_all_dice_match():
 # ---------------------------------------------------------------------------
 # Taking one die
 # ---------------------------------------------------------------------------
+
 
 def test_gain_food_takes_the_chosen_die():
     birdfeeder = feeder(FoodDie.WORM, FoodDie.SEED, FoodDie.FISH)
@@ -121,6 +126,7 @@ def test_gain_food_rerolls_automatically_when_all_dice_match_but_none_are_allowe
 # Taking all dice of one food
 # ---------------------------------------------------------------------------
 
+
 def test_gain_all_matching_takes_every_matching_die():
     birdfeeder = feeder(FoodDie.SEED, FoodDie.SEED, FoodDie.WORM, FoodDie.FISH, FoodDie.FRUIT)
     assert birdfeeder.gain_all_matching(ScriptedPlayer(), Food.SEED) == 2
@@ -177,40 +183,44 @@ def test_gain_all_matching_rerolls_for_free_when_all_dice_match_but_not_the_food
 # Sum food costs
 # ---------------------------------------------------------------------------
 
+
 def test_sum_cost_description():
     assert SumFoodCost(W, S, "WILD").description() == "WORM+SEED+WILD"
 
 
-@pytest.mark.parametrize("cost, food, expected", [
-    ((), [], True),
-    ((W,), [W], True),
-    ((W,), [], False),
-    ((W, W), [W], False),
-    ((W, W), [W, W], True),
-    ((W, S), [S, W, FI], True),
-    ((S, S, S), [S, S, S], True),
-    ((S, S, S), [S, S], False),
-    # Any two foods can stand in for one specific food
-    ((FI,), [W, W], True),
-    ((FI,), [W], False),
-    ((FI, FI), [W, W, W], False),
-    ((FI, FI), [W, W, W, W], True),
-    ((FI, S), [S, W, W], True),
-    ((FI, S), [W, W], False),
-    # Wild accepts anything, and needs a real food
-    (("WILD",), [M], True),
-    (("WILD",), [], False),
-    ((S, "WILD"), [S], False),
-    ((S, "WILD"), [S, M], True),
-    (("WILD", "WILD"), [W, S], True),
-    # The specific food must not be spent on the wild
-    ((S, "WILD"), [M, S], True),
-    ((S, "WILD"), [S, S], True),
-    # A missing specific food costs two foods, on top of one for the wild
-    ((W, "WILD"), [S, S], False),
-    ((W, "WILD"), [S, S, S], True),
-    ((W, "WILD"), [W, S], True),
-])
+@pytest.mark.parametrize(
+    "cost, food, expected",
+    [
+        ((), [], True),
+        ((W,), [W], True),
+        ((W,), [], False),
+        ((W, W), [W], False),
+        ((W, W), [W, W], True),
+        ((W, S), [S, W, FI], True),
+        ((S, S, S), [S, S, S], True),
+        ((S, S, S), [S, S], False),
+        # Any two foods can stand in for one specific food
+        ((FI,), [W, W], True),
+        ((FI,), [W], False),
+        ((FI, FI), [W, W, W], False),
+        ((FI, FI), [W, W, W, W], True),
+        ((FI, S), [S, W, W], True),
+        ((FI, S), [W, W], False),
+        # Wild accepts anything, and needs a real food
+        (("WILD",), [M], True),
+        (("WILD",), [], False),
+        ((S, "WILD"), [S], False),
+        ((S, "WILD"), [S, M], True),
+        (("WILD", "WILD"), [W, S], True),
+        # The specific food must not be spent on the wild
+        ((S, "WILD"), [M, S], True),
+        ((S, "WILD"), [S, S], True),
+        # A missing specific food costs two foods, on top of one for the wild
+        ((W, "WILD"), [S, S], False),
+        ((W, "WILD"), [S, S, S], True),
+        ((W, "WILD"), [W, S], True),
+    ],
+)
 def test_sum_cost_can_pay(cost, food, expected):
     assert SumFoodCost(*cost).can_pay(food) is expected
 
@@ -286,18 +296,22 @@ def test_pay_wild_then_substitution_each_choice_is_offered_from_what_is_left():
 # Union food costs
 # ---------------------------------------------------------------------------
 
+
 def test_union_cost_description():
     assert UnionFoodCost(S, FI).description() == "SEED/FISH"
 
 
-@pytest.mark.parametrize("food, expected", [
-    ([], False),
-    ([S], True),
-    ([FI], True),
-    ([W], False),
-    ([W, W], True),
-    ([W, M, FR], True),
-])
+@pytest.mark.parametrize(
+    "food, expected",
+    [
+        ([], False),
+        ([S], True),
+        ([FI], True),
+        ([W], False),
+        ([W, W], True),
+        ([W, M, FR], True),
+    ],
+)
 def test_union_cost_can_pay(food, expected):
     assert UnionFoodCost(S, FI).can_pay(food) is expected
 

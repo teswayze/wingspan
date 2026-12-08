@@ -10,6 +10,7 @@ from wingspan.food import Food
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _count(player_state: PlayerState, predicate) -> int:
     return sum(1 for state in player_state.board.all_birds() if predicate(state))
 
@@ -60,27 +61,93 @@ def _ability_type(state) -> AbilityType | None:
 # Base-game appendix list. Two printings of the appendix I found disagree on
 # KENTUCKY vs MEADOW/PRAIRIE, so all three are included.
 GEOGRAPHY_WORDS = (
-    "AMERICAN", "ATLANTIC", "BALTIMORE", "CALIFORNIA", "CANADA", "CAROLINA",
-    "CHIHUAHUAN", "EASTERN", "INCA", "KENTUCKY", "MEADOW", "MISSISSIPPI",
-    "MOUNTAIN", "NORTHERN", "PRAIRIE", "SANDHILL", "SAVANNAH", "WESTERN",
+    "AMERICAN",
+    "ATLANTIC",
+    "BALTIMORE",
+    "CALIFORNIA",
+    "CANADA",
+    "CAROLINA",
+    "CHIHUAHUAN",
+    "EASTERN",
+    "INCA",
+    "KENTUCKY",
+    "MEADOW",
+    "MISSISSIPPI",
+    "MOUNTAIN",
+    "NORTHERN",
+    "PRAIRIE",
+    "SANDHILL",
+    "SAVANNAH",
+    "WESTERN",
 )
 
 # This is the Wingspan Asia list, which covers every bird to date. It is a
 # superset of the base-game list, so a few words may not apply to core-only games.
 COLOR_WORDS = (
-    "ASH", "AZURE", "BAY", "BLACK", "BLUE", "BRONZE", "BROWN", "CERULEAN",
-    "CHESTNUT", "COAL", "CRIMSON", "EMERALD", "FERRUGINOUS", "FIRE", "GOLD",
-    "GRAY", "GREEN", "INDIGO", "LAZULI", "OLIVE", "ORANGE", "PINK",
-    "PLUMBEOUS", "PURPLE", "RED", "ROSE", "RUBY", "RUDDY", "RUFOUS", "SILVER",
-    "SNOW", "SULPHUR", "TAWNY", "TEAL", "VERDITER", "VIOLET", "WHITE", "YELLOW",
+    "ASH",
+    "AZURE",
+    "BAY",
+    "BLACK",
+    "BLUE",
+    "BRONZE",
+    "BROWN",
+    "CERULEAN",
+    "CHESTNUT",
+    "COAL",
+    "CRIMSON",
+    "EMERALD",
+    "FERRUGINOUS",
+    "FIRE",
+    "GOLD",
+    "GRAY",
+    "GREEN",
+    "INDIGO",
+    "LAZULI",
+    "OLIVE",
+    "ORANGE",
+    "PINK",
+    "PLUMBEOUS",
+    "PURPLE",
+    "RED",
+    "ROSE",
+    "RUBY",
+    "RUDDY",
+    "RUFOUS",
+    "SILVER",
+    "SNOW",
+    "SULPHUR",
+    "TAWNY",
+    "TEAL",
+    "VERDITER",
+    "VIOLET",
+    "WHITE",
+    "YELLOW",
 )
 
 
 # Official appendix list, plus TUFT (not in the appendix, so Tufted Titmouse counts
 # here; delete it to follow the rules strictly).
 BODY_PART_WORDS = (
-    "BACK", "BEAK", "BELLY", "BILL", "BREAST", "CAP", "CHIN", "COLLAR", "CREST", "CROWN",
-    "EYE", "FACE", "HEAD", "NECK", "RUMP", "SHOULDER", "TAIL", "THROAT", "TUFT", "WING",
+    "BACK",
+    "BEAK",
+    "BELLY",
+    "BILL",
+    "BREAST",
+    "CAP",
+    "CHIN",
+    "COLLAR",
+    "CREST",
+    "CROWN",
+    "EYE",
+    "FACE",
+    "HEAD",
+    "NECK",
+    "RUMP",
+    "SHOULDER",
+    "TAIL",
+    "THROAT",
+    "TUFT",
+    "WING",
 )
 
 # Forms that the regular rule in _word_forms can't build.
@@ -112,6 +179,7 @@ def _has_body_part(name: str) -> bool:
 # ---------------------------------------------------------------------------
 # Name-based cards
 # ---------------------------------------------------------------------------
+
 
 class Anatomist(BonusCard):
     def description(self) -> str:
@@ -154,6 +222,7 @@ class Historian(BonusCard):
 # Wingspan and points cards
 # ---------------------------------------------------------------------------
 
+
 class BackyardBirder(BonusCard):
     def description(self) -> str:
         return "Birds worth less than 4 points\n5 to 6 birds: 3 points\n7+ birds: 6 points"
@@ -184,6 +253,7 @@ class PasserineSpecialist(BonusCard):
 # ---------------------------------------------------------------------------
 # Habitat cards
 # ---------------------------------------------------------------------------
+
 
 class Ecologist(BonusCard):
     def description(self) -> str:
@@ -225,6 +295,7 @@ class WetlandScientist(BonusCard):
 # ---------------------------------------------------------------------------
 # Food cards
 # ---------------------------------------------------------------------------
+
 
 class BirdFeeder(BonusCard):
     def description(self) -> str:
@@ -285,6 +356,7 @@ class FoodWebExpert(BonusCard):
 # Nest cards (a star nest counts as every nest type)
 # ---------------------------------------------------------------------------
 
+
 class EnclosureBuilder(BonusCard):
     def description(self) -> str:
         return "Birds with ground nests\n4 to 5 birds: 4 points\n6+ birds: 7 points"
@@ -325,6 +397,7 @@ class WildlifeGardener(BonusCard):
 # Power cards
 # ---------------------------------------------------------------------------
 
+
 class BirdCounter(BonusCard):
     def description(self) -> str:
         return "Birds with a flocking power\n2 points per bird"
@@ -344,6 +417,7 @@ class Falconer(BonusCard):
 # ---------------------------------------------------------------------------
 # Egg and hand cards
 # ---------------------------------------------------------------------------
+
 
 class BreedingManager(BonusCard):
     def description(self) -> str:

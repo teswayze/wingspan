@@ -8,7 +8,7 @@ from wingspan.goal import GoalBoardColor
 NUM_GAMES = 1000
 
 
-@pytest.mark.parametrize('num_players', [2, 3, 4, 5])
+@pytest.mark.parametrize("num_players", [2, 3, 4, 5])
 def test_game_doesnt_crash_on_random_behavior(num_players: int):
     for _ in range(NUM_GAMES):
         game = GameState()

@@ -25,9 +25,9 @@ def render_bird_cards(birds, width: int) -> str:
 
 def render_bonus_cards(bonus_cards, player_state: PlayerState | None = None) -> str:
     if player_state is None:
-        return '\n'.join(f"\n{card.name}\n{card.description()}" for card in bonus_cards)
-    return '\n'.join(
-        f"\n{card.name} (currently worth {card.score(player_state)} points)\n{card.description()}" 
+        return "\n".join(f"\n{card.name}\n{card.description()}" for card in bonus_cards)
+    return "\n".join(
+        f"\n{card.name} (currently worth {card.score(player_state)} points)\n{card.description()}"
         for card in bonus_cards
     )
 
@@ -55,16 +55,28 @@ def render_resources(view: PlayerView) -> str:
     own = view.own_player_state
     rows = [
         (
-            f"{own.player.name()} (you)", _food_summary(own.food), len(own.birds_in_hand), len(own.bonus_cards),
-            own.actions_left, own.end_of_round_scores,
-            own.board.num_eggs(), own.board.num_cached(), own.board.num_tucked(),
+            f"{own.player.name()} (you)",
+            _food_summary(own.food),
+            len(own.birds_in_hand),
+            len(own.bonus_cards),
+            own.actions_left,
+            own.end_of_round_scores,
+            own.board.num_eggs(),
+            own.board.num_cached(),
+            own.board.num_tucked(),
         ),
     ]
     rows += [
         (
-            other.name, _food_summary(other.food), other.num_birds_in_hand, other.num_bonus_cards,
-            other.actions_left, other.end_of_round_scores, 
-            other.board.num_eggs(), other.board.num_cached(), other.board.num_tucked(),
+            other.name,
+            _food_summary(other.food),
+            other.num_birds_in_hand,
+            other.num_bonus_cards,
+            other.actions_left,
+            other.end_of_round_scores,
+            other.board.num_eggs(),
+            other.board.num_cached(),
+            other.board.num_tucked(),
         )
         for other in view.other_player_states
     ]

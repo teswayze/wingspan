@@ -1,4 +1,5 @@
 """Bird powers, one at a time. Each test activates a power directly on a hand-built board and checks the result."""
+
 import pytest
 from support import (
     BrownNoop,
@@ -67,6 +68,7 @@ def count_calls():
 # Eggs
 # ---------------------------------------------------------------------------
 
+
 def test_lay_egg_on_any_bird_goes_where_the_player_chooses():
     game, [state], [_player] = scene(("B",))
     a = place(state, F, make_bird("A"))
@@ -132,6 +134,7 @@ def test_all_players_lay_on_nest_skips_players_with_no_room():
 # ---------------------------------------------------------------------------
 # Tucking
 # ---------------------------------------------------------------------------
+
 
 def test_tuck_and_draw_tucks_the_chosen_card_then_draws_one():
     game, [state], _ = scene(("H2", "DRAW_FROM_DECK"))
@@ -226,6 +229,7 @@ def test_tuck_then_gain_needs_a_card_to_tuck():
 # Predators
 # ---------------------------------------------------------------------------
 
+
 def test_hunt_for_food_rolls_the_dice_outside_the_feeder(monkeypatch):
     game, [state], _ = scene()
     game.birdfeeder.dice = [FoodDie.WORM, FoodDie.SEED, FoodDie.FRUIT]  # two dice are in the "hand"
@@ -256,11 +260,14 @@ def test_hunt_for_food_with_a_full_feeder_has_nothing_to_roll(monkeypatch):
     assert bird_state.cached_food == 0
 
 
-@pytest.mark.parametrize("hunted, face, success", [
-    (S, FoodDie.WORM_OR_SEED, True),
-    (W, FoodDie.WORM_OR_SEED, True),
-    (FI, FoodDie.WORM_OR_SEED, False),
-])
+@pytest.mark.parametrize(
+    "hunted, face, success",
+    [
+        (S, FoodDie.WORM_OR_SEED, True),
+        (W, FoodDie.WORM_OR_SEED, True),
+        (FI, FoodDie.WORM_OR_SEED, False),
+    ],
+)
 def test_hunt_for_food_counts_the_worm_or_seed_face(monkeypatch, hunted, face, success):
     game, [state], _ = scene()
     game.birdfeeder.dice = [FoodDie.WORM] * 4
@@ -292,6 +299,7 @@ def test_hunt_for_bird_needs_a_wingspan_strictly_below_the_limit():
 # ---------------------------------------------------------------------------
 # Food
 # ---------------------------------------------------------------------------
+
 
 def test_gain_food_if_available_takes_a_die_of_the_right_food():
     game, [state], _ = scene()
@@ -414,6 +422,7 @@ def test_trade_food_without_food_does_nothing():
 # Cards
 # ---------------------------------------------------------------------------
 
+
 def test_all_players_draw_one_from_the_deck():
     game, [a, b, c], _ = scene((), (), ())
     run(ab.AllPlayersDraw(), a, game)
@@ -480,7 +489,9 @@ def test_benefit_for_smallest_wetlands_draws_a_card():
 def test_move_if_rightmost_moves_the_bird_to_the_chosen_habitat():
     game, [state], [player] = scene(("GRASSLAND",))
     left = place(state, F, make_bird("LEFT", habitats=[F, G, WET]))
-    mover = run(ab.MoveIfRightmost(), state, game, bird=make_bird("MOVER", habitats=[F, G, WET], nest=None, nest_size=0))
+    mover = run(
+        ab.MoveIfRightmost(), state, game, bird=make_bird("MOVER", habitats=[F, G, WET], nest=None, nest_size=0)
+    )
     assert state.board.rows[F] == [left]
     assert state.board.rows[G] == [mover]
     assert player.log[0][1] == ["GRASSLAND", "WETLANDS"]
@@ -489,7 +500,9 @@ def test_move_if_rightmost_moves_the_bird_to_the_chosen_habitat():
 def test_move_if_rightmost_goes_to_the_far_end_of_the_new_row():
     game, [state], _ = scene(("WETLANDS",))
     first = place(state, WET, make_bird("FIRST", habitats=[F, G, WET]))
-    mover = run(ab.MoveIfRightmost(), state, game, bird=make_bird("MOVER", habitats=[F, G, WET], nest=None, nest_size=0))
+    mover = run(
+        ab.MoveIfRightmost(), state, game, bird=make_bird("MOVER", habitats=[F, G, WET], nest=None, nest_size=0)
+    )
     assert state.board.rows[WET] == [first, mover]
 
 
@@ -524,6 +537,7 @@ def test_move_if_rightmost_stays_put_when_every_other_habitat_is_full():
 # ---------------------------------------------------------------------------
 # Repeating powers
 # ---------------------------------------------------------------------------
+
 
 def test_repeat_brown_power_applies_the_effect_to_the_copied_bird():
     game, [state], _ = scene()
@@ -604,6 +618,7 @@ def test_repeat_hunt_power_with_no_predator_does_nothing():
 # ---------------------------------------------------------------------------
 # White powers (when played)
 # ---------------------------------------------------------------------------
+
 
 def test_gain_three_from_supply():
     game, [state], _ = scene()
@@ -722,6 +737,7 @@ def test_draw_all_face_up_cards():
 # ---------------------------------------------------------------------------
 # Pink powers and triggers
 # ---------------------------------------------------------------------------
+
 
 def test_only_pink_powers_can_register_for_a_trigger():
     _game, [state], _ = scene()

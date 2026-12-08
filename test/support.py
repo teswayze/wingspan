@@ -1,4 +1,5 @@
 """Shared helpers for the test suite: a scripted player and builders for small, deterministic game states."""
+
 from __future__ import annotations
 
 import itertools
@@ -27,8 +28,13 @@ class ScriptedPlayer(Player):
     the global order of decisions.
     """
 
-    def __init__(self, *script: Answer, name: str = "P", default: Answer | None = None,
-                 journal: list[tuple[str, str]] | None = None):
+    def __init__(
+        self,
+        *script: Answer,
+        name: str = "P",
+        default: Answer | None = None,
+        journal: list[tuple[str, str]] | None = None,
+    ):
         self._name = name
         self.script = list(script)
         self.default = default
@@ -80,8 +86,16 @@ class ScriptedPlayer(Player):
 _counter = itertools.count()
 
 
-def make_bird(name: str | None = None, habitats=(Habitat.FOREST,), cost=None, points: int = 1,
-              nest: NestType | None = NestType.BOWL, nest_size: int = 3, wingspan: int = 30, ability=None) -> Bird:
+def make_bird(
+    name: str | None = None,
+    habitats=(Habitat.FOREST,),
+    cost=None,
+    points: int = 1,
+    nest: NestType | None = NestType.BOWL,
+    nest_size: int = 3,
+    wingspan: int = 30,
+    ability=None,
+) -> Bird:
     return Bird(
         name=name if name is not None else f"BIRD-{next(_counter)}",
         habitats=list(habitats),
@@ -105,14 +119,18 @@ def make_game(*players: Player, deck_size: int = 40) -> tuple[GameState, list[Pl
     game.bird_tray = [make_bird(f"TRAY-{i}") for i in range(3)]
     game.birdfeeder.dice = [FoodDie.WORM, FoodDie.SEED, FoodDie.FRUIT, FoodDie.FISH, FoodDie.MOUSE]
     game.end_of_round_goals = []
-    game.player_states = [
-        PlayerState(player=player, food=[], birds_in_hand=[], bonus_cards=[]) for player in players
-    ]
+    game.player_states = [PlayerState(player=player, food=[], birds_in_hand=[], bonus_cards=[]) for player in players]
     return game, game.player_states
 
 
-def place(player_state: PlayerState, habitat: Habitat, bird: Bird | None = None, *, game: GameState | None = None,
-          **state_kwargs) -> BirdState:
+def place(
+    player_state: PlayerState,
+    habitat: Habitat,
+    bird: Bird | None = None,
+    *,
+    game: GameState | None = None,
+    **state_kwargs,
+) -> BirdState:
     """Put a bird straight onto a player's board (no costs, no triggers).
 
     If `game` is given and the bird has a pink power, it is registered with the game's trigger and made available,
@@ -121,7 +139,7 @@ def place(player_state: PlayerState, habitat: Habitat, bird: Bird | None = None,
     bird = bird if bird is not None else make_bird(habitats=[habitat])
     bird_state = BirdState(bird=bird, **state_kwargs)
     player_state.board.rows[habitat].append(bird_state)
-    if game is not None and bird.ability.ability_color() == abilities.AbilityColor.PINK:
+    if game is not None and isinstance(bird.ability, abilities.PinkAbility):
         bird.ability.trigger(game).register(bird_state, player_state)
         bird_state.pink_available = True
     return bird_state
@@ -131,7 +149,9 @@ def fill_row(player_state: PlayerState, habitat: Habitat, count: int, **bird_kwa
     return [place(player_state, habitat, make_bird(habitats=[habitat], **bird_kwargs)) for _ in range(count)]
 
 
-def egg_sink(player_state: PlayerState, habitat: Habitat = Habitat.WETLANDS, eggs: int = 0, size: int = 20) -> BirdState:
+def egg_sink(
+    player_state: PlayerState, habitat: Habitat = Habitat.WETLANDS, eggs: int = 0, size: int = 20
+) -> BirdState:
     """A bird with room for lots of eggs, so tests can pay and lay eggs without prompts."""
     return place(player_state, habitat, make_bird(habitats=[habitat], nest_size=size), eggs=eggs)
 
@@ -149,6 +169,7 @@ def names(birds: ty.Iterable[Bird]) -> list[str]:
 # ---------------------------------------------------------------------------
 # Probe abilities
 # ---------------------------------------------------------------------------
+
 
 class BrownNoop(abilities.Ability):
     """A brown power that does nothing; for birds that should be playable without any white-power prompt."""

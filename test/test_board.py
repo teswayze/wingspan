@@ -1,4 +1,5 @@
 """Board and PlayerState: playing birds, the four actions, turn flow and end-of-game scoring."""
+
 import pytest
 from support import (
     BrownNoop,
@@ -32,18 +33,22 @@ def solo(*script, **kwargs):
 # Board.can_play
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("birds, eggs, expected", [
-    (0, 0, True),    # first bird is free
-    (1, 0, False),   # second and third cost 1 egg
-    (1, 1, True),
-    (2, 0, False),
-    (2, 1, True),
-    (3, 1, False),   # fourth and fifth cost 2 eggs
-    (3, 2, True),
-    (4, 1, False),
-    (4, 2, True),
-    (5, 20, False),  # the row is full
-])
+
+@pytest.mark.parametrize(
+    "birds, eggs, expected",
+    [
+        (0, 0, True),  # first bird is free
+        (1, 0, False),  # second and third cost 1 egg
+        (1, 1, True),
+        (2, 0, False),
+        (2, 1, True),
+        (3, 1, False),  # fourth and fifth cost 2 eggs
+        (3, 2, True),
+        (4, 1, False),
+        (4, 2, True),
+        (5, 20, False),  # the row is full
+    ],
+)
 def test_can_play_depends_on_row_length_and_total_eggs(birds, eggs, expected):
     _, state, _ = solo()
     fill_row(state, F, birds)
@@ -83,6 +88,7 @@ def test_can_play_bird_needs_food_and_room():
 # ---------------------------------------------------------------------------
 # Eggs
 # ---------------------------------------------------------------------------
+
 
 def test_lay_egg_puts_the_egg_on_the_chosen_bird_and_returns_it():
     _, state, player = solo("B")
@@ -171,6 +177,7 @@ def test_habitat_of_finds_the_row_and_rejects_strangers():
 # Playing a bird
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("birds_already, eggs_paid", [(0, 0), (1, 1), (2, 1), (3, 2), (4, 2)])
 def test_play_bird_pays_the_egg_cost_for_the_column(birds_already, eggs_paid):
     game, state, _player = solo()
@@ -234,8 +241,9 @@ def test_play_bird_cannot_be_forced_into_an_illegal_habitat():
 
 def test_white_power_is_optional_when_playing():
     game, state, _player = solo("YES", "NO")
-    [first, second] = hand(state, make_bird(ability=abilities.GainThreeFromSupply(S)),
-                           make_bird(ability=abilities.GainThreeFromSupply(W)))
+    [first, second] = hand(
+        state, make_bird(ability=abilities.GainThreeFromSupply(S)), make_bird(ability=abilities.GainThreeFromSupply(W))
+    )
     egg_sink(state, WET, eggs=1)
     state.play_bird(first, game)
     state.play_bird(second, game)
@@ -265,8 +273,9 @@ def test_playing_a_bird_triggers_pink_powers_for_that_habitat_only():
     game, [actor, owner] = make_game(ScriptedPlayer(name="actor"), watcher)
     place(owner, F, make_bird(ability=abilities.OtherPlaysBirdGainFood(F, S)), game=game)
     place(owner, G, make_bird(ability=abilities.OtherPlaysBirdGainFood(G, FR)), game=game)
-    [in_forest, in_grassland] = hand(actor, make_bird(habitats=[F], ability=BrownNoop()),
-                                     make_bird(habitats=[G], ability=BrownNoop()))
+    [in_forest, in_grassland] = hand(
+        actor, make_bird(habitats=[F], ability=BrownNoop()), make_bird(habitats=[G], ability=BrownNoop())
+    )
     actor.play_bird(in_forest, game)
     assert owner.food == [S]
     assert len(watcher.log) == 1
@@ -278,6 +287,7 @@ def test_playing_a_bird_triggers_pink_powers_for_that_habitat_only():
 # ---------------------------------------------------------------------------
 # Hand management
 # ---------------------------------------------------------------------------
+
 
 def test_discard_bird_moves_the_chosen_card_to_the_discard_pile():
     game, state, _ = solo("KEEP-NOT")
@@ -314,6 +324,7 @@ def test_discard_food_removes_the_chosen_type_once():
 # ---------------------------------------------------------------------------
 # Gain food action
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("forest_birds, food_gained", [(0, 1), (1, 1), (2, 2), (3, 2), (4, 3), (5, 3)])
 def test_gain_food_action_amount_by_column(forest_birds, food_gained):
@@ -365,7 +376,9 @@ def test_gain_food_action_activates_forest_powers_right_to_left_after_gaining():
     state.gain_food_action(game)
     assert record == ["C", "A"]
     assert [p for p in player.prompts if p.startswith("Activate")] == [
-        "Activate C ability?", "Activate B ability?", "Activate A ability?",
+        "Activate C ability?",
+        "Activate B ability?",
+        "Activate A ability?",
     ]
     assert len(state.food) == 3
 
@@ -381,6 +394,7 @@ def test_brown_powers_in_other_habitats_do_not_activate():
 # ---------------------------------------------------------------------------
 # Lay eggs action
 # ---------------------------------------------------------------------------
+
 
 def grassland_birds_without_nests(state, count):
     return [place(state, G, make_bird(habitats=[G], nest=None, nest_size=0)) for _ in range(count)]
@@ -455,6 +469,7 @@ def test_lay_eggs_action_activates_grassland_powers():
 # Draw bird cards action
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("wetland_birds, cards", [(0, 1), (1, 1), (2, 2), (3, 2), (4, 3), (5, 3)])
 def test_draw_bird_cards_action_amount_by_column(wetland_birds, cards):
     game, state, _player = solo(default="DRAW_FROM_DECK")
@@ -512,10 +527,15 @@ def test_draw_bird_cards_action_activates_wetland_powers():
 # Turn flow
 # ---------------------------------------------------------------------------
 
+
 def test_take_turn_offers_only_affordable_birds():
     game, state, player = solo("PLAY_A_BIRD", "CHEAP", "NO")
-    hand(state, make_bird("CHEAP"), make_bird("CHEAP2"),
-         make_bird("PRICEY", cost=SumFoodCost(Food.FISH, Food.FISH, Food.FISH)))
+    hand(
+        state,
+        make_bird("CHEAP"),
+        make_bird("CHEAP2"),
+        make_bird("PRICEY", cost=SumFoodCost(Food.FISH, Food.FISH, Food.FISH)),
+    )
     state.take_turn(game)
     # Nothing on the board yet, so there are no eggs to lay; the unaffordable bird is not offered
     assert player.log == [
@@ -604,6 +624,7 @@ def test_pink_birds_are_not_available_until_their_owner_finishes_a_turn():
 # ---------------------------------------------------------------------------
 # Scoring
 # ---------------------------------------------------------------------------
+
 
 class FixedBonus(BonusCard):
     def __init__(self, points):
