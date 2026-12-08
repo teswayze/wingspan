@@ -78,20 +78,17 @@ class Board:
         selected_bird_state.eggs += 1
         return selected_bird_state
 
-    def discard_egg(self, player: Player, *conditions: ty.Callable[[BirdState], bool]) -> bool:
+    def discard_egg(self, player: Player, *conditions: ty.Callable[[BirdState], bool]):
         birds_with_eggs = [
             bird_state
             for bird_state in self.all_birds()
             if bird_state.eggs > 0 and all(condition(bird_state) for condition in conditions)
         ]
-        if len(birds_with_eggs) == 0:
-            assert len(conditions) > 0, "Should check num_eggs before calling"
-            return False
+        assert len(birds_with_eggs) > 0, "Should check before calling discard_egg"
 
         selected_bird_state = player.decide_if_multiple("Choose a bird to discard an egg from", birds_with_eggs)
         _LOGGER.info(f"{player.name()} discards an egg from {selected_bird_state.name}")
         selected_bird_state.eggs -= 1
-        return True
 
     def disable_pink_abilities(self):
         for bird_state in self.all_birds():
@@ -223,7 +220,9 @@ class PlayerState:
             bird.ability.trigger(game_state).register(bird_state, self)
 
         # Activate a white ability if the bird has one
-        if bird.ability.ability_color() == AbilityColor.WHITE:
+        if bird.ability.ability_color() == AbilityColor.WHITE and bird.ability.can_activate(
+            bird_state, self, game_state
+        ):
             if self.player.decide_yes_no(f"Activate {bird_state.bird.name} ability?"):
                 _LOGGER.info(f"Activating {bird_state.bird.name} ability")
                 bird.ability.activate(bird_state, self, game_state)
@@ -242,16 +241,11 @@ class PlayerState:
         game_state.discarded_birds.append(discarded_bird)
         _LOGGER.info(f"{self.player.name()} discarded {discarded_bird.name}")
 
-    def tuck_from_hand(self, bird_state: BirdState) -> bool:
-        if len(self.birds_in_hand) == 0:
-            _LOGGER.info("No cards to tuck")
-            return False
-
+    def tuck_from_hand(self, bird_state: BirdState):
+        assert len(self.birds_in_hand) > 0, "No birds in hand to tuck"
         self.player.decide_on_item_to_remove("Choose a bird to tuck", self.birds_in_hand)
-
         bird_state.tucked_cards += 1
         _LOGGER.info(f"{self.player.name()} tucked one card behind {bird_state.bird.name}")
-        return True
 
     def discard_food(self):
         assert len(self.food) > 0, "No food to discard"
@@ -261,7 +255,8 @@ class PlayerState:
 
     def activate_brown_abilities(self, habitat: Habitat, game_state: GameState):
         for bird_state in self.board.rows[habitat][::-1]:  # Activate from right to left
-            if bird_state.bird.ability.ability_color() == AbilityColor.BROWN:
+            ability = bird_state.bird.ability
+            if ability.ability_color() == AbilityColor.BROWN and ability.can_activate(bird_state, self, game_state):
                 if self.player.decide_yes_no(f"Activate {bird_state.bird.name} ability?"):
                     _LOGGER.info(f"Activating {bird_state.bird.name} ability")
                     bird_state.bird.ability.activate(bird_state, self, game_state)

@@ -194,6 +194,8 @@ def test_setup_fills_the_tray_and_uses_every_expansions_cards():
     first, second = fake_expansion(num_birds=10), fake_expansion(num_birds=10)
     for i, bird in enumerate(second.BIRDS):
         bird.name = f"SECOND-{i}"
+    for i, bonus in enumerate(second.BONUS_CARDS):
+        bonus.label = f"BONUS2-{i}"
     game = GameState()
     game.setup([ScriptedPlayer(*keep_birds_discard_food_and_first_bonus())], [first, second], GoalBoardColor.BLUE)
     cards = game.bird_deck + game.bird_tray + game.player_states[0].birds_in_hand + game.discarded_birds

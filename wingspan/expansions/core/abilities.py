@@ -3,7 +3,7 @@ import random
 from dataclasses import dataclass
 
 from wingspan.ability import Ability, AbilityColor, AbilityType, PinkAbility, Trigger
-from wingspan.bird import Habitat, NestType
+from wingspan.bird import Bird, Habitat, NestType
 from wingspan.board import BirdState, PlayerState
 from wingspan.food import Food, FoodDie
 from wingspan.game import GameState
@@ -23,6 +23,9 @@ class LayEggOnAnyBird(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return any(bs.eggs < bs.bird.nest_size for bs in player_state.board.all_birds())
+
     def activate(self, bird_state, player_state, game_state):
         player_state.board.lay_egg(player_state.player)
 
@@ -34,10 +37,12 @@ class LayEggOnThisBird(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return bird_state.eggs < bird_state.bird.nest_size
+
     def activate(self, bird_state, player_state, game_state):
-        if bird_state.eggs < bird_state.bird.nest_size:
-            bird_state.eggs += 1
-            _LOGGER.info(f"Laid an egg on {bird_state.bird.name}")
+        bird_state.eggs += 1
+        _LOGGER.info(f"Laid an egg on {bird_state.bird.name}")
 
 
 @dataclass
@@ -53,6 +58,13 @@ class AllPlayersLayOnNest(Ability):
 
     def ability_color(self):
         return AbilityColor.BROWN
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return any(
+            bs.bird.nest_type in [self.nest_type, NestType.STAR] and bs.eggs < bs.bird.nest_size
+            for ps in game_state.player_states
+            for bs in ps.board.all_birds()
+        )
 
     def activate(self, bird_state, player_state, game_state):
         def matches(bs):
@@ -83,10 +95,12 @@ class TuckAndDraw(Ability):
     def ability_type(self):
         return AbilityType.FLOCK
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.birds_in_hand) > 0
+
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
-        success = player_state.tuck_from_hand(bird_state)
-        if success:
-            player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
+        player_state.tuck_from_hand(bird_state)
+        player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
 
 
 @dataclass
@@ -102,9 +116,10 @@ class DiscardFoodTuckTwo(Ability):
     def ability_type(self):
         return AbilityType.FLOCK
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return self.food in player_state.food
+
     def activate(self, bird_state, player_state, game_state):
-        if self.food not in player_state.food:
-            return
         player_state.food.remove(self.food)
 
         game_state.draw_bird_from_deck()
@@ -123,8 +138,12 @@ class TuckAndLayEggOnThis(Ability):
     def ability_type(self):
         return AbilityType.FLOCK
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.birds_in_hand) > 0
+
     def activate(self, bird_state, player_state, game_state):
-        if player_state.tuck_from_hand(bird_state) and bird_state.eggs < bird_state.bird.nest_size:
+        player_state.tuck_from_hand(bird_state)
+        if bird_state.eggs < bird_state.bird.nest_size:
             bird_state.eggs += 1
             _LOGGER.info(f"Laid an egg on {bird_state.bird.name}")
 
@@ -139,9 +158,12 @@ class TuckAndLayEggOnAnyBird(Ability):
     def ability_type(self):
         return AbilityType.FLOCK
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.birds_in_hand) > 0
+
     def activate(self, bird_state, player_state, game_state):
-        if player_state.tuck_from_hand(bird_state):
-            player_state.board.lay_egg(player_state.player)
+        player_state.tuck_from_hand(bird_state)
+        player_state.board.lay_egg(player_state.player)
 
 
 @dataclass
@@ -158,11 +180,14 @@ class TuckThenGain(Ability):
     def ability_type(self):
         return AbilityType.FLOCK
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.birds_in_hand) > 0
+
     def activate(self, bird_state, player_state, game_state):
-        if player_state.tuck_from_hand(bird_state):
-            food = player_state.player.decide_if_multiple("Choose a food to gain from the supply", self.foods)
-            _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
-            player_state.food.append(food)
+        player_state.tuck_from_hand(bird_state)
+        food = player_state.player.decide_if_multiple("Choose a food to gain from the supply", self.foods)
+        _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
+        player_state.food.append(food)
 
 
 # ---------------------------------------------------------------------------
@@ -185,6 +210,9 @@ class HuntForFood(Ability):
 
     def ability_type(self):
         return AbilityType.HUNT
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(game_state.birdfeeder.dice) < 5  # with every die in the feeder there is nothing to roll
 
     def activate(self, bird_state, player_state, game_state):
         num_dice = 5 - len(game_state.birdfeeder.dice)
@@ -246,6 +274,9 @@ class GainFoodIfAvailable(Ability):
     def ability_color(self) -> AbilityColor:
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return game_state.birdfeeder.can_gain(self.restriction)
+
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
         food = game_state.birdfeeder.gain_food(player_state.player, restriction=self.restriction)
         if food is None:
@@ -268,13 +299,15 @@ class EatEggs(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return any(bs.eggs > 0 and bs is not bird_state for bs in player_state.board.all_birds())
+
     def activate(self, bird_state, player_state, game_state):
-        success = player_state.board.discard_egg(player_state.player, lambda bs: bs != bird_state)
-        if success:
-            for _ in range(self.num_food_gained):
-                food = player_state.player.decide("Choose a food to gain from the supply", list(Food))
-                _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
-                player_state.food.append(food)
+        player_state.board.discard_egg(player_state.player, lambda bs: bs != bird_state)
+        for _ in range(self.num_food_gained):
+            food = player_state.player.decide("Choose a food to gain from the supply", list(Food))
+            _LOGGER.info(f"{player_state.player.name()} gains {food.name} from the supply")
+            player_state.food.append(food)
 
 
 class BirdfeederDraft(Ability):
@@ -343,9 +376,10 @@ class TradeFood(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.food) > 0
+
     def activate(self, bird_state, player_state, game_state):
-        if not player_state.food:
-            return
         give = player_state.player.decide_if_multiple("Choose a food to trade away", list(set(player_state.food)))
         player_state.food.remove(give)
         get = player_state.player.decide("Choose a food to gain", [f for f in Food if f != give])
@@ -390,11 +424,13 @@ class DiscardEggDrawTwo(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return player_state.board.num_eggs() > 0
+
     def activate(self, bird_state, player_state, game_state):
-        if player_state.board.num_eggs() > 0:
-            player_state.board.discard_egg(player_state.player)
-            player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
-            player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
+        player_state.board.discard_egg(player_state.player)
+        player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
+        player_state.birds_in_hand.append(game_state.draw_bird(player_state.player))
 
 
 @dataclass
@@ -457,13 +493,18 @@ class MoveIfRightmost(Ability):
     def ability_color(self):
         return AbilityColor.BROWN
 
+    def helper(self, bird_state, player_state) -> tuple[Habitat, list[Habitat]]:
+        habitat = player_state.board.habitat_of(bird_state)
+        if player_state.board.rows[habitat][-1] is not bird_state:
+            return habitat, []
+        return habitat, [h for h in Habitat if h != habitat and len(player_state.board.rows[h]) < 5]
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        _current_habitat, options = self.helper(bird_state, player_state)
+        return len(options) > 0
+
     def activate(self, bird_state, player_state, game_state):
-        current_habitat = player_state.board.habitat_of(bird_state)
-        if player_state.board.rows[current_habitat][-1] is not bird_state:
-            return
-        options = [h for h in Habitat if h != current_habitat and len(player_state.board.rows[h]) < 5]
-        if not options:
-            return
+        current_habitat, options = self.helper(bird_state, player_state)
         new_habitat = player_state.player.decide_if_multiple(f"Move {bird_state.bird.name} to which habitat?", options)
         player_state.board.rows[current_habitat].pop()
         player_state.board.rows[new_habitat].append(bird_state)
@@ -487,16 +528,23 @@ class RepeatBrownPower(Ability):
             ability.ability_type() == AbilityType.HUNT if self.hunt_only else not isinstance(ability, RepeatBrownPower)
         )
 
-    def activate(self, bird_state, player_state, game_state):
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(self.repeatable_birds(bird_state, player_state, game_state)) > 0
+
+    def repeatable_birds(
+        self, bird_state: BirdState, player_state: PlayerState, game_state: GameState
+    ) -> list[BirdState]:
         habitat = player_state.board.habitat_of(bird_state)
+        return [
+            bs
+            for bs in player_state.board.rows[habitat]
+            if self.can_repeat(bs.bird.ability) and bs.bird.ability.can_activate(bs, player_state, game_state)
+        ]
 
-        candidates = [bs for bs in player_state.board.rows[habitat] if self.can_repeat(bs.bird.ability)]
-        if not candidates:
-            return
-
+    def activate(self, bird_state, player_state, game_state):
+        candidates = self.repeatable_birds(bird_state, player_state, game_state)
         bird_to_repeat = player_state.player.decide_if_multiple("Choose a bird to repeat", candidates)
         _LOGGER.info(f"Repeating ability of {bird_to_repeat.bird.name}")
-
         bird_to_repeat.bird.ability.activate(bird_to_repeat, player_state, game_state)
 
 
@@ -546,6 +594,9 @@ class NoAbility(Ability):
     def ability_color(self):
         return AbilityColor.WHITE
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return False
+
     def activate(self, bird_state, player_state, game_state):
         pass
 
@@ -559,6 +610,12 @@ class LayOnTypedNests(Ability):
 
     def ability_color(self):
         return AbilityColor.WHITE
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return any(
+            bs.bird.nest_type in [self.nest_type, NestType.STAR] and bs.eggs < bs.bird.nest_size
+            for bs in player_state.board.all_birds()
+        )
 
     def activate(self, bird_state, player_state, game_state):
         for bs in player_state.board.all_birds():
@@ -601,19 +658,21 @@ class PlayAdditionalBird(Ability):
     def ability_color(self):
         return AbilityColor.WHITE
 
-    def activate(self, bird_state, player_state, game_state):
-        habitat = player_state.board.habitat_of(bird_state)
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(self.playable_birds(player_state.board.habitat_of(bird_state), player_state)) > 0
 
-        playable_birds = [
+    def playable_birds(self, habitat: Habitat, player_state: PlayerState) -> list[Bird]:
+        if not player_state.board.can_play([habitat]):
+            return []
+        return [
             bird
             for bird in player_state.birds_in_hand
-            if habitat in bird.habitats
-            and bird.food_cost.can_pay(player_state.food)
-            and player_state.board.can_play([habitat])
+            if habitat in bird.habitats and bird.food_cost.can_pay(player_state.food)
         ]
-        if len(playable_birds) == 0:
-            return
 
+    def activate(self, bird_state, player_state, game_state):
+        habitat = player_state.board.habitat_of(bird_state)
+        playable_birds = self.playable_birds(habitat, player_state)
         bird_to_play = player_state.player.decide_if_multiple("Choose a bird to play", playable_birds)
         player_state.play_bird(bird_to_play, game_state, force_habitat=habitat)
 
@@ -628,6 +687,9 @@ class GainAllFromFeeder(Ability):
     def ability_color(self):
         return AbilityColor.WHITE
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return game_state.birdfeeder.can_gain([self.food])
+
     def activate(self, bird_state, player_state, game_state):
         num_gained = game_state.birdfeeder.gain_all_matching(player_state.player, self.food)
         _LOGGER.info(f"{player_state.player.name()} gains {num_gained} {self.food}")
@@ -640,6 +702,9 @@ class DrawAllFromTray(Ability):
 
     def ability_color(self):
         return AbilityColor.WHITE
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(game_state.bird_tray) > 0
 
     def activate(self, bird_state, player_state, game_state):
         player_state.birds_in_hand.extend(game_state.bird_tray)
@@ -659,6 +724,14 @@ class BroodParasite(PinkAbility):
         return (
             "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, "
             f"lay one egg on another bird with a {self.nest_type.name} nest."
+        )
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return any(
+            bs is not bird_state
+            and bs.bird.nest_type in [self.nest_type, NestType.STAR]
+            and bs.eggs < bs.bird.nest_size
+            for bs in player_state.board.all_birds()
         )
 
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
@@ -715,6 +788,9 @@ class OtherPlaysBirdTuck(PinkAbility):
 
     def ability_type(self):
         return AbilityType.FLOCK
+
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        return len(player_state.birds_in_hand) > 0
 
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
         player_state.tuck_from_hand(bird_state)
