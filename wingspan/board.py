@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import typing as ty
 from dataclasses import dataclass, field
+from enum import Enum
 
 from wingspan.ability import AbilityColor
 from wingspan.bird import Bird, Habitat
@@ -23,6 +24,10 @@ class BirdState:
     cached_food: int = 0
     tucked_cards: int = 0
     pink_available: bool = False
+
+    @property
+    def name(self):
+        return self.bird.name
 
 
 class Board:
@@ -58,34 +63,32 @@ class Board:
         return False
 
     def lay_egg(self, player: Player, *conditions: ty.Callable[[BirdState], bool]) -> BirdState | None:
-        birds_with_space = {
-            bird_state.bird.name: bird_state 
-            for bird_state in self.all_birds() 
+        birds_with_space = [
+            bird_state for bird_state in self.all_birds() 
             if bird_state.eggs < bird_state.bird.nest_size
             and all(condition(bird_state) for condition in conditions)
-        }
+        ]
         if len(birds_with_space) == 0:
             _LOGGER.info(f"{player.name()} has no{" qualifying" if len(conditions) > 0 else ""} birds with space for eggs")
             return None
-        selected_bird_name = player.decide_if_multiple("Choose a bird to lay an egg on", list(birds_with_space.keys()))
-        _LOGGER.info(f"{player.name()} lays an egg on {selected_bird_name}")
-        birds_with_space[selected_bird_name].eggs += 1
-        return birds_with_space[selected_bird_name]
+        selected_bird_state = player.decide_if_multiple("Choose a bird to lay an egg on", birds_with_space)
+        _LOGGER.info(f"{player.name()} lays an egg on {selected_bird_state.name}")
+        selected_bird_state.eggs += 1
+        return selected_bird_state
 
     def discard_egg(self, player: Player, *conditions: ty.Callable[[BirdState], bool]) -> bool:
-        birds_with_eggs = {
-            bird_state.bird.name: bird_state 
-            for bird_state in self.all_birds() 
+        birds_with_eggs = [
+            bird_state for bird_state in self.all_birds() 
             if bird_state.eggs > 0
             and all(condition(bird_state) for condition in conditions)
-        }
+        ]
         if len(birds_with_eggs) == 0:
             assert len(conditions) > 0, "Should check num_eggs before calling"
             return False
 
-        selected_bird_name = player.decide_if_multiple("Choose a bird to discard an egg from", list(birds_with_eggs.keys()))
-        _LOGGER.info(f"{player.name()} discards an egg from {selected_bird_name}")
-        birds_with_eggs[selected_bird_name].eggs -= 1
+        selected_bird_state = player.decide_if_multiple("Choose a bird to discard an egg from", birds_with_eggs)
+        _LOGGER.info(f"{player.name()} discards an egg from {selected_bird_state.name}")
+        selected_bird_state.eggs -= 1
         return True
 
     def disable_pink_abilities(self):
@@ -121,6 +124,13 @@ class SetupDiscards:
     bonus_card: BonusCard
 
 
+class Action(Enum):
+    PLAY_A_BIRD = 1
+    GAIN_FOOD = 2
+    LAY_EGGS = 3
+    DRAW_BIRD_CARDS = 4
+
+
 @dataclass
 class PlayerState:
     player: Player
@@ -131,6 +141,10 @@ class PlayerState:
     actions_left: int = 8
     end_of_round_scores: list[int] = field(default_factory=list)
     end_of_turn_discards: int = 0
+
+    @property
+    def name(self) -> str:
+        return self.player.name()
 
     def public(self) -> PublicPlayerState:
         return PublicPlayerState(
@@ -151,24 +165,21 @@ class PlayerState:
         while len(self.food) + len(self.birds_in_hand) > 5 or len(self.bonus_cards) > 1:
             options = []
             if len(self.food) + len(self.birds_in_hand) > 5:
-                options += [f.name for f in self.food] + [bird.name for bird in self.birds_in_hand]
+                options += self.food + self.birds_in_hand
             if len(self.bonus_cards) > 1:
-                options += [card.name for card in self.bonus_cards]
+                options += self.bonus_cards
             decision = self.player.decide("Discard until you have 5 food + birds and 1 bonus card", options)
 
-            if decision in [f.name for f in self.food]:
-                self.food.remove(Food[decision])
-            elif decision in [bird.name for bird in self.birds_in_hand]:
-                bird_to_discard = next(bird for bird in self.birds_in_hand if bird.name == decision)
-                self.birds_in_hand.remove(bird_to_discard)
-                discarded_birds.append(bird_to_discard)
-            elif decision in [card.name for card in self.bonus_cards]:
-                bc_to_discard = next(card for card in self.bonus_cards if card.name == decision)
-                self.bonus_cards.remove(bc_to_discard)
-                discarded_bonus_card = bc_to_discard
+            if isinstance(decision, Food):
+                self.food.remove(decision)
+            elif isinstance(decision, Bird):
+                self.birds_in_hand.remove(decision)
+                discarded_birds.append(decision)
+            elif isinstance(decision, BonusCard):
+                self.bonus_cards.remove(decision)
+                discarded_bonus_card = decision
 
         return SetupDiscards(discarded_birds, discarded_bonus_card)
-
 
     def can_play_bird(self, bird: Bird) -> bool:
         return bird.food_cost.can_pay(self.food) and self.board.can_play(bird.habitats)
@@ -178,11 +189,7 @@ class PlayerState:
         if force_habitat is None:
             habitat_options = [habitat for habitat in bird.habitats if self.board.can_play([habitat])]
             assert len(habitat_options) > 0, "No valid habitats to play the bird in"
-            selected_habitat_name = self.player.decide_if_multiple(
-                f"Choose a habitat to play {bird.name} in", 
-                [habitat.name for habitat in habitat_options]
-            )
-            selected_habitat = Habitat[selected_habitat_name]
+            selected_habitat = self.player.decide_if_multiple(f"Choose a habitat to play {bird.name} in", habitat_options)
         else:
             assert force_habitat in bird.habitats, "Forced to an illegal habitat"
             selected_habitat = force_habitat
@@ -218,9 +225,16 @@ class PlayerState:
             else:
                 _LOGGER.info(f"Skipping {bird_state.bird.name} ability")
 
+    def play_a_bird_action(self, game_state: GameState):
+        bird_to_play = self.player.decide_if_multiple(
+            "Choose a bird to play",
+            [bird for bird in self.birds_in_hand if self.can_play_bird(bird)]
+        )
+        self.play_bird(bird_to_play, game_state)
+
     def discard_bird(self, game_state: GameState):
         assert len(self.birds_in_hand) > 0, "No birds in hand to discard"
-        discarded_bird = self.player.decide_on_bird_to_remove("Choose a bird to discard", self.birds_in_hand)
+        discarded_bird = self.player.decide_on_item_to_remove("Choose a bird to discard", self.birds_in_hand)
         game_state.discarded_birds.append(discarded_bird)
         _LOGGER.info(f"{self.player.name()} discarded {discarded_bird.name}")
 
@@ -229,20 +243,15 @@ class PlayerState:
             _LOGGER.info('No cards to tuck')
             return False
 
-        self.player.decide_on_bird_to_remove("Choose a bird to tuck", self.birds_in_hand)
+        self.player.decide_on_item_to_remove("Choose a bird to tuck", self.birds_in_hand)
 
         bird_state.tucked_cards += 1
         _LOGGER.info(f'{self.player.name()} tucked one card behind {bird_state.bird.name}')
         return True
 
-
     def discard_food(self):
         assert len(self.food) > 0, "No food to discard"
-        food_to_discard_name = self.player.decide_if_multiple(
-            "Choose a food to discard", 
-            [food.name for food in set(self.food)]
-        )
-        food_to_discard = Food[food_to_discard_name]
+        food_to_discard = self.player.decide_if_multiple("Choose a food to discard", list(set(self.food)))
         self.food.remove(food_to_discard)
         _LOGGER.info(f"{self.player.name()} discarded {food_to_discard.name}")
 
@@ -322,23 +331,18 @@ class PlayerState:
 
         _LOGGER.info(f"{self.player.name()}'s turn")
 
-        options = ["GAIN_FOOD", "LAY_EGGS", "DRAW_BIRD_CARDS"]
-        prompt = "Choose an action"
-        for bird in self.birds_in_hand:
-            if self.can_play_bird(bird):
-                prompt = "Choose an action or bird to play"
-                options.append(bird.name)
+        options = [Action.PLAY_A_BIRD, Action.GAIN_FOOD, Action.LAY_EGGS, Action.DRAW_BIRD_CARDS]
+        if not any(self.can_play_bird(bird) for bird in self.birds_in_hand):
+            options.remove(Action.PLAY_A_BIRD)
+        if all(len(r) == 0 for r in self.board.rows.values()):
+            options.remove(Action.LAY_EGGS)
 
-        action = self.player.decide(prompt, options)
-        if action == "GAIN_FOOD":
-            self.gain_food_action(game_state)
-        elif action == "LAY_EGGS":
-            self.lay_eggs_action(game_state)
-        elif action == "DRAW_BIRD_CARDS":
-            self.draw_bird_cards_action(game_state)
-        else:
-            bird_to_play = next(bird for bird in self.birds_in_hand if bird.name == action)
-            self.play_bird(bird_to_play, game_state)
+        {
+            Action.PLAY_A_BIRD: self.play_a_bird_action,
+            Action.GAIN_FOOD: self.gain_food_action,
+            Action.LAY_EGGS: self.lay_eggs_action,
+            Action.DRAW_BIRD_CARDS: self.draw_bird_cards_action,
+        }[self.player.decide("Choose an action", options)](game_state)
 
         _LOGGER.info(f"End of {self.player.name()}'s turn")
         for _ in range(self.end_of_turn_discards):

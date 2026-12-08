@@ -1,19 +1,13 @@
 """Text views of the game state for the terminal player. Each function returns a string and never prints."""
 
-from __future__ import annotations
-
-import typing as ty
-
 from wingspan.bird import Habitat
+from wingspan.board import Board, PlayerState
 from wingspan.food import Food
+from wingspan.game import PlayerView
 from wingspan.goal import GoalBoardColor
 from wingspan.terminal.render import render_bird, side_by_side
 
-if ty.TYPE_CHECKING:
-    from wingspan.board import Board
-    from wingspan.game import PlayerView
-
-DEFAULT_TERMINAL_WIDTH = 120
+DEFAULT_TERMINAL_WIDTH = 214
 
 
 def _heading(text: str) -> str:
@@ -25,8 +19,17 @@ def _food_summary(food: list[Food]) -> str:
     return ", ".join(counts) if counts else "none"
 
 
-def _cards(birds, width: int) -> str:
+def render_bird_cards(birds, width: int) -> str:
     return side_by_side([render_bird(bird) for bird in birds], max_width=width) if birds else "(none)"
+
+
+def render_bonus_cards(bonus_cards, player_state: PlayerState | None = None) -> str:
+    if player_state is None:
+        return '\n'.join(f"\n{card.name}\n{card.description()}" for card in bonus_cards)
+    return '\n'.join(
+        f"\n{card.name} (currently worth {card.score(player_state)} points)\n{card.description()}" 
+        for card in bonus_cards
+    )
 
 
 def render_common(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
@@ -37,7 +40,7 @@ def render_common(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
         GoalBoardColor.GREEN: "competitive board: points for 1st, 2nd and 3rd place",
     }[view.goal_board_color]
 
-    lines = [_heading("Bird tray"), _cards(view.bird_tray, width), ""]
+    lines = [_heading("Bird tray"), render_bird_cards(view.bird_tray, width), ""]
     lines += [_heading("Birdfeeder"), ", ".join(dice) if dice else "(empty)", ""]
     lines += [_heading(f"End of round goals ({goal_rules})")]
     for i, goal in enumerate(view.end_of_round_goals, start=1):
@@ -111,7 +114,7 @@ def find_player_board(view: PlayerView, query: str) -> tuple[str, Board] | str:
 
 def render_hand(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
     own = view.own_player_state
-    lines = [_heading("Your bird cards"), _cards(own.birds_in_hand, width)]
+    lines = [_heading("Your bird cards"), render_bird_cards(own.birds_in_hand, width)]
     playable = [bird.name for bird in own.birds_in_hand if own.can_play_bird(bird)]
     if own.birds_in_hand:
         lines.append(f"Playable now: {', '.join(playable) if playable else 'none'}")
@@ -119,9 +122,8 @@ def render_hand(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
     lines += ["", _heading("Your bonus cards")]
     if not own.bonus_cards:
         lines.append("(none)")
-    for card in own.bonus_cards:
-        lines.append(f"{card.name} (currently worth {card.score(own)} points)\n{card.description()}")
-        lines.append("")
+    else:
+        lines.append(render_bonus_cards(own.bonus_cards, player_state=own))
     return "\n".join(lines)
 
 

@@ -54,52 +54,45 @@ class Birdfeeder:
 
     def gain_food(self, player: Player, restriction: list[Food] | None = None) -> Food | None:
         """Gain food from the birdfeeder based on the player's choice."""
-        options = [die.name for die in set(self.dice) if die.meets_restriction(restriction)]
-        question = "Choose a food type to gain"
         if self.can_reset():
-            if len(options) > 0:
-                question = f"Gain {options[0]} or reset the birdfeeder"
-                options.append("RESET")
-            else:
+            if not self.dice[0].meets_restriction(restriction) or player.decide_yes_no(
+                f'All dice show {self.dice[0].name}. Reset the birdfeeder?'
+            ):
                 self.reset()
                 return self.gain_food(player, restriction=restriction)
 
+        options = [die for die in set(self.dice) if die.meets_restriction(restriction)]
+        question = "Choose a food die from the birdfeeder"
         if len(options) == 0:
             assert restriction is not None, "No restriction but also no food options"
             _LOGGER.info(f"No food available matching {'/'.join(food.name for food in restriction)}")
             return None
         decision = player.decide_if_multiple(question, options)
 
-        if decision == "RESET":
-            self.reset()
-            return self.gain_food(player, restriction=restriction)
-
-        chosen_die = FoodDie[decision]
-        self.dice.remove(chosen_die)
+        self.dice.remove(decision)
         if len(self.dice) == 0:
             self.reset()
 
-        if isinstance(chosen_die.value, tuple):
+        if isinstance(decision.value, tuple):
             if restriction is None:
-                options = [food.name for food in chosen_die.value]
+                options = list(decision.value)
             else:
-                options = [food.name for food in set(chosen_die.value).intersection(restriction)]
-            decision = player.decide_if_multiple(f"Choose a food type from {', '.join(options)}", options)
+                options = list(set(decision.value).intersection(restriction))
+            food_gained = player.decide_if_multiple("Choose a food type from the die", options)
+        else:
+            food_gained = decision.value
 
-        _LOGGER.info(f"{player.name()} gained {decision} from the birdfeeder")
-        return Food[decision]
+        _LOGGER.info(f"{player.name()} gained {food_gained.name} from the birdfeeder")
+        return food_gained
 
     def gain_all_matching(self, player: Player, food: Food) -> int:
         if self.can_reset():
-            if not self.dice[0].meets_restriction([food]):
-                # nothing to take, so reroll for free
+            if not self.dice[0].meets_restriction([food]) or player.decide_yes_no(
+                f"Take last {len(self.dice)} {food.name} in birdfeeder or reset?"
+            ):
                 self.reset()
                 return self.gain_all_matching(player, food)
-            
-            # Take what you have or try to reroll for more?
-            if player.decide(f"Gain {len(self.dice)} {food.name} or reset?", [f"Gain {len(self.dice)}", "RESET"]) == "RESET":
-                self.reset()
-                return self.gain_all_matching(player, food)
+            # The player was greedy and chose to re-roll for more
 
         num_gained = 0
         for die in list(self.dice):
@@ -163,8 +156,10 @@ class SumFoodCost(FoodCost):
         else:
             # Ask the player to choose which food to use
             for i in range(unmatched_wilds):
-                options = [f.name for f in set(available_food)]
-                food = Food[player.decide_if_multiple(f"Choose a food type to pay ({unmatched_wilds - i} left)", options)]
+                food = player.decide_if_multiple(
+                    f"Choose a food type to pay ({unmatched_wilds - i} left)", 
+                    list(set(available_food)),
+                )
                 available_food.remove(food)
                 paid.append(food)
         _LOGGER.info(f"{player.name()} paid {self.description()} food cost with {'+'.join([f.name for f in paid])}")
@@ -186,9 +181,9 @@ class UnionFoodCost(FoodCost):
 
     def pay(self, available_food: list[Food], player: Player):
         paid = []
-        options = [f.name for f in set(available_food) if f in self.food_costs]
+        options = list(set(available_food).intersection(self.food_costs))
         if len(options) > 0:
-            food = Food[player.decide_if_multiple("Choose a food type to pay", options)]
+            food = player.decide_if_multiple("Choose a food type to pay", options)
             available_food.remove(food)
             paid.append(food)
         # Cases where we need to pay with two non-matching food types
@@ -199,8 +194,7 @@ class UnionFoodCost(FoodCost):
         else:
             # Ask the player to choose which food to use
             for i in range(2):
-                options = [f.name for f in set(available_food)]
-                food = Food[player.decide_if_multiple(f"Choose a food type to pay ({2 - i} left)", options)]
+                food = player.decide_if_multiple(f"Choose a food type to pay ({2 - i} left)", list(set(available_food)))
                 available_food.remove(food)
                 paid.append(food)
 

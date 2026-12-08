@@ -2,6 +2,7 @@ import logging
 import random
 import typing as ty
 from dataclasses import dataclass, field
+from enum import Enum
 
 from wingspan.ability import Trigger
 from wingspan.bird import Bird, Habitat
@@ -24,6 +25,10 @@ class PlayerView:
     discarded_birds: list[Bird]
     own_player_state: PlayerState
     other_player_states: list[PublicPlayerState]
+
+
+class DrawFromDeck(Enum):
+    DRAW_FROM_DECK = 1
 
 
 @dataclass
@@ -61,19 +66,18 @@ class GameState:
     def draw_bird(self, player: Player) -> Bird:
         decision = player.decide_if_multiple(
             "Choose a bird from tray or draw from deck", 
-            [bird.name for bird in self.bird_tray] + ["DECK"],
+            self.bird_tray + [DrawFromDeck.DRAW_FROM_DECK],
         )
 
-        if decision == "DECK":
+        if decision == DrawFromDeck.DRAW_FROM_DECK:
             _LOGGER.info(f"{player.name()} drew a bird card from the deck")
             bird = self.draw_bird_from_deck()
             player.receive_whisper(f"You drew {bird.name} from the deck")
             return bird
         else:
-            bird = next(bird for bird in self.bird_tray if bird.name == decision)
-            self.bird_tray.remove(bird)
-            _LOGGER.info(f"{player.name()} chose {bird.name} from the tray")
-            return bird
+            self.bird_tray.remove(decision)
+            _LOGGER.info(f"{player.name()} chose {decision.name} from the tray")
+            return decision
 
     def player_order_starting_with(self, player_state: PlayerState) -> list[PlayerState]:
         assert player_state in self.player_states

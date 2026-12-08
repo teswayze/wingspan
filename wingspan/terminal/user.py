@@ -3,7 +3,9 @@ from __future__ import annotations
 import logging
 import shutil
 
-from wingspan.player import Player
+from wingspan.bird import Bird
+from wingspan.bonus import BonusCard
+from wingspan.player import Player, TypeWithName
 from wingspan.terminal import views
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,17 +26,34 @@ class TerminalUser(Player):
 
     def __init__(self):
         self.view_handle = None
+        self.width = shutil.get_terminal_size((views.DEFAULT_TERMINAL_WIDTH, 24)).columns
 
     def name(self) -> str:
         return "Player"
 
-    def show_prompt_and_options(self, prompt: str, options: list[str]) -> str:
+    def show_prompt_and_options(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
         print(prompt)
+
+        birds = []
+        bonus_cards = []
         for i, opt in enumerate(options):
-            print(f'{i+1} {opt}')
+            print(f'{i+1} {opt.name.replace('_', ' ')}')
+            if isinstance(opt, Bird):
+                birds.append(opt)
+            if isinstance(opt, BonusCard):
+                bonus_cards.append(opt)
+
+        if len(birds) > 0:
+            print(views.render_bird_cards(birds, self.width))
+        if len(bonus_cards) > 0:
+            print(views.render_bonus_cards(bonus_cards))
+
         print("\nEnter the number corresponding to your choice, or type 'help' for more options")
 
-    def decide(self, prompt: str, options: list[str]) -> str:
+    def decide(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
+        if self.view_handle is None:
+            raise RuntimeError("TerminalUser must be attached to a game to make decisions")
+
         print()
         self.show_prompt_and_options(prompt, options)
 
@@ -64,23 +83,21 @@ class TerminalUser(Player):
             print(self.HELP)
             return True
 
-        if self.view_handle is None:
-            print("There is no game in progress to look at.")
-            return True
+        assert self.view_handle is not None
 
         view = self.view_handle(self)
-        width = shutil.get_terminal_size((views.DEFAULT_TERMINAL_WIDTH, 24)).columns
         if command == "common":
-            print(views.render_common(view, width))
+            print(views.render_common(view, self.width))
         elif command in ("resource", "resources"):
             print(views.render_resources(view))
         elif command == "hand":
-            print(views.render_hand(view, width))
+            print(views.render_hand(view, self.width))
         elif command == "discard":
             print(views.render_discard(view))
         else:
+            # command == "board"
             found = views.find_player_board(view, argument)
-            print(found if isinstance(found, str) else views.render_board(found[0], found[1], width))
+            print(found if isinstance(found, str) else views.render_board(found[0], found[1], self.width))
         return True
 
     def receive_whisper(self, message):
