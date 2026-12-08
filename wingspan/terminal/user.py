@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import logging
 import shutil
+import typing as ty
 
 from wingspan.bird import Bird
 from wingspan.bonus import BonusCard
-from wingspan.player import Player, TypeWithName
+from wingspan.player import Player
 from wingspan.terminal import views
+
+if ty.TYPE_CHECKING:
+    from wingspan.player import TypeWithName
 
 _LOGGER = logging.getLogger(__name__)
 
