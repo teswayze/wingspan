@@ -328,6 +328,7 @@ class AllPlayersGainFromSupply(Ability):
 
     def activate(self, bird_state, player_state, game_state):
         for ps in game_state.player_states:
+            _LOGGER.info(f'{ps.player.name()} gained {self.food.name} from the supply')
             ps.food.append(self.food)
 
 
