@@ -66,10 +66,10 @@ def test_drawing_from_an_empty_deck_reshuffles_the_discard_pile():
 
 
 def test_draw_bird_from_the_deck_takes_the_top_card():
-    player = ScriptedPlayer("DECK")
+    player = ScriptedPlayer("DRAW_FROM_DECK")
     game, _ = make_game(player)
     assert game.draw_bird(player).name == "DECK-0"
-    assert game.draw_bird(ScriptedPlayer("DECK")).name == "DECK-1"
+    assert game.draw_bird(ScriptedPlayer("DRAW_FROM_DECK")).name == "DECK-1"
     assert len(game.bird_tray) == 3
 
 
@@ -211,8 +211,14 @@ def test_games_do_not_share_trigger_registrations():
 # ---------------------------------------------------------------------------
 
 def lay_eggs_forever(journal=None, name="P"):
+    """Lays eggs when it can, otherwise takes the first option offered (usually gaining food on an empty board)."""
     return ScriptedPlayer(default=lambda _p, options: "LAY_EGGS" if "LAY_EGGS" in options else options[0],
                           name=name, journal=journal)
+
+
+def turns(journal):
+    """Who took each turn, in order (one entry per 'Choose an action' decision)."""
+    return [name for name, prompt in journal if prompt == "Choose an action"]
 
 
 def test_a_round_gives_each_player_the_right_number_of_turns_in_order():
@@ -220,7 +226,7 @@ def test_a_round_gives_each_player_the_right_number_of_turns_in_order():
     game, states = make_game(lay_eggs_forever(journal, "A"), lay_eggs_forever(journal, "B"))
     game.end_of_round_goals = [TotalBirds()] * 4
     game.play_round()
-    assert [name for name, _ in journal] == ["A", "B"] * 8
+    assert turns(journal) == ["A", "B"] * 8
     assert game.current_round == 2
     assert [s.actions_left for s in states] == [7, 7]
 
@@ -243,7 +249,7 @@ def test_each_round_has_one_fewer_turn(round_number, actions):
     for state in game.player_states:
         state.actions_left = 9 - round_number
     game.play_round()
-    assert len(journal) == 2 * actions
+    assert len(turns(journal)) == 2 * actions
 
 
 def test_round_end_scores_the_goal_for_that_round_only():
@@ -290,7 +296,7 @@ def test_a_full_game_runs_four_rounds_and_scores_four_goals():
     game, states = make_game(lay_eggs_forever(journal, "A"), lay_eggs_forever(journal, "B"))
     game.end_of_round_goals = [TotalBirds()] * 4
     game.play_game()
-    assert len(journal) == 2 * (8 + 7 + 6 + 5)
+    assert len(turns(journal)) == 2 * (8 + 7 + 6 + 5)
     assert all(s.actions_left == 0 for s in states)
     assert all(len(s.end_of_round_scores) == 4 for s in states)
     assert game.current_round == 4
@@ -309,10 +315,11 @@ def test_pink_powers_trigger_during_another_players_turn_and_reset_after_the_own
         return "LAY_EGGS" if "LAY_EGGS" in options else options[0]
 
     def owner_script(_prompt, options):
-        return "YES" if "YES" in options else ("DECK" if "DECK" in options else "DRAW_BIRD_CARDS")
+        return "YES" if "YES" in options else ("DRAW_FROM_DECK" if "DRAW_FROM_DECK" in options else "DRAW_BIRD_CARDS")
 
     owner_player = ScriptedPlayer(default=owner_script)
     game, [actor, owner] = make_game(ScriptedPlayer(default=actor_script), owner_player)
+    place(actor, F, make_bird(nest=None))
     parasite = place(owner, F, make_bird(ability=abilities.BroodParasite(NestType.BOWL), nest_size=6), game=game)
     nest = place(owner, F, make_bird(nest=NestType.BOWL, nest_size=3))
     actor.actions_left = owner.actions_left = 1

@@ -54,12 +54,12 @@ class Birdfeeder:
 
     def gain_food(self, player: Player, restriction: list[Food] | None = None) -> Food | None:
         """Gain food from the birdfeeder based on the player's choice."""
-        if self.can_reset():
-            if not self.dice[0].meets_restriction(restriction) or player.decide_yes_no(
-                f'All dice show {self.dice[0].name}. Reset the birdfeeder?'
-            ):
-                self.reset()
-                return self.gain_food(player, restriction=restriction)
+        if self.can_reset() and (
+            not self.dice[0].meets_restriction(restriction)
+            or player.decide_yes_no(f'All dice show {self.dice[0].name}. Reset the birdfeeder?')
+        ):
+            self.reset()
+            return self.gain_food(player, restriction=restriction)
 
         options = [die for die in set(self.dice) if die.meets_restriction(restriction)]
         question = "Choose a food die from the birdfeeder"
@@ -86,13 +86,12 @@ class Birdfeeder:
         return food_gained
 
     def gain_all_matching(self, player: Player, food: Food) -> int:
-        if self.can_reset():
-            if not self.dice[0].meets_restriction([food]) or player.decide_yes_no(
-                f"Take last {len(self.dice)} {food.name} in birdfeeder or reset?"
-            ):
-                self.reset()
-                return self.gain_all_matching(player, food)
-            # The player was greedy and chose to re-roll for more
+        if self.can_reset() and (
+            not self.dice[0].meets_restriction([food])
+            or player.decide_yes_no(f"All dice show {food.name}. Reset the birdfeeder instead of taking all {len(self.dice)}?")
+        ):
+            self.reset()
+            return self.gain_all_matching(player, food)
 
         num_gained = 0
         for die in list(self.dice):

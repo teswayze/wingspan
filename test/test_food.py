@@ -89,7 +89,7 @@ def test_taking_the_last_die_rerolls_the_feeder(monkeypatch):
     birdfeeder = feeder(FoodDie.SEED)
     force_rolls(monkeypatch, *[FoodDie.FISH] * 5)
     # A single die always satisfies "all dice match", so the player is offered a reset as well
-    player = ScriptedPlayer("SEED")
+    player = ScriptedPlayer("NO")  # the lone die is then taken without further questions
     assert birdfeeder.gain_food(player) == Food.SEED
     assert len(birdfeeder.dice) == 5
 
@@ -97,9 +97,10 @@ def test_taking_the_last_die_rerolls_the_feeder(monkeypatch):
 def test_gain_food_can_reset_when_all_dice_match(monkeypatch):
     birdfeeder = feeder(*[FoodDie.SEED] * 5)
     force_rolls(monkeypatch, FoodDie.WORM, FoodDie.WORM, FoodDie.FISH, FoodDie.FISH, FoodDie.MOUSE)
-    player = ScriptedPlayer("RESET", "MOUSE")
+    player = ScriptedPlayer("YES", "MOUSE")
     assert birdfeeder.gain_food(player) == Food.MOUSE
-    assert "RESET" in player.log[0][1] and "RESET" not in player.log[1][1]
+    assert player.log[0] == ("All dice show SEED. Reset the birdfeeder?", ["YES", "NO"])
+    assert len(player.log) == 2
     assert len(birdfeeder.dice) == 4
 
 
@@ -107,7 +108,7 @@ def test_reset_is_not_offered_when_dice_differ():
     birdfeeder = feeder(FoodDie.SEED, FoodDie.SEED, FoodDie.FISH)
     player = ScriptedPlayer("SEED")
     birdfeeder.gain_food(player)
-    assert "RESET" not in player.log[0][1]
+    assert player.prompts == ["Choose a food die from the birdfeeder"]
 
 
 def test_gain_food_rerolls_automatically_when_all_dice_match_but_none_are_allowed(monkeypatch):
@@ -149,7 +150,7 @@ def test_gain_all_matching_rerolls_when_feeder_runs_empty(monkeypatch):
 def test_gain_all_matching_when_all_dice_match_can_keep_them(monkeypatch):
     birdfeeder = feeder(*[FoodDie.SEED] * 5)
     force_rolls(monkeypatch, *[FoodDie.FISH] * 5)
-    player = ScriptedPlayer("Gain 5")
+    player = ScriptedPlayer("NO")
     assert birdfeeder.gain_all_matching(player, Food.SEED) == 5
     assert len(birdfeeder.dice) == 5  # refilled because the feeder emptied
     player.assert_script_used()
@@ -158,7 +159,7 @@ def test_gain_all_matching_when_all_dice_match_can_keep_them(monkeypatch):
 def test_gain_all_matching_can_reset_and_then_take_the_new_dice(monkeypatch):
     birdfeeder = feeder(*[FoodDie.SEED] * 5)
     force_rolls(monkeypatch, FoodDie.SEED, FoodDie.SEED, FoodDie.FISH, FoodDie.FISH, FoodDie.WORM)
-    player = ScriptedPlayer("RESET")
+    player = ScriptedPlayer("YES")
     assert birdfeeder.gain_all_matching(player, Food.SEED) == 2
     assert sorted(d.name for d in birdfeeder.dice) == ["FISH", "FISH", "WORM"]
     assert len(player.log) == 1
