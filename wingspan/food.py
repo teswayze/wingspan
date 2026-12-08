@@ -50,6 +50,10 @@ class Birdfeeder:
         """Possible if all die are showing the same face"""
         return len(set(self.dice)) == 1
 
+    def can_gain(self, restriction: list[Food] | None = None) -> bool:
+        """Whether gaining food with this restriction could succeed (a feeder showing one face can be rerolled)."""
+        return restriction is None or self.can_reset() or any(die.meets_restriction(restriction) for die in self.dice)
+
     @ty.overload
     def gain_food(self, player: Player, restriction: None = None) -> Food: ...
 

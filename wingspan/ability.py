@@ -35,6 +35,13 @@ class Ability(ABC):
     def ability_color(self) -> AbilityColor:
         pass
 
+    def can_activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState) -> bool:
+        """
+        Players are never offered a power that can't do anything, such as laying an egg when every nest is full or
+        tucking a card from an empty hand.
+        """
+        return True
+
     @abstractmethod
     def activate(self, bird_state: BirdState, player_state: PlayerState, game_state: GameState):
         pass
@@ -52,8 +59,10 @@ class Trigger:
 
     def __call__(self, game_state: GameState):
         for bird_state, player_state in self.registered_birds:
-            if bird_state.pink_available and player_state.player.decide_yes_no(
-                f"Activate {bird_state.bird.name} ability?"
+            if (
+                bird_state.pink_available
+                and bird_state.bird.ability.can_activate(bird_state, player_state, game_state)
+                and player_state.player.decide_yes_no(f"Activate {bird_state.bird.name} ability?")
             ):
                 _LOGGER.info(f"Activating {bird_state.bird.name} ability for {player_state.player.name()}")
                 bird_state.bird.ability.activate(bird_state, player_state, game_state)
