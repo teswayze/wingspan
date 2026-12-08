@@ -4,7 +4,6 @@ from __future__ import annotations
 import itertools
 import random
 import typing as ty
-from enum import Enum
 
 from wingspan.bird import Bird, Habitat, NestType
 from wingspan.board import BirdState, PlayerState
@@ -13,20 +12,22 @@ from wingspan.food import FoodDie, SumFoodCost
 from wingspan.game import GameState
 from wingspan.player import Player
 
-Answer = str | Enum | Bird | ty.Callable[[str, list[str]], ty.Any]
+Answer = ty.Any  # a name, an option object, or a callable (prompt, option names) -> one of those
 
 
 class ScriptedPlayer(Player):
     """A player that answers every decision from a script, and fails loudly on anything unexpected.
 
-    Each script entry is a string (or an Enum member / Bird, which is converted to its name) or a callable
-    `(prompt, options) -> answer`. A decision with no script entry left raises, unless `default` is given.
-    Every answer must be one of the offered options, so a test also checks that an option is on offer.
+    Options are real game objects (Food, Bird, BirdState, Habitat, ...), each with a `name`. A script entry picks one by
+    that name (a string), by passing the object or Enum member itself, or by a callable `(prompt, option_names) ->
+    answer`. A decision with no script entry left raises, unless `default` is given. Every answer must match exactly
+    one of the offered options, so a test also checks that an option is on offer.
 
-    `journal` can be shared between players to record the global order of decisions.
+    `log` records `(prompt, option names)` for each real decision; `journal` can be shared between players to record
+    the global order of decisions.
     """
 
-    def __init__(self, *script: Answer, name: str = "P", default: ty.Callable[[str, list[str]], ty.Any] | None = None,
+    def __init__(self, *script: Answer, name: str = "P", default: Answer | None = None,
                  journal: list[tuple[str, str]] | None = None):
         self._name = name
         self.script = list(script)
@@ -38,21 +39,28 @@ class ScriptedPlayer(Player):
     def name(self) -> str:
         return self._name
 
-    def decide(self, prompt: str, options: list[str]) -> str:
-        self.log.append((prompt, list(options)))
+    def decide(self, prompt: str, options: list):
+        option_names = [option.name for option in options]
+        self.log.append((prompt, option_names))
         self.journal.append((self._name, prompt))
-        assert len(options) >= 2, f"{self._name} was asked {prompt!r} with only {options}"
+        assert len(options) >= 2, f"{self._name} was asked {prompt!r} with only {option_names}"
         if self.script:
             answer = self.script.pop(0)
         elif self.default is not None:
             answer = self.default
         else:
-            raise AssertionError(f"{self._name} has no scripted answer for {prompt!r} with options {options}")
+            raise AssertionError(f"{self._name} has no scripted answer for {prompt!r} with options {option_names}")
         if callable(answer):
-            answer = answer(prompt, options)
-        answer = answer.name if isinstance(answer, (Enum, Bird)) else answer
-        assert answer in options, f"{self._name} scripted {answer!r} for {prompt!r} but options were {options}"
-        return answer
+            answer = answer(prompt, option_names)
+
+        if isinstance(answer, str):
+            matches = [option for option in options if option.name == answer]
+        else:
+            matches = [option for option in options if option is answer or option == answer]
+        assert len(matches) == 1, (
+            f"{self._name} scripted {getattr(answer, 'name', answer)!r} for {prompt!r} but options were {option_names}"
+        )
+        return matches[0]
 
     def receive_whisper(self, message: str):
         self.whispers.append(message)

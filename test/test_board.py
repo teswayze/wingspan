@@ -457,7 +457,7 @@ def test_lay_eggs_action_activates_grassland_powers():
 
 @pytest.mark.parametrize("wetland_birds, cards", [(0, 1), (1, 1), (2, 2), (3, 2), (4, 3), (5, 3)])
 def test_draw_bird_cards_action_amount_by_column(wetland_birds, cards):
-    game, state, _player = solo(default="DECK")
+    game, state, _player = solo(default="DRAW_FROM_DECK")
     fill_row(state, WET, wetland_birds)
     state.draw_bird_cards_action(game)
     assert names(state.birds_in_hand) == [f"DECK-{i}" for i in range(cards)]
@@ -471,13 +471,13 @@ def test_draw_bird_cards_action_can_take_from_the_tray():
 
 
 def test_draw_bird_cards_action_offers_the_tray_and_the_deck():
-    game, state, player = solo("DECK")
+    game, state, player = solo("DRAW_FROM_DECK")
     state.draw_bird_cards_action(game)
-    assert sorted(player.log[0][1]) == ["DECK", "TRAY-0", "TRAY-1", "TRAY-2"]
+    assert sorted(player.log[0][1]) == ["DRAW_FROM_DECK", "TRAY-0", "TRAY-1", "TRAY-2"]
 
 
 def test_draw_bird_cards_action_can_discard_an_egg_for_an_extra_card():
-    game, state, _ = solo("DECK", "YES", "DECK")
+    game, state, _ = solo("DRAW_FROM_DECK", "YES", "DRAW_FROM_DECK")
     fill_row(state, WET, 1)
     sink = egg_sink(state, F, eggs=1)
     state.draw_bird_cards_action(game)
@@ -486,7 +486,7 @@ def test_draw_bird_cards_action_can_discard_an_egg_for_an_extra_card():
 
 
 def test_draw_bird_cards_action_extra_card_can_be_declined():
-    game, state, _ = solo("DECK", "NO")
+    game, state, _ = solo("DRAW_FROM_DECK", "NO")
     fill_row(state, WET, 1)
     sink = egg_sink(state, F, eggs=1)
     state.draw_bird_cards_action(game)
@@ -495,14 +495,14 @@ def test_draw_bird_cards_action_extra_card_can_be_declined():
 
 
 def test_draw_bird_cards_action_no_extra_offer_without_eggs():
-    game, state, _ = solo("DECK")
+    game, state, _ = solo("DRAW_FROM_DECK")
     fill_row(state, WET, 1)
     state.draw_bird_cards_action(game)
 
 
 def test_draw_bird_cards_action_activates_wetland_powers():
     record = []
-    game, state, _ = solo("DECK", "YES")
+    game, state, _ = solo("DRAW_FROM_DECK", "YES")
     place(state, WET, make_bird(habitats=[WET], ability=Probe("W", record)))
     state.draw_bird_cards_action(game)
     assert record == ["W"]
@@ -513,15 +513,20 @@ def test_draw_bird_cards_action_activates_wetland_powers():
 # ---------------------------------------------------------------------------
 
 def test_take_turn_offers_only_affordable_birds():
-    seen = []
-    game, state, _ = solo(lambda _p, options: (seen.extend(options), "LAY_EGGS")[1])
-    hand(state, make_bird("CHEAP"), make_bird("PRICEY", cost=SumFoodCost(Food.FISH, Food.FISH, Food.FISH)))
+    game, state, player = solo("PLAY_A_BIRD", "CHEAP", "NO")
+    hand(state, make_bird("CHEAP"), make_bird("CHEAP2"),
+         make_bird("PRICEY", cost=SumFoodCost(Food.FISH, Food.FISH, Food.FISH)))
     state.take_turn(game)
-    assert seen == ["GAIN_FOOD", "LAY_EGGS", "DRAW_BIRD_CARDS", "CHEAP"]
+    # Nothing on the board yet, so there are no eggs to lay; the unaffordable bird is not offered
+    assert player.log == [
+        ("Choose an action", ["PLAY_A_BIRD", "GAIN_FOOD", "DRAW_BIRD_CARDS"]),
+        ("Choose a bird to play", ["CHEAP", "CHEAP2"]),
+        ("Activate CHEAP ability?", ["YES", "NO"]),
+    ]
 
 
 def test_take_turn_can_play_a_bird_instead_of_an_action():
-    game, state, _ = solo("CHEAP")
+    game, state, _ = solo("PLAY_A_BIRD")
     hand(state, make_bird("CHEAP", ability=BrownNoop()))
     state.take_turn(game)
     assert names(b.bird for b in state.board.rows[F]) == ["CHEAP"]
@@ -544,6 +549,7 @@ def test_take_turn_without_actions_is_an_error():
 
 def test_take_turn_discards_end_of_turn_cards():
     game, state, _ = solo("LAY_EGGS", "B", "C")
+    place(state, F, make_bird(nest=None))
     hand(state, "A", "B", "C")
     state.end_of_turn_discards = 2
     state.take_turn(game)
@@ -554,6 +560,7 @@ def test_take_turn_discards_end_of_turn_cards():
 
 def test_take_turn_end_of_turn_discards_stop_when_the_hand_runs_out():
     game, state, _ = solo("LAY_EGGS")
+    place(state, F, make_bird(nest=None))
     hand(state, "A")
     state.end_of_turn_discards = 3
     state.take_turn(game)
@@ -578,7 +585,7 @@ def test_pink_powers_are_off_during_the_owners_turn_and_back_on_after():
 
 def test_taking_a_turn_leaves_other_players_pink_availability_alone():
     other = ScriptedPlayer(name="other")
-    game, [state, other_state] = make_game(ScriptedPlayer("LAY_EGGS"), other)
+    game, [state, other_state] = make_game(ScriptedPlayer("DRAW_BIRD_CARDS", "TRAY-0"), other)
     bird_state = place(other_state, F, make_bird(ability=abilities.Scavenge()), game=game)
     state.take_turn(game)
     assert bird_state.pink_available

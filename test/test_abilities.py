@@ -134,7 +134,7 @@ def test_all_players_lay_on_nest_skips_players_with_no_room():
 # ---------------------------------------------------------------------------
 
 def test_tuck_and_draw_tucks_the_chosen_card_then_draws_one():
-    game, [state], _ = scene(("H2", "DECK"))
+    game, [state], _ = scene(("H2", "DRAW_FROM_DECK"))
     hand(state, "H1", "H2")
     bird_state = run(ab.TuckAndDraw(), state, game)
     assert bird_state.tucked_cards == 1
@@ -429,7 +429,7 @@ def test_draw_one_may_take_from_the_tray():
 
 
 def test_discard_egg_to_draw_two():
-    game, [state], _ = scene(("DECK", "DECK"))
+    game, [state], _ = scene(("DRAW_FROM_DECK", "DRAW_FROM_DECK"))
     egg_bird = place(state, F, make_bird(), eggs=1)
     run(ab.DiscardEggDrawTwo(), state, game)
     assert egg_bird.eggs == 0
@@ -444,7 +444,7 @@ def test_discard_egg_to_draw_two_needs_an_egg():
 
 @pytest.mark.parametrize("num_drawn", [1, 2])
 def test_draw_then_discard_at_end_of_turn(num_drawn):
-    game, [state], _ = scene(*[("DECK",) * num_drawn])
+    game, [state], _ = scene(*[("DRAW_FROM_DECK",) * num_drawn])
     run(ab.DrawThenDiscardAtEnd(num_drawn), state, game)
     assert len(state.birds_in_hand) == num_drawn
     assert state.end_of_turn_discards == 1
@@ -469,7 +469,7 @@ def test_benefit_for_smallest_includes_the_active_player_when_tied():
 
 
 def test_benefit_for_smallest_wetlands_draws_a_card():
-    game, [p0, p1, p2], _ = scene(("DECK",), (), ("DECK",))
+    game, [p0, p1, p2], _ = scene(("DRAW_FROM_DECK",), (), ("DRAW_FROM_DECK",))
     place(p1, WET)
     run(ab.BenefitForSmallest(WET), p0, game, habitat=G)
     assert names(p0.birds_in_hand) == ["DECK-0"]
@@ -534,7 +534,7 @@ def test_repeat_brown_power_applies_the_effect_to_the_copied_bird():
 
 
 def test_repeat_brown_power_tucks_behind_the_copied_bird_not_the_repeater():
-    game, [state], _ = scene(("DECK",))
+    game, [state], _ = scene(("DRAW_FROM_DECK",))
     hand(state, "H")
     target = place(state, F, make_bird("TARGET", ability=ab.TuckAndDraw()))
     repeater = run(ab.RepeatBrownPower(hunt_only=False), state, game)
@@ -664,7 +664,7 @@ def test_draw_two_bonus_cards_keeps_existing_bonus_cards():
 
 
 def test_draw_two_cards():
-    game, [state], _ = scene(("TRAY-0", "DECK"))
+    game, [state], _ = scene(("TRAY-0", "DRAW_FROM_DECK"))
     run(ab.DrawTwo(), state, game)
     assert names(state.birds_in_hand) == ["TRAY-0", "DECK-0"]
 

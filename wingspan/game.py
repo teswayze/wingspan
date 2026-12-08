@@ -2,16 +2,33 @@ import logging
 import random
 import typing as ty
 from dataclasses import dataclass, field
+from enum import Enum
 
 from wingspan.ability import Trigger
 from wingspan.bird import Bird, Habitat
-from wingspan.board import PlayerState
+from wingspan.board import PlayerState, PublicPlayerState
 from wingspan.bonus import BonusCard
 from wingspan.food import Birdfeeder, Food
 from wingspan.goal import EndOfRoundGoal, GoalBoardColor
 from wingspan.player import Player
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class PlayerView:
+    bird_tray: list[Bird]
+    birdfeeder: Birdfeeder
+    end_of_round_goals: list[EndOfRoundGoal]
+    current_round: int
+    goal_board_color: GoalBoardColor
+    discarded_birds: list[Bird]
+    own_player_state: PlayerState
+    other_player_states: list[PublicPlayerState]
+
+
+class DrawFromDeck(Enum):
+    DRAW_FROM_DECK = 1
 
 
 @dataclass
@@ -49,19 +66,18 @@ class GameState:
     def draw_bird(self, player: Player) -> Bird:
         decision = player.decide_if_multiple(
             "Choose a bird from tray or draw from deck", 
-            [bird.name for bird in self.bird_tray] + ["DECK"],
+            self.bird_tray + [DrawFromDeck.DRAW_FROM_DECK],
         )
 
-        if decision == "DECK":
+        if decision == DrawFromDeck.DRAW_FROM_DECK:
             _LOGGER.info(f"{player.name()} drew a bird card from the deck")
             bird = self.draw_bird_from_deck()
             player.receive_whisper(f"You drew {bird.name} from the deck")
             return bird
         else:
-            bird = next(bird for bird in self.bird_tray if bird.name == decision)
-            self.bird_tray.remove(bird)
-            _LOGGER.info(f"{player.name()} chose {bird.name} from the tray")
-            return bird
+            self.bird_tray.remove(decision)
+            _LOGGER.info(f"{player.name()} chose {decision.name} from the tray")
+            return decision
 
     def player_order_starting_with(self, player_state: PlayerState) -> list[PlayerState]:
         assert player_state in self.player_states
@@ -72,6 +88,19 @@ class GameState:
 
         return all_players
 
+    def view_from_perspective(self, player: Player) -> PlayerView:
+        player_state = next(ps for ps in self.player_states if ps.player is player)
+        own, *others = self.player_order_starting_with(player_state)
+        return PlayerView(
+            bird_tray=self.bird_tray,
+            birdfeeder=self.birdfeeder,
+            end_of_round_goals=self.end_of_round_goals,
+            current_round=self.current_round,
+            goal_board_color=self.goal_board_color,
+            discarded_birds=self.discarded_birds,
+            own_player_state=own,
+            other_player_states=[other.public() for other in others],
+        )
 
     def setup(self, players: list[Player], expansion_sets: list[ty.types.ModuleType], goal_board_color: GoalBoardColor):
         self.discarded_birds = []
@@ -90,40 +119,24 @@ class GameState:
         self.bonus_deck = [bonus_card for expansion_set in expansion_sets for bonus_card in expansion_set.BONUS_CARDS]
         random.shuffle(self.bonus_deck)
 
-        self.player_states: list[PlayerState] = []
+        self.player_states = []
         for player in players:
-            food = [Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE]
-            bird_cards = [self.draw_bird_from_deck() for _ in range(5)]
-            bonus_cards = [self.bonus_deck.pop() for _ in range(2)]
-
-            discarded_birds = []
-            discarded_bonus_cards = []
-            while len(food) + len(bird_cards) > 5 or len(bonus_cards) > 1:
-                options = []
-                if len(food) + len(bird_cards) > 5:
-                    options += [f.name for f in food] + [bird.name for bird in bird_cards]
-                if len(bonus_cards) > 1:
-                    options += [card.name for card in bonus_cards]
-                decision = player.decide("Discard until you have 5 food + birds and 1 bonus card", options)
-
-                if decision in [f.name for f in food]:
-                    food.remove(Food[decision])
-                elif decision in [bird.name for bird in bird_cards]:
-                    bird_to_discard = next(bird for bird in bird_cards if bird.name == decision)
-                    bird_cards.remove(bird_to_discard)
-                    discarded_birds.append(bird_to_discard)
-                elif decision in [card.name for card in bonus_cards]:
-                    bc_to_discard = next(card for card in bonus_cards if card.name == decision)
-                    bonus_cards.remove(bc_to_discard)
-                    discarded_bonus_cards.append(bc_to_discard)
-
-            discard_names = [bird.name for bird in discarded_birds] + [bc.name for bc in discarded_bonus_cards]
-            _LOGGER.info(
-                f"{player.name()} starts with {len(bird_cards)} bird cards and {'+'.join([f.name for f in food])}, "
-                f"discarding:\n\t{'\n\t'.join(discard_names)}"
+            player.set_game_view_handle(self.view_from_perspective)
+            self.player_states.append(
+                PlayerState(
+                    player=player, 
+                    food=[Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE], 
+                    birds_in_hand=[self.draw_bird_from_deck() for _ in range(5)], 
+                    bonus_cards=[self.bonus_deck.pop() for _ in range(2)],
+                )
             )
-            self.player_states.append(PlayerState(player=player, food=food, birds_in_hand=bird_cards, bonus_cards=bonus_cards))
-            self.discarded_birds.extend(discarded_birds)
+
+        discards = [ps.setup() for ps in self.player_states]
+
+        for ps, disc in zip(self.player_states, discards):
+            _LOGGER.info(f"{ps.player.name()} starts with {', '.join(f.name for f in ps.food)} and {len(ps.birds_in_hand)} birds")
+            _LOGGER.info(f'{ps.player.name()} discarded {', '.join([disc.bonus_card.name] + [b.name for b in disc.birds])}')
+            self.discarded_birds.extend(disc.birds)   
 
         random.shuffle(self.player_states)
         _LOGGER.info(f"Player order: {', '.join([player_state.player.name() for player_state in self.player_states])}")

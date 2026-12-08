@@ -11,5 +11,7 @@ class RandomBot(Player):
         return self._name
 
     def decide(self, prompt, options):
+        for option in options:
+            assert hasattr(option, 'name') and isinstance(option.name, str), f"Bad type in {options}"
         assert len(options) >= 2, f"Only {len(options)} options"
         return random.choice(options)

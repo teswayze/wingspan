@@ -157,11 +157,10 @@ class TuckThenGain(Ability):
         return AbilityType.FLOCK
 
     def activate(self, bird_state, player_state, game_state):
-        if not player_state.tuck_from_hand(bird_state):
-            return
-
-        name = player_state.player.decide_if_multiple("Choose a food to gain from the supply", [f.name for f in self.foods])
-        player_state.food.append(Food[name])
+        if player_state.tuck_from_hand(bird_state):
+            food = player_state.player.decide_if_multiple("Choose a food to gain from the supply", self.foods)
+            _LOGGER.info(f'{player_state.player.name()} gains {food.name} from the supply')
+            player_state.food.append(food)
 
 
 # ---------------------------------------------------------------------------
@@ -269,12 +268,9 @@ class EatEggs(Ability):
         success = player_state.board.discard_egg(player_state.player, lambda bs: bs != bird_state)
         if success:
             for _ in range(self.num_food_gained):
-                food_name = player_state.player.decide(
-                    "Choose a food to gain from the supply",
-                    [food.name for food in Food],
-                )
-                _LOGGER.info(f'{player_state.player.name()} gains {food_name} from the supply')
-                player_state.food.append(Food[food_name])
+                food = player_state.player.decide("Choose a food to gain from the supply", list(Food))
+                _LOGGER.info(f'{player_state.player.name()} gains {food.name} from the supply')
+                player_state.food.append(food)
 
 
 class BirdfeederDraft(Ability):
@@ -285,13 +281,8 @@ class BirdfeederDraft(Ability):
         return AbilityColor.BROWN
 
     def activate(self, bird_state, player_state, game_state):
-        first_to_eat_name = player_state.player.decide(
-            "Choose which player goes first",
-            [ps.player.name() for ps in game_state.player_states],
-        )
-        first_to_eat = next(ps for ps in game_state.player_states if ps.player.name() == first_to_eat_name)
+        first_to_eat = player_state.player.decide("Choose which player goes first", game_state.player_states)
         eating_order = game_state.player_order_starting_with(first_to_eat)
-
         for ps in eating_order:
             ps.food.append(game_state.birdfeeder.gain_food(ps.player))
 
@@ -350,11 +341,11 @@ class TradeFood(Ability):
     def activate(self, bird_state, player_state, game_state):
         if not player_state.food:
             return
-        give = player_state.player.decide_if_multiple("Choose a food to trade away", sorted({f.name for f in player_state.food}))
-        get = player_state.player.decide("Choose a food to gain", [f.name for f in Food if f.name != give])
-        player_state.food.remove(Food[give])
-        player_state.food.append(Food[get])
-        _LOGGER.info(f"{player_state.player.name()} trades {give} for {get}")
+        give = player_state.player.decide_if_multiple("Choose a food to trade away", list(set(player_state.food)))
+        player_state.food.remove(give)
+        get = player_state.player.decide("Choose a food to gain", [f for f in Food if f != give])
+        player_state.food.append(get)
+        _LOGGER.info(f"{player_state.player.name()} trades {give.name} for {get.name}")
 
 
 # ---------------------------------------------------------------------------
@@ -431,7 +422,7 @@ class BenefitForSmallest(Ability):
         action_desc = {
             Habitat.FOREST: "gain 1 food from the birdfeeder",
             Habitat.WETLANDS: "draw 1 bird card",
-        }
+        }[self.habitat]
         return f"WHEN ACTIVATED: Player(s) with the fewest birds in their {self.habitat.name} {action_desc}."
 
     def ability_color(self) -> AbilityColor:
@@ -466,9 +457,7 @@ class MoveIfRightmost(Ability):
         options = [h for h in Habitat if h != current_habitat and len(player_state.board.rows[h]) < 5]
         if not options:
             return
-        new_habitat = Habitat[
-            player_state.player.decide_if_multiple(f"Move {bird_state.bird.name} to which habitat?", [h.name for h in options])
-        ]
+        new_habitat = player_state.player.decide_if_multiple(f"Move {bird_state.bird.name} to which habitat?", options)
         player_state.board.rows[current_habitat].pop()
         player_state.board.rows[new_habitat].append(bird_state)
         _LOGGER.info(f"{bird_state.bird.name} moved to {new_habitat.name}")
@@ -500,11 +489,10 @@ class RepeatBrownPower(Ability):
         if not candidates:
             return
 
-        bird_to_copy = player_state.player.decide_if_multiple("Choose a bird to repeat", [bs.bird.name for bs in candidates])
-        _LOGGER.info(f'Repeating ability of {bird_to_copy}')
-        copied_state = next(bs for bs in candidates if bs.bird.name == bird_to_copy)
+        bird_to_repeat = player_state.player.decide_if_multiple("Choose a bird to repeat", candidates)
+        _LOGGER.info(f'Repeating ability of {bird_to_repeat.bird.name}')
 
-        copied_state.bird.ability.activate(copied_state, player_state, game_state)
+        bird_to_repeat.bird.ability.activate(bird_to_repeat, player_state, game_state)
 
 
 # ---------------------------------------------------------------------------
@@ -542,7 +530,7 @@ class BirdCardDraft(Ability):
         draft_order = game_state.player_order_starting_with(player_state) + [player_state]
         available_birds = [game_state.draw_bird_from_deck() for _ in range(len(draft_order))]
         for ps in draft_order:
-            ps.birds_in_hand.append(ps.player.decide_on_bird_to_remove("Pick a bird to keep", available_birds))
+            ps.birds_in_hand.append(ps.player.decide_on_item_to_remove("Pick a bird to keep", available_birds))
 
 
 class NoAbility(Ability):
@@ -582,15 +570,10 @@ class DrawTwoBonusKeepOne(Ability):
 
     def activate(self, bird_state, player_state, game_state):
         bonus_cards = [game_state.bonus_deck.pop() for _ in range(2)]
-        kept_card_name = player_state.player.decide(
-            "Choose a bonus card to keep",
-            [card.name for card in bonus_cards],
-        )
+        kept_card = player_state.player.decide_on_item_to_remove("Choose a bonus card to keep", bonus_cards)
+        player_state.bonus_cards.append(kept_card)
         for card in bonus_cards:
-            if card.name == kept_card_name:
-                player_state.bonus_cards.append(card)
-            else:
-                _LOGGER.info(f'{player_state.player.name()} discards {card.name}')
+            _LOGGER.info(f'{player_state.player.name()} discards {card.name}')
 
 
 class DrawTwo(Ability):
@@ -624,7 +607,7 @@ class PlayAdditionalBird(Ability):
         if len(playable_birds) == 0:
             return
 
-        bird_to_play = player_state.player.decide_on_bird_to_remove("Choose a bird to play", playable_birds)
+        bird_to_play = player_state.player.decide_if_multiple("Choose a bird to play", playable_birds)
         player_state.play_bird(bird_to_play, game_state, force_habitat=habitat)
 
 
