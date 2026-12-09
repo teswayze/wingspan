@@ -23,6 +23,7 @@ class PlayerView:
     current_round: int
     goal_board_color: GoalBoardColor
     discarded_birds: list[Bird]
+    discarded_bonus_cards: list[BonusCard]
     own_player_state: PlayerState
     other_player_states: list[PublicPlayerState]
 
@@ -42,6 +43,7 @@ class GameState:
     player_states: list[PlayerState] = field(default_factory=list)
     goal_board_color: GoalBoardColor = GoalBoardColor.BLUE
     discarded_birds: list[Bird] = field(default_factory=list)
+    discarded_bonus_cards: list[BonusCard] = field(default_factory=list)
 
     # Triggers for pink cards
     on_lay_eggs_action: Trigger = field(default_factory=Trigger)
@@ -62,6 +64,14 @@ class GameState:
             self.discarded_birds = []
             random.shuffle(self.bird_deck)
         return self.bird_deck.pop()
+
+    def draw_bonus_card_from_deck(self) -> BonusCard:
+        if len(self.bonus_deck) == 0:
+            _LOGGER.info(f"Bonus deck is empty! Shuffling {len(self.discarded_bonus_cards)} to form new deck")
+            self.bonus_deck = self.discarded_bonus_cards
+            self.discarded_bonus_cards = []
+            random.shuffle(self.bonus_deck)
+        return self.bonus_deck.pop()
 
     def draw_bird(self, player: Player) -> Bird:
         decision = player.decide_if_multiple(
@@ -98,6 +108,7 @@ class GameState:
             current_round=self.current_round,
             goal_board_color=self.goal_board_color,
             discarded_birds=self.discarded_birds,
+            discarded_bonus_cards=self.discarded_bonus_cards,
             own_player_state=own,
             other_player_states=[other.public() for other in others],
         )
@@ -116,6 +127,7 @@ class GameState:
         _LOGGER.info(f"End of round goals: \t\n{'\t\n'.join([goal.description() for goal in self.end_of_round_goals])}")
         self.current_round = 1
 
+        self.discarded_bonus_cards = []
         self.bonus_deck = [bonus_card for expansion_set in expansion_sets for bonus_card in expansion_set.BONUS_CARDS]
         random.shuffle(self.bonus_deck)
 
@@ -127,7 +139,7 @@ class GameState:
                     player=player,
                     food=[Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE],
                     birds_in_hand=[self.draw_bird_from_deck() for _ in range(5)],
-                    bonus_cards=[self.bonus_deck.pop() for _ in range(2)],
+                    bonus_cards=[self.draw_bonus_card_from_deck() for _ in range(2)],
                 )
             )
 
@@ -141,6 +153,7 @@ class GameState:
                 f"{ps.player.name()} discarded {', '.join([disc.bonus_card.name] + [b.name for b in disc.birds])}"
             )
             self.discarded_birds.extend(disc.birds)
+            self.discarded_bonus_cards.append(disc.bonus_card)
 
         random.shuffle(self.player_states)
         _LOGGER.info(f"Player order: {', '.join([player_state.player.name() for player_state in self.player_states])}")

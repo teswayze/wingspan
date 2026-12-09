@@ -139,7 +139,20 @@ def render_hand(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
     return "\n".join(lines)
 
 
-def render_discard(view: PlayerView) -> str:
-    """Everything in the discard pile (these cards come back when the deck runs out)."""
-    names = [bird.name for bird in view.discarded_birds]
-    return _heading(f"Discard pile ({len(names)})") + "\n" + (", ".join(names) if names else "(empty)")
+def render_discard(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str:
+    """Everything in the discard piles (these cards come back when a deck runs out)."""
+    if len(view.discarded_birds) == 0:
+        bird_card_part = "No discarded birds"
+    else:
+        bird_card_part = f"{len(view.discarded_birds)} discarded birds\n" + render_bird_cards(
+            view.discarded_birds, width
+        )
+
+    if len(view.discarded_bonus_cards) == 0:
+        bc_part = "No discarded bonus cards"
+    else:
+        bc_part = f"{len(view.discarded_bonus_cards)} discarded bonus cards\n" + render_bonus_cards(
+            view.discarded_bonus_cards
+        )
+
+    return bird_card_part + "\n" + bc_part

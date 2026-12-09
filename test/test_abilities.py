@@ -568,6 +568,32 @@ def test_draw_two_bonus_cards_keep_one():
     assert [card.name for card in state.bonus_cards] == ["B1"]
     assert [card.name for card in game.bonus_deck] == ["B0"]
     assert player.log[0][1] == ["B2", "B1"]
+    assert [card.name for card in game.discarded_bonus_cards] == ["B2"]  # the card that was not kept
+
+
+def test_draw_two_bonus_cards_reshuffles_the_discards_when_the_deck_runs_out():
+    game, [state], _ = scene((lambda _prompt, options: options[0],))
+    game.bonus_deck = [Bonus("B0")]
+    game.discarded_bonus_cards = [Bonus("D0"), Bonus("D1")]
+    run(ab.DrawTwoBonusKeepOne(), state, game)
+    # B0 comes off the old deck, then the discards become the deck and one of them is drawn
+    assert len(state.bonus_cards) == 1
+    assert len(game.bonus_deck) == 1
+    assert sorted(card.name for card in game.bonus_deck + game.discarded_bonus_cards + state.bonus_cards) == [
+        "B0",
+        "D0",
+        "D1",
+    ]
+    assert len(game.discarded_bonus_cards) == 1  # the unkept card, added after both were drawn
+
+
+def test_draw_two_bonus_cards_never_reshuffles_the_cards_it_just_discarded():
+    game, [state], _ = scene(("B1",))
+    game.bonus_deck = [Bonus("B0"), Bonus("B1")]
+    game.discarded_bonus_cards = []
+    run(ab.DrawTwoBonusKeepOne(), state, game)
+    assert [card.name for card in game.discarded_bonus_cards] == ["B0"]
+    assert game.bonus_deck == []
 
 
 def test_draw_two_bonus_cards_keeps_existing_bonus_cards():

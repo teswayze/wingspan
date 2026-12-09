@@ -149,6 +149,33 @@ def test_setup_discards_go_to_the_discard_pile_and_cards_are_conserved():
     in_hands = sum(len(s.birds_in_hand) for s in game.player_states)
     assert len(game.bird_deck) + len(game.bird_tray) + len(game.discarded_birds) + in_hands == 60
     assert len(game.bonus_deck) == 10 - 6 and sum(len(s.bonus_cards) for s in game.player_states) == 3
+    assert len(game.discarded_bonus_cards) == 3
+    held = sum(len(s.bonus_cards) for s in game.player_states)
+    assert len(game.bonus_deck) + len(game.discarded_bonus_cards) + held == 10
+
+
+def test_the_bonus_deck_is_replaced_by_the_discards_when_it_runs_out():
+    game, _ = make_game(ScriptedPlayer())
+    card_a, card_b = Bonus("A"), Bonus("B")
+    game.bonus_deck = [card_a]
+    game.discarded_bonus_cards = [card_b]
+    assert game.draw_bonus_card_from_deck() is card_a
+    assert game.discarded_bonus_cards == [card_b]  # not touched while the deck has cards
+    assert game.draw_bonus_card_from_deck() is card_b
+    assert game.bonus_deck == [] and game.discarded_bonus_cards == []
+
+
+def test_drawing_a_bonus_card_with_nothing_left_is_an_error():
+    game, _ = make_game(ScriptedPlayer())
+    game.bonus_deck = []
+    with pytest.raises(IndexError):
+        game.draw_bonus_card_from_deck()
+
+
+def test_the_discard_pile_for_bonus_cards_starts_empty_and_is_not_shared_between_games():
+    one, two = GameState(), GameState()
+    one.discarded_bonus_cards.append(Bonus("A"))
+    assert two.discarded_bonus_cards == []
 
 
 def test_setup_offers_only_legal_discards():

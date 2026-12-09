@@ -632,11 +632,12 @@ class DrawTwoBonusKeepOne(Ability):
         return AbilityColor.WHITE
 
     def activate(self, bird_state, player_state, game_state):
-        bonus_cards = [game_state.bonus_deck.pop() for _ in range(2)]
+        bonus_cards = [game_state.draw_bonus_card_from_deck() for _ in range(2)]
         kept_card = player_state.player.decide_on_item_to_remove("Choose a bonus card to keep", bonus_cards)
         player_state.bonus_cards.append(kept_card)
         for card in bonus_cards:
             _LOGGER.info(f"{player_state.player.name()} discards {card.name}")
+        game_state.discarded_bonus_cards.extend(bonus_cards)
 
 
 class DrawTwo(Ability):

@@ -574,6 +574,7 @@ def snapshot(game, me, bird_state):
         [b.name for b in game.bird_tray],
         [d.name for d in game.birdfeeder.dice],
         [c.name for c in game.bonus_deck],
+        [c.name for c in game.discarded_bonus_cards],
     )
 
 
