@@ -4,10 +4,9 @@ import random
 import types
 
 import pytest
-from support import ScriptedPlayer, make_bird, make_game, names, place
+from support import FakeBonus, ScriptedPlayer, make_bird, make_game, names, place
 
 from wingspan.bird import Habitat, NestType
-from wingspan.bonus import BonusCard
 from wingspan.bots.random import RandomBot
 from wingspan.expansions import core
 from wingspan.expansions.core import abilities
@@ -20,26 +19,11 @@ from wingspan.player import Player
 F, G, WET = Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS
 
 
-class Bonus(BonusCard):
-    def __init__(self, label):
-        self.label = label
-
-    @property
-    def name(self):
-        return self.label
-
-    def description(self):
-        return self.label
-
-    def score(self, player_state):
-        return 0
-
-
 def fake_expansion(num_birds=40, num_bonus=10):
     return types.SimpleNamespace(
         BIRDS=[make_bird(f"DECK-{i}") for i in range(num_birds)],
         GOAL_TILES=GOAL_TILES,
-        BONUS_CARDS=[Bonus(f"BONUS-{i}") for i in range(num_bonus)],
+        BONUS_CARDS=[FakeBonus(f"BONUS-{i}") for i in range(num_bonus)],
     )
 
 
@@ -156,7 +140,7 @@ def test_setup_discards_go_to_the_discard_pile_and_cards_are_conserved():
 
 def test_the_bonus_deck_is_replaced_by_the_discards_when_it_runs_out():
     game, _ = make_game(ScriptedPlayer())
-    card_a, card_b = Bonus("A"), Bonus("B")
+    card_a, card_b = FakeBonus("A"), FakeBonus("B")
     game.bonus_deck = [card_a]
     game.discarded_bonus_cards = [card_b]
     assert game.draw_bonus_card_from_deck() is card_a
@@ -174,7 +158,7 @@ def test_drawing_a_bonus_card_with_nothing_left_is_an_error():
 
 def test_the_discard_pile_for_bonus_cards_starts_empty_and_is_not_shared_between_games():
     one, two = GameState(), GameState()
-    one.discarded_bonus_cards.append(Bonus("A"))
+    one.discarded_bonus_cards.append(FakeBonus("A"))
     assert two.discarded_bonus_cards == []
 
 

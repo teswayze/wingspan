@@ -3,6 +3,7 @@
 import pytest
 from support import (
     BrownNoop,
+    FakeBonus,
     ScriptedPlayer,
     egg_sink,
     force_rolls,
@@ -15,7 +16,6 @@ from support import (
 
 from wingspan.ability import Trigger
 from wingspan.bird import Habitat, NestType
-from wingspan.bonus import BonusCard
 from wingspan.expansions.core import abilities as ab
 from wingspan.food import Food, FoodDie, SumFoodCost
 
@@ -42,21 +42,6 @@ def run(ability, state, game, habitat=F, bird=None, **state_kwargs):
     bird_state = place(state, habitat, bird, **state_kwargs)
     ability.activate(bird_state, state, game)
     return bird_state
-
-
-class Bonus(BonusCard):
-    def __init__(self, label):
-        self.label = label
-
-    @property
-    def name(self):
-        return self.label
-
-    def description(self):
-        return self.label
-
-    def score(self, player_state):
-        return 0
 
 
 def count_calls():
@@ -563,7 +548,7 @@ def test_lay_on_typed_nests_lays_an_egg_on_each_matching_bird_with_room():
 
 def test_draw_two_bonus_cards_keep_one():
     game, [state], [player] = scene(("B1",))
-    game.bonus_deck = [Bonus("B0"), Bonus("B1"), Bonus("B2")]
+    game.bonus_deck = [FakeBonus("B0"), FakeBonus("B1"), FakeBonus("B2")]
     run(ab.DrawTwoBonusKeepOne(), state, game)
     assert [card.name for card in state.bonus_cards] == ["B1"]
     assert [card.name for card in game.bonus_deck] == ["B0"]
@@ -573,8 +558,8 @@ def test_draw_two_bonus_cards_keep_one():
 
 def test_draw_two_bonus_cards_reshuffles_the_discards_when_the_deck_runs_out():
     game, [state], _ = scene((lambda _prompt, options: options[0],))
-    game.bonus_deck = [Bonus("B0")]
-    game.discarded_bonus_cards = [Bonus("D0"), Bonus("D1")]
+    game.bonus_deck = [FakeBonus("B0")]
+    game.discarded_bonus_cards = [FakeBonus("D0"), FakeBonus("D1")]
     run(ab.DrawTwoBonusKeepOne(), state, game)
     # B0 comes off the old deck, then the discards become the deck and one of them is drawn
     assert len(state.bonus_cards) == 1
@@ -589,7 +574,7 @@ def test_draw_two_bonus_cards_reshuffles_the_discards_when_the_deck_runs_out():
 
 def test_draw_two_bonus_cards_never_reshuffles_the_cards_it_just_discarded():
     game, [state], _ = scene(("B1",))
-    game.bonus_deck = [Bonus("B0"), Bonus("B1")]
+    game.bonus_deck = [FakeBonus("B0"), FakeBonus("B1")]
     game.discarded_bonus_cards = []
     run(ab.DrawTwoBonusKeepOne(), state, game)
     assert [card.name for card in game.discarded_bonus_cards] == ["B0"]
@@ -598,8 +583,8 @@ def test_draw_two_bonus_cards_never_reshuffles_the_cards_it_just_discarded():
 
 def test_draw_two_bonus_cards_keeps_existing_bonus_cards():
     game, [state], _ = scene(("B2",))
-    game.bonus_deck = [Bonus("B0"), Bonus("B1"), Bonus("B2")]
-    state.bonus_cards = [Bonus("MINE")]
+    game.bonus_deck = [FakeBonus("B0"), FakeBonus("B1"), FakeBonus("B2")]
+    state.bonus_cards = [FakeBonus("MINE")]
     run(ab.DrawTwoBonusKeepOne(), state, game)
     assert [card.name for card in state.bonus_cards] == ["MINE", "B2"]
 

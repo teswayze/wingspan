@@ -5,9 +5,11 @@ from __future__ import annotations
 import itertools
 import random
 import typing as ty
+from dataclasses import dataclass
 
 from wingspan.bird import Bird, Habitat, NestType
 from wingspan.board import BirdState, PlayerState
+from wingspan.bonus import BonusCard
 from wingspan.expansions.core import abilities
 from wingspan.food import FoodDie, SumFoodCost
 from wingspan.game import GameState
@@ -77,6 +79,19 @@ class ScriptedPlayer(Player):
 
     def assert_script_used(self):
         assert not self.script, f"{self._name} has unused scripted answers: {self.script}"
+
+
+@dataclass
+class FakeBonus(BonusCard):
+    """A bonus card that is always worth the same number of points."""
+
+    points: int = 0
+
+    def description(self) -> str:
+        return self.name
+
+    def score(self, player_state) -> int:
+        return self.points
 
 
 # ---------------------------------------------------------------------------

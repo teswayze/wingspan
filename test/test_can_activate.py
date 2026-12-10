@@ -8,7 +8,6 @@ from support import BrownNoop, ScriptedPlayer, egg_sink, fill_row, hand, make_bi
 from wingspan.ability import Ability, AbilityColor, Trigger
 from wingspan.bird import Habitat, NestType
 from wingspan.board import BirdState
-from wingspan.bonus import BonusCard
 from wingspan.bots.random import RandomBot
 from wingspan.expansions.core import BIRDS, BONUS_CARDS
 from wingspan.expansions.core import abilities as ab
@@ -18,21 +17,6 @@ from wingspan.player import Player
 F, G, WET = Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS
 W, S, FR, FI, M = Food.WORM, Food.SEED, Food.FRUIT, Food.FISH, Food.MOUSE
 BOWL, CAVITY, STAR = NestType.BOWL, NestType.CAVITY, NestType.STAR
-
-
-class Card(BonusCard):
-    def __init__(self, label="CARD"):
-        self.label = label
-
-    @property
-    def name(self):
-        return self.label
-
-    def description(self):
-        return self.label
-
-    def score(self, player_state):
-        return 0
 
 
 def scene(num_players=1):

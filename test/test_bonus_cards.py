@@ -4,16 +4,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import pytest
-from support import ScriptedPlayer, hand, make_bird
+from support import FakeBonus, ScriptedPlayer, hand, make_bird
 
 from wingspan.bird import Bird, Habitat, NestType
 from wingspan.board import BirdState, PlayerState
+from wingspan.bonus import BonusCard, CountBonusCard, TieredBonusCard
 from wingspan.expansions.core import BIRDS, BONUS_CARDS, abilities
-from wingspan.expansions.core import bonus_cards as bc
 from wingspan.food import Food, SumFoodCost, UnionFoodCost
 
 F, G, WET = Habitat.FOREST, Habitat.GRASSLAND, Habitat.WETLANDS
 ROWS = [F, G, WET]
+CARDS = {card.name: card for card in BONUS_CARDS}
 
 
 def new_player() -> PlayerState:
@@ -66,7 +67,7 @@ def table_from_description(description: str) -> Callable[[int], int]:
 
 @dataclass
 class Spec:
-    card: type
+    card: BonusCard
     good: Callable[[int], Bird | tuple[Bird, dict]]  # the i-th bird that counts
     bad: Callable[[int], Bird | tuple[Bird, dict]]  # the i-th bird that does not
     max_count: int = 12
@@ -78,55 +79,74 @@ def cost(*items, kind=SumFoodCost):
 
 
 SPECS = [
-    Spec(bc.Anatomist, lambda i: named("CANVASBACK"), lambda i: named("TRUMPETER SWAN")),
-    Spec(bc.Cartographer, lambda i: named("EASTERN BLUEBIRD"), lambda i: named("MALLARD")),
-    Spec(bc.Photographer, lambda i: named("BLUE JAY"), lambda i: named("MALLARD")),
-    Spec(bc.Historian, lambda i: named("COOPER'S HAWK"), lambda i: named("BARN OWL")),
-    Spec(bc.BackyardBirder, lambda i: make_bird(points=3), lambda i: make_bird(points=4)),
-    Spec(bc.LargeBirdSpecialist, lambda i: make_bird(wingspan=66), lambda i: make_bird(wingspan=65)),
-    Spec(bc.PasserineSpecialist, lambda i: make_bird(wingspan=30), lambda i: make_bird(wingspan=31)),
-    Spec(bc.Forester, lambda i: make_bird(habitats=[F]), lambda i: make_bird(habitats=[F, G]), max_count=5),
-    Spec(bc.PrairieManager, lambda i: make_bird(habitats=[G]), lambda i: make_bird(habitats=[G, WET]), max_count=5),
-    Spec(bc.WetlandScientist, lambda i: make_bird(habitats=[WET]), lambda i: make_bird(habitats=[F, WET]), max_count=5),
+    Spec(CARDS["ANATOMIST"], lambda i: named("CANVASBACK"), lambda i: named("TRUMPETER SWAN")),
+    Spec(CARDS["CARTOGRAPHER"], lambda i: named("EASTERN BLUEBIRD"), lambda i: named("MALLARD")),
+    Spec(CARDS["PHOTOGRAPHER"], lambda i: named("BLUE JAY"), lambda i: named("MALLARD")),
+    Spec(CARDS["HISTORIAN"], lambda i: named("COOPER'S HAWK"), lambda i: named("BARN OWL")),
+    Spec(CARDS["BACKYARD BIRDER"], lambda i: make_bird(points=3), lambda i: make_bird(points=4)),
+    Spec(CARDS["LARGE BIRD SPECIALIST"], lambda i: make_bird(wingspan=66), lambda i: make_bird(wingspan=65)),
+    Spec(CARDS["PASSERINE SPECIALIST"], lambda i: make_bird(wingspan=30), lambda i: make_bird(wingspan=31)),
+    Spec(CARDS["FORESTER"], lambda i: make_bird(habitats=[F]), lambda i: make_bird(habitats=[F, G]), max_count=5),
     Spec(
-        bc.BirdFeeder, lambda i: make_bird(cost=cost(Food.SEED, Food.WORM)), lambda i: make_bird(cost=cost(Food.WORM))
+        CARDS["PRAIRIE MANAGER"], lambda i: make_bird(habitats=[G]), lambda i: make_bird(habitats=[G, WET]), max_count=5
     ),
-    Spec(bc.FisheryManager, lambda i: make_bird(cost=cost(Food.FISH)), lambda i: make_bird(cost=cost(Food.MOUSE))),
     Spec(
-        bc.Viticulturalist,
+        CARDS["WETLAND SCIENTIST"],
+        lambda i: make_bird(habitats=[WET]),
+        lambda i: make_bird(habitats=[F, WET]),
+        max_count=5,
+    ),
+    Spec(
+        CARDS["BIRD FEEDER"],
+        lambda i: make_bird(cost=cost(Food.SEED, Food.WORM)),
+        lambda i: make_bird(cost=cost(Food.WORM)),
+    ),
+    Spec(
+        CARDS["FISHERY MANAGER"], lambda i: make_bird(cost=cost(Food.FISH)), lambda i: make_bird(cost=cost(Food.MOUSE))
+    ),
+    Spec(
+        CARDS["VITICULTURALIST"],
         lambda i: make_bird(cost=cost(Food.FRUIT, Food.FRUIT)),
         lambda i: make_bird(cost=cost(Food.SEED)),
     ),
-    Spec(bc.Rodentologist, lambda i: make_bird(cost=cost(Food.MOUSE)), lambda i: make_bird(cost=cost(Food.FISH))),
+    Spec(CARDS["RODENTOLOGIST"], lambda i: make_bird(cost=cost(Food.MOUSE)), lambda i: make_bird(cost=cost(Food.FISH))),
     Spec(
-        bc.OmnivoreExpert, lambda i: make_bird(cost=cost(Food.SEED, "WILD")), lambda i: make_bird(cost=cost(Food.SEED))
+        CARDS["OMNIVORE EXPERT"],
+        lambda i: make_bird(cost=cost(Food.SEED, "WILD")),
+        lambda i: make_bird(cost=cost(Food.SEED)),
     ),
     Spec(
-        bc.FoodWebExpert,
+        CARDS["FOOD WEB EXPERT"],
         lambda i: make_bird(cost=cost(Food.WORM, Food.WORM)),
         lambda i: make_bird(cost=cost(Food.WORM, Food.SEED)),
     ),
-    Spec(bc.EnclosureBuilder, lambda i: make_bird(nest=NestType.GROUND), lambda i: make_bird(nest=NestType.BOWL)),
-    Spec(bc.NestBoxBuilder, lambda i: make_bird(nest=NestType.CAVITY), lambda i: make_bird(nest=NestType.BOWL)),
-    Spec(bc.PlatformBuilder, lambda i: make_bird(nest=NestType.PLATFORM), lambda i: make_bird(nest=NestType.BOWL)),
-    Spec(bc.WildlifeGardener, lambda i: make_bird(nest=NestType.BOWL), lambda i: make_bird(nest=NestType.CAVITY)),
     Spec(
-        bc.BirdCounter,
+        CARDS["ENCLOSURE BUILDER"], lambda i: make_bird(nest=NestType.GROUND), lambda i: make_bird(nest=NestType.BOWL)
+    ),
+    Spec(CARDS["NEST BOX BUILDER"], lambda i: make_bird(nest=NestType.CAVITY), lambda i: make_bird(nest=NestType.BOWL)),
+    Spec(
+        CARDS["PLATFORM BUILDER"], lambda i: make_bird(nest=NestType.PLATFORM), lambda i: make_bird(nest=NestType.BOWL)
+    ),
+    Spec(
+        CARDS["WILDLIFE GARDENER"], lambda i: make_bird(nest=NestType.BOWL), lambda i: make_bird(nest=NestType.CAVITY)
+    ),
+    Spec(
+        CARDS["BIRD COUNTER"],
         lambda i: make_bird(ability=abilities.TuckAndDraw()),
         lambda i: make_bird(ability=abilities.LayEggOnAnyBird()),
     ),
     Spec(
-        bc.Falconer,
+        CARDS["FALCONER"],
         lambda i: make_bird(ability=abilities.HuntForFood(Food.FISH)),
         lambda i: make_bird(ability=abilities.LayEggOnAnyBird()),
     ),
     Spec(
-        bc.BreedingManager,
+        CARDS["BREEDING MANAGER"],
         lambda i: (make_bird(nest_size=6), {"eggs": 4}),
         lambda i: (make_bird(nest_size=6), {"eggs": 3}),
     ),
-    Spec(bc.Oologist, lambda i: (make_bird(), {"eggs": 1}), lambda i: (make_bird(), {"eggs": 0})),
-    Spec(bc.VisionaryLeader, lambda i: make_bird(), lambda i: make_bird(), max_count=12, in_hand=True),
+    Spec(CARDS["OOLOGIST"], lambda i: (make_bird(), {"eggs": 1}), lambda i: (make_bird(), {"eggs": 0})),
+    Spec(CARDS["VISIONARY LEADER"], lambda i: make_bird(), lambda i: make_bird(), max_count=12, in_hand=True),
 ]
 
 
@@ -138,23 +158,23 @@ def state_for(spec: Spec, count: int) -> PlayerState:
     return board_with(*[spec.good(i) for i in range(count)], *[spec.bad(i) for i in range(3)])
 
 
-@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s.card.__name__)
+@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s.card.name)
 def test_score_follows_the_cards_own_description_at_every_count(spec):
-    card = spec.card()
+    card = spec.card
     expected = table_from_description(card.description())
     for count in range(spec.max_count + 1):
         assert card.score(state_for(spec, count)) == expected(count), f"{card.name} with {count} qualifying birds"
 
 
-@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s.card.__name__)
+@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s.card.name)
 def test_non_qualifying_birds_alone_score_nothing(spec):
     if not spec.in_hand:
-        assert spec.card().score(board_with(*[spec.bad(i) for i in range(5)])) == 0
+        assert spec.card.score(board_with(*[spec.bad(i) for i in range(5)])) == 0
 
 
 def test_every_core_bonus_card_is_covered_by_a_spec_or_its_own_tests():
     # Ecologist scores from row sizes rather than a count of qualifying birds, so it has dedicated tests below
-    assert {type(card) for card in BONUS_CARDS} == {spec.card for spec in SPECS} | {bc.Ecologist}
+    assert set(CARDS) == {spec.card.name for spec in SPECS} | {"ECOLOGIST"}
 
 
 # ---------------------------------------------------------------------------
@@ -165,45 +185,45 @@ def test_every_core_bonus_card_is_covered_by_a_spec_or_its_own_tests():
 @pytest.mark.parametrize(
     "card, count, points",
     [
-        (bc.Anatomist, 1, 0),
-        (bc.Anatomist, 2, 3),
-        (bc.Anatomist, 3, 3),
-        (bc.Anatomist, 4, 7),
-        (bc.Anatomist, 6, 7),
-        (bc.Photographer, 3, 0),
-        (bc.Photographer, 4, 3),
-        (bc.Photographer, 5, 3),
-        (bc.Photographer, 6, 6),
-        (bc.Photographer, 9, 6),
-        (bc.BackyardBirder, 4, 0),
-        (bc.BackyardBirder, 5, 3),
-        (bc.BackyardBirder, 6, 3),
-        (bc.BackyardBirder, 7, 6),
-        (bc.Forester, 2, 0),
-        (bc.Forester, 3, 4),
-        (bc.Forester, 4, 4),
-        (bc.Forester, 5, 8),
-        (bc.PrairieManager, 1, 0),
-        (bc.PrairieManager, 2, 3),
-        (bc.PrairieManager, 3, 3),
-        (bc.PrairieManager, 4, 8),
-        (bc.WetlandScientist, 2, 0),
-        (bc.WetlandScientist, 3, 3),
-        (bc.WetlandScientist, 4, 3),
-        (bc.WetlandScientist, 5, 7),
-        (bc.Oologist, 6, 0),
-        (bc.Oologist, 7, 3),
-        (bc.Oologist, 8, 3),
-        (bc.Oologist, 9, 6),
-        (bc.VisionaryLeader, 4, 0),
-        (bc.VisionaryLeader, 5, 4),
-        (bc.VisionaryLeader, 7, 4),
-        (bc.VisionaryLeader, 8, 7),
+        (CARDS["ANATOMIST"], 1, 0),
+        (CARDS["ANATOMIST"], 2, 3),
+        (CARDS["ANATOMIST"], 3, 3),
+        (CARDS["ANATOMIST"], 4, 7),
+        (CARDS["ANATOMIST"], 6, 7),
+        (CARDS["PHOTOGRAPHER"], 3, 0),
+        (CARDS["PHOTOGRAPHER"], 4, 3),
+        (CARDS["PHOTOGRAPHER"], 5, 3),
+        (CARDS["PHOTOGRAPHER"], 6, 6),
+        (CARDS["PHOTOGRAPHER"], 9, 6),
+        (CARDS["BACKYARD BIRDER"], 4, 0),
+        (CARDS["BACKYARD BIRDER"], 5, 3),
+        (CARDS["BACKYARD BIRDER"], 6, 3),
+        (CARDS["BACKYARD BIRDER"], 7, 6),
+        (CARDS["FORESTER"], 2, 0),
+        (CARDS["FORESTER"], 3, 4),
+        (CARDS["FORESTER"], 4, 4),
+        (CARDS["FORESTER"], 5, 8),
+        (CARDS["PRAIRIE MANAGER"], 1, 0),
+        (CARDS["PRAIRIE MANAGER"], 2, 3),
+        (CARDS["PRAIRIE MANAGER"], 3, 3),
+        (CARDS["PRAIRIE MANAGER"], 4, 8),
+        (CARDS["WETLAND SCIENTIST"], 2, 0),
+        (CARDS["WETLAND SCIENTIST"], 3, 3),
+        (CARDS["WETLAND SCIENTIST"], 4, 3),
+        (CARDS["WETLAND SCIENTIST"], 5, 7),
+        (CARDS["OOLOGIST"], 6, 0),
+        (CARDS["OOLOGIST"], 7, 3),
+        (CARDS["OOLOGIST"], 8, 3),
+        (CARDS["OOLOGIST"], 9, 6),
+        (CARDS["VISIONARY LEADER"], 4, 0),
+        (CARDS["VISIONARY LEADER"], 5, 4),
+        (CARDS["VISIONARY LEADER"], 7, 4),
+        (CARDS["VISIONARY LEADER"], 8, 7),
     ],
 )
 def test_known_thresholds(card, count, points):
     spec = next(s for s in SPECS if s.card is card)
-    assert card().score(state_for(spec, count)) == points
+    assert card.score(state_for(spec, count)) == points
 
 
 # ---------------------------------------------------------------------------
@@ -237,7 +257,7 @@ def score_of_n_birds_named(card, name: str, n: int) -> int:
     ],
 )
 def test_anatomist_counts_body_parts_in_names(name, counts):
-    assert score_of_n_birds_named(bc.Anatomist(), name, 2) == (3 if counts else 0)
+    assert score_of_n_birds_named(CARDS["ANATOMIST"], name, 2) == (3 if counts else 0)
 
 
 @pytest.mark.parametrize(
@@ -255,7 +275,7 @@ def test_anatomist_counts_body_parts_in_names(name, counts):
     ],
 )
 def test_cartographer_counts_geography_words(name, counts):
-    assert score_of_n_birds_named(bc.Cartographer(), name, 2) == (3 if counts else 0)
+    assert score_of_n_birds_named(CARDS["CARTOGRAPHER"], name, 2) == (3 if counts else 0)
 
 
 @pytest.mark.parametrize(
@@ -273,7 +293,7 @@ def test_cartographer_counts_geography_words(name, counts):
     ],
 )
 def test_photographer_counts_colour_words(name, counts):
-    assert score_of_n_birds_named(bc.Photographer(), name, 4) == (3 if counts else 0)
+    assert score_of_n_birds_named(CARDS["PHOTOGRAPHER"], name, 4) == (3 if counts else 0)
 
 
 @pytest.mark.parametrize(
@@ -287,13 +307,13 @@ def test_photographer_counts_colour_words(name, counts):
     ],
 )
 def test_historian_counts_possessive_names(name, counts):
-    assert score_of_n_birds_named(bc.Historian(), name, 1) == (2 if counts else 0)
+    assert score_of_n_birds_named(CARDS["HISTORIAN"], name, 1) == (2 if counts else 0)
 
 
 def test_a_bird_counts_once_even_with_several_matching_words():
     # RED-HEADED WOODPECKER has both a colour and a body part, and a bird scores once per card
-    assert score_of_n_birds_named(bc.Anatomist(), "RED-HEADED WOODPECKER", 2) == 3
-    assert score_of_n_birds_named(bc.Photographer(), "RED-HEADED WOODPECKER", 4) == 3
+    assert score_of_n_birds_named(CARDS["ANATOMIST"], "RED-HEADED WOODPECKER", 2) == 3
+    assert score_of_n_birds_named(CARDS["PHOTOGRAPHER"], "RED-HEADED WOODPECKER", 4) == 3
 
 
 # ---------------------------------------------------------------------------
@@ -304,22 +324,22 @@ def test_a_bird_counts_once_even_with_several_matching_words():
 @pytest.mark.parametrize(
     "nest, card",
     [
-        (NestType.GROUND, bc.EnclosureBuilder),
-        (NestType.CAVITY, bc.NestBoxBuilder),
-        (NestType.PLATFORM, bc.PlatformBuilder),
-        (NestType.BOWL, bc.WildlifeGardener),
+        (NestType.GROUND, CARDS["ENCLOSURE BUILDER"]),
+        (NestType.CAVITY, CARDS["NEST BOX BUILDER"]),
+        (NestType.PLATFORM, CARDS["PLATFORM BUILDER"]),
+        (NestType.BOWL, CARDS["WILDLIFE GARDENER"]),
     ],
 )
 def test_star_nests_count_as_every_nest_type_and_no_nest_counts_as_none(nest, card):
     four_star = board_with(*[make_bird(nest=NestType.STAR) for _ in range(4)])
-    assert card().score(four_star) == 4
+    assert card.score(four_star) == 4
     four_none = board_with(*[make_bird(nest=None, nest_size=0) for _ in range(4)])
-    assert card().score(four_none) == 0
+    assert card.score(four_none) == 0
 
 
 def test_birdfeeder_counts_birds_that_can_pay_with_seed_in_a_choice_of_foods():
     union = [make_bird(cost=UnionFoodCost(Food.SEED, Food.FISH)) for _ in range(5)]
-    assert bc.BirdFeeder().score(board_with(*union)) == 3
+    assert CARDS["BIRD FEEDER"].score(board_with(*union)) == 3
 
 
 def test_food_web_expert_does_not_count_free_birds_or_mixed_costs():
@@ -329,12 +349,12 @@ def test_food_web_expert_does_not_count_free_birds_or_mixed_costs():
         make_bird(cost=UnionFoodCost(Food.WORM, Food.SEED)),
         make_bird(cost=SumFoodCost(Food.WORM)),
     ]
-    assert bc.FoodWebExpert().score(board_with(*birds)) == 2
+    assert CARDS["FOOD WEB EXPERT"].score(board_with(*birds)) == 2
 
 
 def test_omnivore_expert_counts_wild_in_any_position():
     birds = [make_bird(cost=SumFoodCost("WILD")), make_bird(cost=SumFoodCost(Food.FISH, "WILD", "WILD"))]
-    assert bc.OmnivoreExpert().score(board_with(*birds)) == 4
+    assert CARDS["OMNIVORE EXPERT"].score(board_with(*birds)) == 4
 
 
 @pytest.mark.parametrize(
@@ -351,7 +371,7 @@ def test_ecologist_scores_two_per_bird_in_the_smallest_habitat(rows, expected):
     state = new_player()
     for habitat, count in zip(ROWS, rows):
         state.board.rows[habitat] = [BirdState(bird=make_bird(habitats=[habitat])) for _ in range(count)]
-    assert bc.Ecologist().score(state) == expected
+    assert CARDS["ECOLOGIST"].score(state) == expected
 
 
 def test_bird_counter_and_falconer_use_power_types():
@@ -366,8 +386,8 @@ def test_bird_counter_and_falconer_use_power_types():
     hunt = [make_bird(ability=a) for a in (abilities.HuntForFood(Food.FISH), abilities.HuntForBird(50))]
     other = [make_bird(ability=a) for a in (abilities.LayEggOnAnyBird(), abilities.Scavenge(), abilities.NoAbility())]
     state = board_with(*flock, *hunt, *other)
-    assert bc.BirdCounter().score(state) == 6
-    assert bc.Falconer().score(state) == 4
+    assert CARDS["BIRD COUNTER"].score(state) == 6
+    assert CARDS["FALCONER"].score(state) == 4
 
 
 def test_breeding_manager_counts_birds_not_eggs():
@@ -376,7 +396,7 @@ def test_breeding_manager_counts_birds_not_eggs():
         (make_bird(nest_size=6), {"eggs": 4}),
         (make_bird(nest_size=6), {"eggs": 3}),
     )
-    assert bc.BreedingManager().score(state) == 2
+    assert CARDS["BREEDING MANAGER"].score(state) == 2
 
 
 # ---------------------------------------------------------------------------
@@ -416,9 +436,44 @@ def test_every_card_scores_without_error_on_real_birds():
 @pytest.mark.parametrize("name", ["CANVASBACK", "TUFTED TITMOUSE"])
 def test_real_birds_that_the_anatomist_should_count(name):
     bird = next(b for b in BIRDS if b.name == name)
-    assert bc.Anatomist().score(board_with(bird, bird)) == 3
+    assert CARDS["ANATOMIST"].score(board_with(bird, bird)) == 3
 
 
 def test_real_trumpeter_swan_is_not_an_anatomist_bird():
     bird = next(b for b in BIRDS if b.name == "TRUMPETER SWAN")
-    assert bc.Anatomist().score(board_with(bird, bird)) == 0
+    assert CARDS["ANATOMIST"].score(board_with(bird, bird)) == 0
+
+
+# ---------------------------------------------------------------------------
+# The generic card classes
+# ---------------------------------------------------------------------------
+
+
+def test_count_card_scores_per_matching_bird_and_reads_its_description_from_its_fields():
+    card = CountBonusCard("BIG", lambda s: s.bird.wingspan > 50, "Big birds", points_each=3)
+    state = board_with(make_bird(wingspan=51), make_bird(wingspan=51), make_bird(wingspan=50))
+    assert card.score(state) == 6
+    assert card.description() == "Big birds\n3 points per bird"
+
+
+def test_a_count_card_worth_one_point_says_point_not_points():
+    card = CountBonusCard("ONE", lambda s: True, "Any bird", points_each=1)
+    assert card.description().endswith("1 point per bird")
+
+
+def test_tiered_card_uses_the_highest_tier_reached_whatever_order_the_tiers_are_written_in():
+    for tiers in ([(2, 3), (4, 7)], [(4, 7), (2, 3)]):
+        card = TieredBonusCard("T", lambda s: True, "Any bird", tiers=tiers)
+        scores = [card.score(board_with(*[make_bird() for _ in range(n)])) for n in range(6)]
+        assert scores == [0, 0, 3, 3, 7, 7]
+        assert card.description() == "Any bird\n2 to 3 birds: 3 points\n4+ birds: 7 points"
+
+
+def test_tiered_card_with_a_single_bird_tier_and_a_capped_top_tier():
+    card = TieredBonusCard("T", lambda s: True, "Any bird", tiers=[(1, 1), (2, 4), (5, 9)], max_count=5)
+    assert card.description() == "Any bird\n1 bird: 1 point\n2 to 4 birds: 4 points\n5 birds: 9 points"
+
+
+def test_cards_are_equal_by_value_and_the_name_is_a_plain_field():
+    assert FakeBonus("A") == FakeBonus("A")
+    assert CARDS["ANATOMIST"].name == "ANATOMIST"

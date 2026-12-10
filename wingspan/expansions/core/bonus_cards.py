@@ -1,26 +1,15 @@
 import re
+from dataclasses import dataclass
 
 from wingspan.ability import AbilityType
 from wingspan.bird import Habitat, NestType
-from wingspan.board import PlayerState
-from wingspan.bonus import BonusCard
-from wingspan.food import Food
+from wingspan.board import BirdState, PlayerState
+from wingspan.bonus import BonusCard, CountBonusCard, TieredBonusCard, describe_tiers, points_for_tiers
+from wingspan.food import Food, SumFoodCost, UnionFoodCost
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _count(player_state: PlayerState, predicate) -> int:
-    return sum(1 for state in player_state.board.all_birds() if predicate(state))
-
-
-def _tiered(count: int, tiers: tuple[tuple[int, int], ...]) -> int:
-    """tiers is (minimum count, points) pairs, highest minimum first."""
-    for minimum, points in tiers:
-        if count >= minimum:
-            return points
-    return 0
 
 
 def _tokens(name: str) -> list[str]:
@@ -36,21 +25,27 @@ def _name_has_word(name: str, words: tuple[str, ...]) -> bool:
     return any(token.startswith(word) for token in _tokens(name) for word in words)
 
 
-def _has_nest(state, nest: NestType) -> bool:
+def _has_nest(state: BirdState, nest: NestType) -> bool:
     # Star nests count as every nest type. nest_type is None for birds with no nest.
     return state.bird.nest_type in (nest, NestType.STAR)
 
 
-def _only_habitat(state, habitat: Habitat) -> bool:
+def _only_habitat(state: BirdState, habitat: Habitat) -> bool:
     return set(state.bird.habitats) == {habitat}
 
 
-def _eats(state, food: Food | str) -> bool:
-    # food_cost.food_cost holds Food members and/or the literal string 'WILD'.
-    return food in state.bird.food_cost.food_costs
+def _food_costs(state: BirdState) -> tuple[Food | str, ...]:
+    """The foods in a bird's cost: Food members and/or the literal string 'WILD'."""
+    cost = state.bird.food_cost
+    assert isinstance(cost, (SumFoodCost, UnionFoodCost))
+    return cost.food_costs
 
 
-def _ability_type(state) -> AbilityType | None:
+def _eats(state: BirdState, food: Food | str) -> bool:
+    return food in _food_costs(state)
+
+
+def _ability_type(state: BirdState) -> AbilityType | None:
     return state.bird.ability.ability_type()
 
 
@@ -176,86 +171,26 @@ def _has_body_part(name: str) -> bool:
     return any(token.endswith(form) for token in _tokens(name) for form in _BODY_PART_FORMS)
 
 
-# ---------------------------------------------------------------------------
-# Name-based cards
-# ---------------------------------------------------------------------------
+def _is_named_after_a_person(state: BirdState) -> bool:
+    # The appendix defines this as any bird with 's in its name.
+    name = state.bird.name.upper()
+    return "'S" in name or "\u2019S" in name
 
 
-class Anatomist(BonusCard):
-    def description(self) -> str:
-        return "Birds with body parts in their names\n2 to 3 birds: 3 points\n4+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _has_body_part(s.bird.name))
-        return _tiered(count, ((4, 7), (2, 3)))
-
-
-class Cartographer(BonusCard):
-    def description(self) -> str:
-        return "Birds with geography terms in their names\n2 to 3 birds: 3 points\n4+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _name_has_word(s.bird.name, GEOGRAPHY_WORDS))
-        return _tiered(count, ((4, 7), (2, 3)))
-
-
-class Photographer(BonusCard):
-    def description(self) -> str:
-        return "Birds with colors in their names\n4 to 5 birds: 3 points\n6+ birds: 6 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _name_has_word(s.bird.name, COLOR_WORDS))
-        return _tiered(count, ((6, 6), (4, 3)))
-
-
-class Historian(BonusCard):
-    def description(self) -> str:
-        return "Birds named after a person\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        # The appendix defines this as any bird with 's in its name.
-        count = _count(player_state, lambda s: "'S" in s.bird.name.upper() or "\u2019S" in s.bird.name.upper())
-        return 2 * count
+def _eats_only_worms(state: BirdState) -> bool:
+    cost = _food_costs(state)
+    return bool(cost) and all(food == Food.WORM for food in cost)
 
 
 # ---------------------------------------------------------------------------
-# Wingspan and points cards
+# Cards that don't count birds on the board
 # ---------------------------------------------------------------------------
 
 
-class BackyardBirder(BonusCard):
-    def description(self) -> str:
-        return "Birds worth less than 4 points\n5 to 6 birds: 3 points\n7+ birds: 6 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: s.bird.points < 4)
-        return _tiered(count, ((7, 6), (5, 3)))
-
-
-class LargeBirdSpecialist(BonusCard):
-    def description(self) -> str:
-        return "Birds with wingspans over 65 cm\n4 to 5 birds: 3 points\n6+ birds: 6 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: s.bird.wingspan > 65)
-        return _tiered(count, ((6, 6), (4, 3)))
-
-
-class PasserineSpecialist(BonusCard):
-    def description(self) -> str:
-        return "Birds with wingspans 30 cm or less\n4 to 5 birds: 3 points\n6+ birds: 6 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: s.bird.wingspan <= 30)
-        return _tiered(count, ((6, 6), (4, 3)))
-
-
-# ---------------------------------------------------------------------------
-# Habitat cards
-# ---------------------------------------------------------------------------
-
-
+@dataclass
 class Ecologist(BonusCard):
+    name: str = "ECOLOGIST"
+
     def description(self) -> str:
         return "Birds in your habitat with the fewest birds\n2 points per bird"
 
@@ -265,210 +200,147 @@ class Ecologist(BonusCard):
         return 2 * fewest
 
 
-class Forester(BonusCard):
-    def description(self) -> str:
-        return "Birds that can only live in the forest\n3 to 4 birds: 4 points\n5 birds: 8 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _only_habitat(s, Habitat.FOREST))
-        return _tiered(count, ((5, 8), (3, 4)))
-
-
-class PrairieManager(BonusCard):
-    def description(self) -> str:
-        return "Birds that can only live in grassland\n2 to 3 birds: 3 points\n4+ birds: 8 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _only_habitat(s, Habitat.GRASSLAND))
-        return _tiered(count, ((4, 8), (2, 3)))
-
-
-class WetlandScientist(BonusCard):
-    def description(self) -> str:
-        return "Birds that can only live in wetland\n3 to 4 birds: 3 points\n5 birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _only_habitat(s, Habitat.WETLANDS))
-        return _tiered(count, ((5, 7), (3, 3)))
-
-
-# ---------------------------------------------------------------------------
-# Food cards
-# ---------------------------------------------------------------------------
-
-
-class BirdFeeder(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat seed\n5 to 7 birds: 3 points\n8+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _eats(s, Food.SEED))
-        return _tiered(count, ((8, 7), (5, 3)))
-
-
-class FisheryManager(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat fish\n2 to 3 birds: 3 points\n4+ birds: 8 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _eats(s, Food.FISH))
-        return _tiered(count, ((4, 8), (2, 3)))
-
-
-class Viticulturalist(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat fruit\n2 to 3 birds: 3 points\n4+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _eats(s, Food.FRUIT))
-        return _tiered(count, ((4, 7), (2, 3)))
-
-
-class Rodentologist(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat rodents\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        return 2 * _count(player_state, lambda s: _eats(s, Food.MOUSE))
-
-
-class OmnivoreExpert(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat wild (any food)\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        return 2 * _count(player_state, lambda s: _eats(s, "WILD"))
-
-
-class FoodWebExpert(BonusCard):
-    def description(self) -> str:
-        return "Birds that eat only invertebrates\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        def only_worms(state) -> bool:
-            cost = state.bird.food_cost.food_costs
-            return bool(cost) and all(food == Food.WORM for food in cost)
-
-        return 2 * _count(player_state, only_worms)
-
-
-# ---------------------------------------------------------------------------
-# Nest cards (a star nest counts as every nest type)
-# ---------------------------------------------------------------------------
-
-
-class EnclosureBuilder(BonusCard):
-    def description(self) -> str:
-        return "Birds with ground nests\n4 to 5 birds: 4 points\n6+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _has_nest(s, NestType.GROUND))
-        return _tiered(count, ((6, 7), (4, 4)))
-
-
-class NestBoxBuilder(BonusCard):
-    def description(self) -> str:
-        return "Birds with cavity nests\n4 to 5 birds: 4 points\n6+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _has_nest(s, NestType.CAVITY))
-        return _tiered(count, ((6, 7), (4, 4)))
-
-
-class PlatformBuilder(BonusCard):
-    def description(self) -> str:
-        return "Birds with platform nests\n4 to 5 birds: 4 points\n6+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _has_nest(s, NestType.PLATFORM))
-        return _tiered(count, ((6, 7), (4, 4)))
-
-
-class WildlifeGardener(BonusCard):
-    def description(self) -> str:
-        return "Birds with bowl nests\n4 to 5 birds: 4 points\n6+ birds: 7 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: _has_nest(s, NestType.BOWL))
-        return _tiered(count, ((6, 7), (4, 4)))
-
-
-# ---------------------------------------------------------------------------
-# Power cards
-# ---------------------------------------------------------------------------
-
-
-class BirdCounter(BonusCard):
-    def description(self) -> str:
-        return "Birds with a flocking power\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        return 2 * _count(player_state, lambda s: _ability_type(s) == AbilityType.FLOCK)
-
-
-class Falconer(BonusCard):
-    def description(self) -> str:
-        return "Birds with a predator power\n2 points per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        return 2 * _count(player_state, lambda s: _ability_type(s) == AbilityType.HUNT)
-
-
-# ---------------------------------------------------------------------------
-# Egg and hand cards
-# ---------------------------------------------------------------------------
-
-
-class BreedingManager(BonusCard):
-    def description(self) -> str:
-        return "Birds with at least 4 eggs laid on them\n1 point per bird"
-
-    def score(self, player_state: PlayerState) -> int:
-        return _count(player_state, lambda s: s.eggs >= 4)
-
-
-class Oologist(BonusCard):
-    def description(self) -> str:
-        return "Birds with at least 1 egg laid on them\n7 to 8 birds: 3 points\n9+ birds: 6 points"
-
-    def score(self, player_state: PlayerState) -> int:
-        count = _count(player_state, lambda s: s.eggs >= 1)
-        return _tiered(count, ((9, 6), (7, 3)))
-
-
+@dataclass
 class VisionaryLeader(BonusCard):
+    name: str = "VISIONARY LEADER"
+    tiers: tuple[tuple[int, int], ...] = ((5, 4), (8, 7))
+
     def description(self) -> str:
-        return "Birds in your hand at end of game\n5 to 7 birds: 4 points\n8+ birds: 7 points"
+        return f"Birds in your hand at end of game\n{describe_tiers(self.tiers)}"
 
     def score(self, player_state: PlayerState) -> int:
-        return _tiered(len(player_state.birds_in_hand), ((8, 7), (5, 4)))
+        return points_for_tiers(len(player_state.birds_in_hand), self.tiers)
 
 
 BONUS_CARDS: list[BonusCard] = [
-    Anatomist(),
-    BackyardBirder(),
-    BirdCounter(),
-    BirdFeeder(),
-    BreedingManager(),
-    Cartographer(),
+    # Name-based cards
+    TieredBonusCard(
+        "ANATOMIST",
+        lambda s: _has_body_part(s.bird.name),
+        "Birds with body parts in their names",
+        tiers=[(2, 3), (4, 7)],
+    ),
+    TieredBonusCard(
+        "CARTOGRAPHER",
+        lambda s: _name_has_word(s.bird.name, GEOGRAPHY_WORDS),
+        "Birds with geography terms in their names",
+        tiers=[(2, 3), (4, 7)],
+    ),
+    TieredBonusCard(
+        "PHOTOGRAPHER",
+        lambda s: _name_has_word(s.bird.name, COLOR_WORDS),
+        "Birds with colors in their names",
+        tiers=[(4, 3), (6, 6)],
+    ),
+    CountBonusCard("HISTORIAN", _is_named_after_a_person, "Birds named after a person", points_each=2),
+    # Wingspan and points cards
+    TieredBonusCard(
+        "BACKYARD BIRDER",
+        lambda s: s.bird.points < 4,
+        "Birds worth less than 4 points",
+        tiers=[(5, 3), (7, 6)],
+    ),
+    TieredBonusCard(
+        "LARGE BIRD SPECIALIST",
+        lambda s: s.bird.wingspan > 65,
+        "Birds with wingspans over 65 cm",
+        tiers=[(4, 3), (6, 6)],
+    ),
+    TieredBonusCard(
+        "PASSERINE SPECIALIST",
+        lambda s: s.bird.wingspan <= 30,
+        "Birds with wingspans 30 cm or less",
+        tiers=[(4, 3), (6, 6)],
+    ),
+    # Habitat cards
     Ecologist(),
-    EnclosureBuilder(),
-    Falconer(),
-    FisheryManager(),
-    FoodWebExpert(),
-    Forester(),
-    Historian(),
-    LargeBirdSpecialist(),
-    NestBoxBuilder(),
-    OmnivoreExpert(),
-    Oologist(),
-    PasserineSpecialist(),
-    Photographer(),
-    PlatformBuilder(),
-    PrairieManager(),
-    Rodentologist(),
+    TieredBonusCard(
+        "FORESTER",
+        lambda s: _only_habitat(s, Habitat.FOREST),
+        "Birds that can only live in the forest",
+        tiers=[(3, 4), (5, 8)],
+        max_count=5,
+    ),
+    TieredBonusCard(
+        "PRAIRIE MANAGER",
+        lambda s: _only_habitat(s, Habitat.GRASSLAND),
+        "Birds that can only live in grassland",
+        tiers=[(2, 3), (4, 8)],
+    ),
+    TieredBonusCard(
+        "WETLAND SCIENTIST",
+        lambda s: _only_habitat(s, Habitat.WETLANDS),
+        "Birds that can only live in wetland",
+        tiers=[(3, 3), (5, 7)],
+        max_count=5,
+    ),
+    # Food cards
+    TieredBonusCard(
+        "BIRD FEEDER",
+        lambda s: _eats(s, Food.SEED),
+        "Birds that eat seed",
+        tiers=[(5, 3), (8, 7)],
+    ),
+    TieredBonusCard(
+        "FISHERY MANAGER",
+        lambda s: _eats(s, Food.FISH),
+        "Birds that eat fish",
+        tiers=[(2, 3), (4, 8)],
+    ),
+    TieredBonusCard(
+        "VITICULTURALIST",
+        lambda s: _eats(s, Food.FRUIT),
+        "Birds that eat fruit",
+        tiers=[(2, 3), (4, 7)],
+    ),
+    CountBonusCard("RODENTOLOGIST", lambda s: _eats(s, Food.MOUSE), "Birds that eat rodents", points_each=2),
+    CountBonusCard("OMNIVORE EXPERT", lambda s: _eats(s, "WILD"), "Birds that eat wild (any food)", points_each=2),
+    CountBonusCard("FOOD WEB EXPERT", _eats_only_worms, "Birds that eat only invertebrates", points_each=2),
+    # Nest cards (a star nest counts as every nest type)
+    TieredBonusCard(
+        "ENCLOSURE BUILDER",
+        lambda s: _has_nest(s, NestType.GROUND),
+        "Birds with ground nests",
+        tiers=[(4, 4), (6, 7)],
+    ),
+    TieredBonusCard(
+        "NEST BOX BUILDER",
+        lambda s: _has_nest(s, NestType.CAVITY),
+        "Birds with cavity nests",
+        tiers=[(4, 4), (6, 7)],
+    ),
+    TieredBonusCard(
+        "PLATFORM BUILDER",
+        lambda s: _has_nest(s, NestType.PLATFORM),
+        "Birds with platform nests",
+        tiers=[(4, 4), (6, 7)],
+    ),
+    TieredBonusCard(
+        "WILDLIFE GARDENER",
+        lambda s: _has_nest(s, NestType.BOWL),
+        "Birds with bowl nests",
+        tiers=[(4, 4), (6, 7)],
+    ),
+    # Power cards
+    CountBonusCard(
+        "BIRD COUNTER",
+        lambda s: _ability_type(s) == AbilityType.FLOCK,
+        "Birds with a flocking power",
+        points_each=2,
+    ),
+    CountBonusCard(
+        "FALCONER",
+        lambda s: _ability_type(s) == AbilityType.HUNT,
+        "Birds with a predator power",
+        points_each=2,
+    ),
+    # Egg and hand cards
+    CountBonusCard("BREEDING MANAGER", lambda s: s.eggs >= 4, "Birds with at least 4 eggs laid on them", points_each=1),
+    TieredBonusCard(
+        "OOLOGIST",
+        lambda s: s.eggs >= 1,
+        "Birds with at least 1 egg laid on them",
+        tiers=[(7, 3), (9, 6)],
+    ),
     VisionaryLeader(),
-    Viticulturalist(),
-    WetlandScientist(),
-    WildlifeGardener(),
 ]

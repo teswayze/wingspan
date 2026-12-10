@@ -3,6 +3,7 @@
 import pytest
 from support import (
     BrownNoop,
+    FakeBonus,
     Probe,
     ScriptedPlayer,
     egg_sink,
@@ -15,7 +16,6 @@ from support import (
 )
 
 from wingspan.bird import Habitat, NestType
-from wingspan.bonus import BonusCard
 from wingspan.expansions.core import abilities
 from wingspan.food import Food, SumFoodCost
 
@@ -634,22 +634,11 @@ def test_pink_birds_are_not_available_until_their_owner_finishes_a_turn():
 # ---------------------------------------------------------------------------
 
 
-class FixedBonus(BonusCard):
-    def __init__(self, points):
-        self.points = points
-
-    def description(self):
-        return "fixed"
-
-    def score(self, player_state):
-        return self.points
-
-
 def test_end_of_game_score_adds_up_every_source():
     _, state, _ = solo()
     place(state, F, make_bird(points=3), eggs=2, tucked_cards=1, cached_food=1)
     place(state, G, make_bird(points=4), eggs=1, tucked_cards=1)
-    state.bonus_cards = [FixedBonus(5), FixedBonus(2)]
+    state.bonus_cards = [FakeBonus("FIXED-5", points=5), FakeBonus("FIXED-2", points=2)]
     state.end_of_round_scores = [4, 2, 0, 3]
     # birds 7 + bonus 7 + round goals 9 + eggs 3 + tucked 2 + cached 1
     assert state.end_of_game_score() == 29

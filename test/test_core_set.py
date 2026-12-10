@@ -109,7 +109,7 @@ def test_correct_food_cost_counts():
             raise TypeError(bird.food_cost)
         for f in set(bird.food_cost.food_costs):
             by_food[f] += 1
-    assert by_food == {Food.WORM: 111, Food.SEED: 78, Food.FRUIT: 38, Food.FISH: 31, Food.MOUSE: 26, 'WILD': 31}
+    assert by_food == {Food.WORM: 111, Food.SEED: 78, Food.FRUIT: 38, Food.FISH: 31, Food.MOUSE: 26, "WILD": 31}
     assert by_number == {0: 3, 1: 56, 2: 71, 3: 50}
 
 
