@@ -477,3 +477,42 @@ def test_tiered_card_with_a_single_bird_tier_and_a_capped_top_tier():
 def test_cards_are_equal_by_value_and_the_name_is_a_plain_field():
     assert FakeBonus("A") == FakeBonus("A")
     assert CARDS["ANATOMIST"].name == "ANATOMIST"
+
+
+def test_matching_bird_counts_handshake_with_wingsearch():
+    to_check = sorted([
+        bc for bc in BONUS_CARDS 
+        if isinstance(bc, TieredBonusCard | CountBonusCard)
+        and bc.name not in ['BREEDING MANAGER', 'OOLOGIST']
+    ], key=lambda bc: bc.name)
+    counts = {card.name: 0 for card in to_check}
+
+    for bird in BIRDS:
+        for card in to_check:
+            if card.predicate(BirdState(bird)):
+                counts[card.name] += 1
+
+    assert counts == {
+        'ANATOMIST': 45,
+        'BACKYARD BIRDER': 77,
+        'BIRD COUNTER': 27,
+        'BIRD FEEDER': 78,
+        'CARTOGRAPHER': 38,
+        'ENCLOSURE BUILDER': 59,
+        'FALCONER': 23,
+        'FISHERY MANAGER': 31,
+        'FOOD WEB EXPERT': 19,
+        'FORESTER': 44,
+        'HISTORIAN': 20,
+        'LARGE BIRD SPECIALIST': 61,
+        'NEST BOX BUILDER': 57,
+        'OMNIVORE EXPERT': 31,
+        'PASSERINE SPECIALIST': 63,
+        'PHOTOGRAPHER': 63,
+        'PLATFORM BUILDER': 56,
+        'PRAIRIE MANAGER': 33,
+        'RODENTOLOGIST': 26,
+        'VITICULTURALIST': 38,
+        'WETLAND SCIENTIST': 48,
+        'WILDLIFE GARDENER': 57,
+    }

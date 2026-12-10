@@ -84,6 +84,7 @@ COLOR_WORDS = (
     "BAY",
     "BLACK",
     "BLUE",
+    "BOBWHITE",  # I don't see another way to include NORTHERN BOBWHITE but exclude, e.g., BARRED OWL
     "BRONZE",
     "BROWN",
     "CERULEAN",
