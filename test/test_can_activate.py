@@ -8,7 +8,7 @@ from support import BrownNoop, ScriptedPlayer, egg_sink, fill_row, hand, make_bi
 from wingspan.ability import Ability, AbilityColor, Trigger
 from wingspan.bird import Habitat, NestType
 from wingspan.board import BirdState
-from wingspan.bots.random import RandomBot
+from wingspan.bots.random_bot import RandomBot
 from wingspan.expansions.core import BIRDS, BONUS_CARDS
 from wingspan.expansions.core import abilities as ab
 from wingspan.food import Food, FoodDie, SumFoodCost
@@ -510,7 +510,7 @@ def test_every_core_power_answers_can_activate_on_an_empty_board(bird):
 def random_scene(seed: int, bird):
     """A messy mid-game: a random board, hands, food, feeder and decks, with `bird` somewhere on the board."""
     rng = random.Random(seed)
-    players: list[Player] = [RandomBot(), RandomBot()]
+    players: list[Player] = [RandomBot("Random-1"), RandomBot("Random-2")]
     game, states = make_game(*players, deck_size=rng.randint(6, 12))
     game.bird_tray = game.bird_tray[: rng.randint(0, 3)]
     game.birdfeeder.dice = [rng.choice(list(FoodDie)) for _ in range(rng.randint(1, 5))]
