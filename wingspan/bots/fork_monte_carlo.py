@@ -15,6 +15,7 @@ there: the caller has to go on to call play_game. A child that somehow escapes i
 
 from __future__ import annotations
 
+import gc
 import logging
 import os
 import random
@@ -157,6 +158,7 @@ class ForkMonteCarloBot(Player):
             signal.alarm(self.rollout_timeout_seconds)  # a child that escapes into the caller's code must not live on
             random.seed()  # forked children share the parent's RNG state, so without this every rollout is identical
             logging.disable(logging.CRITICAL)
+            gc.freeze()  # the inherited heap is shared with the parent; don't let this child's GC touch (and copy) it
             assert self._game is not None
             for player_state in self._game.player_states:
                 player_state.player.decide = _random_decide  # type: ignore[method-assign]

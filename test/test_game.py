@@ -126,7 +126,7 @@ def test_setup_deals_the_starting_hands():
 
 
 def test_setup_discards_go_to_the_discard_pile_and_cards_are_conserved():
-    players: list[Player] = [ScriptedPlayer(*keep_food_discard_birds_and_first_bonus()) for _ in range(3)]
+    players: list[Player] = [ScriptedPlayer(*keep_food_discard_birds_and_first_bonus(), name=f"P{i}") for i in range(3)]
     game = GameState()
     game.setup(players, [fake_expansion(num_birds=60)], GoalBoardColor.BLUE)
     assert len(game.discarded_birds) == 15
@@ -186,7 +186,7 @@ def test_setup_offers_only_legal_discards():
 def test_setup_chooses_four_distinct_goals_and_starts_in_round_one():
     game = GameState()
     game.setup(
-        [ScriptedPlayer(*keep_birds_discard_food_and_first_bonus()) for _ in range(2)],
+        [ScriptedPlayer(*keep_birds_discard_food_and_first_bonus(), name=f"P{i}") for i in range(2)],
         [fake_expansion()],
         GoalBoardColor.GREEN,
     )
@@ -405,3 +405,8 @@ def test_random_games_never_lose_bird_cards(num_players):
             + sum(bs.tucked_cards for bs in board_birds)
         )
         assert total == len(core.BIRDS)
+
+
+def test_setup_rejects_players_with_the_same_name():
+    with pytest.raises(ValueError, match="distinct names"):
+        GameState().setup([RandomBot("Bot"), RandomBot("Bot")], [core], GoalBoardColor.GREEN)

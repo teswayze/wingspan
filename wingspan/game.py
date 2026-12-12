@@ -114,6 +114,10 @@ class GameState:
         )
 
     def setup(self, players: list[Player], expansion_sets: list[types.ModuleType], goal_board_color: GoalBoardColor):
+        names = [player.name() for player in players]
+        if len(set(names)) != len(names):
+            raise ValueError(f"Players must have distinct names (scores are reported by name), got {names}")
+
         self.discarded_birds = []
         self.bird_deck = [bird for expansion_set in expansion_sets for bird in expansion_set.BIRDS]
         random.shuffle(self.bird_deck)

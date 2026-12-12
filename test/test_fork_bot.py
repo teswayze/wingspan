@@ -44,8 +44,8 @@ def assert_no_children_left():
 
 
 class Recorder(RandomBot):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, name: str = "Recorder"):
+        super().__init__(name)
         self.game = None
         self.final_scores = None
         self.aborted_with = None
@@ -61,7 +61,7 @@ class Recorder(RandomBot):
 
 
 def test_players_get_the_real_game_state_at_setup():
-    a, b = Recorder(), Recorder()
+    a, b = Recorder("a"), Recorder("b")
     random.seed(1)
     game = GameState()
     game.setup([a, b], [core], GoalBoardColor.GREEN)
@@ -69,7 +69,7 @@ def test_players_get_the_real_game_state_at_setup():
 
 
 def test_game_over_gives_every_player_every_final_score():
-    a, b = Recorder(), Recorder()
+    a, b = Recorder("a"), Recorder("b")
     random.seed(1)
     game = GameState()
     game.setup([a, b], [core], GoalBoardColor.GREEN)
