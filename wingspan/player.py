@@ -8,7 +8,7 @@ if ty.TYPE_CHECKING:
     from wingspan.bird import Bird
     from wingspan.board import BirdState, PlayerState
     from wingspan.bonus import BonusCard
-    from wingspan.game import PlayerView
+    from wingspan.game import GameState, PlayerView
 
     # All these types have a 'name' attribute
     TypeWithName = ty.TypeVar("TypeWithName", bound=Bird | BonusCard | BirdState | PlayerState | Enum)
@@ -27,6 +27,9 @@ class Player(ABC):
     @abstractmethod
     def decide(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
         pass
+
+    def total_time(self) -> float:
+        return -1
 
     def decide_if_multiple(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
         assert len(options) > 0
@@ -48,3 +51,13 @@ class Player(ABC):
 
     def set_game_view_handle(self, view_handle: ty.Callable[[Player], PlayerView]):
         """If the player wants to look at the games state they should record it here"""
+
+    def attach_game_state(self, game_state: GameState):
+        """The real game state, including hidden information. Only for bots that simulate the game (e.g. by forking
+        the process); honest players should use the view handle above."""
+
+    def game_over(self, final_scores: list[tuple[Player, int]]):
+        """Called on every player when the game ends normally, with every player's final score"""
+
+    def game_aborted(self, error: BaseException):
+        """Called on every player if the game ends with an exception (which is then re-raised)"""

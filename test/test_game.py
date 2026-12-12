@@ -7,7 +7,7 @@ import pytest
 from support import FakeBonus, ScriptedPlayer, make_bird, make_game, names, place
 
 from wingspan.bird import Habitat, NestType
-from wingspan.bots.random import RandomBot
+from wingspan.bots.random_bot import RandomBot
 from wingspan.expansions import core
 from wingspan.expansions.core import abilities
 from wingspan.expansions.core.goal_tiles import GOAL_TILES, TotalBirds
@@ -361,7 +361,7 @@ def test_pink_powers_trigger_during_another_players_turn_and_reset_after_the_own
 
 def play_random_game(num_players: int) -> GameState:
     game = GameState()
-    game.setup([RandomBot() for _ in range(num_players)], [core], GoalBoardColor.GREEN)
+    game.setup([RandomBot(f"Random-{i}") for i in range(num_players)], [core], GoalBoardColor.GREEN)
     game.play_game()
     return game
 

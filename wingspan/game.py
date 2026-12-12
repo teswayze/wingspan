@@ -134,6 +134,7 @@ class GameState:
         self.player_states = []
         for player in players:
             player.set_game_view_handle(self.view_from_perspective)
+            player.attach_game_state(self)
             self.player_states.append(
                 PlayerState(
                     player=player,
@@ -188,10 +189,20 @@ class GameState:
             for player_state in self.player_states:
                 player_state.actions_left = 9 - self.current_round
 
-    def play_game(self):
+    def play_game(self) -> dict[str, int]:
         _LOGGER.info("Starting game")
-        for _ in range(4):
-            self.play_round()
+        try:
+            for _ in range(4):
+                self.play_round()
+        except BaseException as error:
+            for player_state in self.player_states:
+                player_state.player.game_aborted(error)
+            raise
         _LOGGER.info("Game ended")
-        scores = sorted([(state.end_of_game_score(), state.player.name()) for state in self.player_states])
+        final_scores = [(state.player, state.end_of_game_score()) for state in self.player_states]
+        scores = sorted([(score, player.name()) for player, score in final_scores])
         _LOGGER.info(f"Final scores: \t\n{'\t\n'.join([f'{name}: {score}' for score, name in scores])}")
+        for player, _ in final_scores:
+            player.game_over(final_scores)
+
+        return {player_name: score for score, player_name in scores}
