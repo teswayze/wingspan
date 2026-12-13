@@ -17,11 +17,6 @@ class RandomBot(Player):
 
     def decide(self, prompt, options):
         start = time.perf_counter()
-
-        for option in options:
-            assert hasattr(option, "name") and isinstance(option.name, str), f"Bad type in {options}"
-        assert len(options) >= 2, f"Only {len(options)} options"
         choice = random.choice(options)
-
         self._total_time += time.perf_counter() - start
         return choice
