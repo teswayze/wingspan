@@ -51,7 +51,8 @@ def unique_names(player_args: list[str]) -> list[str]:
 
 
 def _play_game(player_args: list[str], seed: int | None = None, reverse: bool = False) -> Result:
-    """Play one game. With a seed, the deal is reproducible; `reverse` seats the players in the opposite order."""
+    """Play one game. With a seed the deal (decks, goals, tray) is the same every time, but play is not: some options
+    are built from sets, whose order varies by process. `reverse` seats the players in the opposite order."""
     if seed is not None:
         random.seed(seed)
     players = [make_player(arg, name) for arg, name in zip(player_args, unique_names(player_args))]
