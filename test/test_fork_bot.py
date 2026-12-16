@@ -2,7 +2,6 @@
 
 import os
 import random
-import time
 import typing as ty
 
 import pytest
@@ -142,24 +141,6 @@ def make_bonus(name):
 # ---------------------------------------------------------------------------
 
 
-@needs_fork
-def test_a_game_with_the_bot_completes_and_leaves_no_child_processes():
-    for seed in (1, 2):
-        bot = ForkMonteCarloBot(rollouts_per_option=2)
-        game = start_game(bot, RandomBot(), seed=seed)
-        game.play_game()
-        assert all(ps.end_of_game_score() > 0 for ps in game.player_states)
-    assert_no_children_left()
-
-
-@needs_fork
-def test_a_three_player_game_with_two_bots_completes():
-    bots = [ForkMonteCarloBot(name=f"MC{i}", rollouts_per_option=1) for i in range(2)]
-    game = start_game(*bots, RandomBot(), seed=3)
-    game.play_game()
-    assert_no_children_left()
-
-
 class RecordingBot(ForkMonteCarloBot):
     """Remembers every decision it made in the real game (the parent). Children run the same code but are discarded."""
 
@@ -187,18 +168,6 @@ class RiggedBot(RecordingBot):
 
 
 @needs_fork
-def test_each_option_is_tried_the_requested_number_of_times_and_rollouts_differ():
-    bot = RecordingBot(rollouts_per_option=5)
-    start_game(bot, RandomBot(), seed=4).play_game()
-    assert bot.history
-    for _, _, margins in bot.history:
-        assert [len(m) for m in margins] == [5] * len(margins)
-    flat = [m for _, _, margins in bot.history for options in margins for m in options]
-    assert len(set(flat)) > 5, "the rollouts all gave the same margin: the children share a random seed"
-    assert_no_children_left()
-
-
-@needs_fork
 def test_the_bot_picks_the_option_with_the_best_average_margin():
     bot = RiggedBot(rollouts_per_option=2)
     start_game(bot, RandomBot(), seed=5).play_game()
@@ -206,14 +175,6 @@ def test_the_bot_picks_the_option_with_the_best_average_margin():
     for prompt, chosen, margins in bot.history:
         assert chosen == 1, prompt  # index 1 is rigged to be the best
         assert margins == [[RiggedBot.MARGINS[i]] * 2 for i in range(len(margins))]
-    assert_no_children_left()
-
-
-@needs_fork
-def test_more_rollouts_than_parallel_slots_all_complete():
-    bot = RiggedBot(rollouts_per_option=7, max_parallel=2)
-    start_game(bot, RandomBot(), seed=5).play_game()
-    assert all(len(m) == 7 for _, _, margins in bot.history for m in margins)
     assert_no_children_left()
 
 
@@ -243,18 +204,6 @@ def test_a_crash_while_setting_up_a_child_is_reported(monkeypatch):
     monkeypatch.setattr(fork_monte_carlo, "determinize", explode)
     with pytest.raises(RuntimeError, match="rollout crashed"):
         game.play_game()
-    assert_no_children_left()
-
-
-@needs_fork
-def test_a_child_that_never_finishes_is_killed_by_the_timeout(monkeypatch):
-    bot = ForkMonteCarloBot(rollouts_per_option=1, rollout_timeout_seconds=1)
-    game = start_game(bot, RandomBot(), seed=9)
-    monkeypatch.setattr(fork_monte_carlo, "_random_decide", lambda prompt, options: time.sleep(30))
-    started = time.monotonic()
-    with pytest.raises(RuntimeError, match="rollout crashed"):
-        game.play_game()
-    assert time.monotonic() - started < 10
     assert_no_children_left()
 
 

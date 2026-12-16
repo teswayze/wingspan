@@ -18,7 +18,7 @@ from wingspan.board import Action, PlayerState
 from wingspan.bots.random_bot import RandomBot
 from wingspan.game import PlayerView
 from wingspan.player import BinaryAnswer, Player
-from wingspan.position_value.features import FITTED_ROUNDS, HABITAT_FEATURE, Resources, is_repeating_power
+from wingspan.position_value.features import HABITAT_FEATURE, Resources, is_repeating_power
 from wingspan.position_value.inference import PositionValueModel
 
 # The prompts the engine uses for the decisions this bot makes (a test checks that they still all come up in games)
@@ -44,11 +44,15 @@ class ValueBot(RandomBot):
     def set_game_view_handle(self, view_handle: ty.Callable[[Player], PlayerView]):
         self._view_handle = view_handle
 
+    def view(self) -> PlayerView:
+        assert self._view_handle is not None, "Must call set_game_view_handle before making decisions"
+        return self._view_handle(self)
+
     # ---- What each thing is worth --------------------------------------------------------------------------------
 
     def _change(self, resources: Resources, points: int = 0, **changes: int) -> float:
         """Points gained right now, plus the change in expected future points, from changing the named resources"""
-        return points + self.model.delta(resources, self._view_handle(self).current_round, **changes)
+        return points + self.model.delta(resources, self.view().current_round, **changes)
 
     def _gain_food_value(self, resources: Resources) -> float:
         birds = resources.birds_forest
@@ -104,7 +108,7 @@ class ValueBot(RandomBot):
     # ---- Decisions -----------------------------------------------------------------------------------------------
 
     def _choose_action(self, options: list[Action]) -> Action:
-        player_state = self._view_handle(self).own_player_state
+        player_state = self.view().own_player_state
         resources = Resources.of(player_state)
         value_of = {
             Action.GAIN_FOOD: lambda: self._gain_food_value(resources),
@@ -115,7 +119,7 @@ class ValueBot(RandomBot):
         return _best(options, [value_of[option]() for option in options])
 
     def _choose_bird_to_play(self, birds: list[Bird]) -> Bird:
-        player_state = self._view_handle(self).own_player_state
+        player_state = self.view().own_player_state
         resources = Resources.of(player_state)
         values = [
             max(
@@ -127,13 +131,13 @@ class ValueBot(RandomBot):
         return _best(birds, values)
 
     def _choose_habitat(self, bird_name: str, habitats: list[Habitat]) -> Habitat:
-        player_state = self._view_handle(self).own_player_state
+        player_state = self.view().own_player_state
         resources = Resources.of(player_state)
         bird = next(bird for bird in player_state.birds_in_hand if bird.name == bird_name)
         return _best(habitats, [self._play_bird_value(player_state, resources, bird, h) for h in habitats])
 
     def _trade_in_is_worth_it(self, prompt: str) -> bool:
-        resources = Resources.of(self._view_handle(self).own_player_state)
+        resources = Resources.of(self.view().own_player_state)
         if prompt == DISCARD_BIRD_FOR_FOOD:
             return self._change(resources, food=1, hand=-1) > 0
         if prompt == DISCARD_FOOD_FOR_EGG:
@@ -155,7 +159,6 @@ class ValueBot(RandomBot):
 
     def decide(self, prompt, options):
         start = time.perf_counter()
-        assert self._view_handle is not None, "Must call set_game_view_handle before making decisions"
         choice = self._decide_by_value(prompt, options)
         if choice is None:
             return super().decide(prompt, options)

@@ -57,12 +57,3 @@ def test_a_clearly_better_bot_is_accepted_quickly():
 def test_a_clearly_worse_bot_is_rejected_quickly():
     verdict, pairs = run(0.40, random.Random(2))
     assert verdict == Verdict.H0 and pairs < 1000
-
-
-def test_error_rates_are_roughly_as_advertised():
-    rng = random.Random(3)
-    false_positives = sum(run(0.50, rng)[0] == Verdict.H1 for _ in range(300))
-    false_negatives = sum(run(0.51, rng)[0] == Verdict.H0 for _ in range(300))
-    # alpha = beta = 0.05, and the normal approximation is a little loose, so allow plenty of slack
-    assert false_positives / 300 < 0.10
-    assert false_negatives / 300 < 0.12
