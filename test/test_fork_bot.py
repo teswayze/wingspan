@@ -10,6 +10,7 @@ from support import ScriptedPlayer, hand, make_bird, make_game
 from wingspan.bots import fork_monte_carlo
 from wingspan.bots.fork_monte_carlo import ForkMonteCarloBot, determinize
 from wingspan.bots.random_bot import RandomBot
+from wingspan.bots.value_bot import ValueBot
 from wingspan.expansions import core
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
@@ -179,14 +180,13 @@ def test_the_bot_picks_the_option_with_the_best_average_margin():
 
 
 @needs_fork
-def test_a_crash_in_a_rollout_is_reported_not_swallowed(monkeypatch, capfd):
-    bot = ForkMonteCarloBot(rollouts_per_option=2)
+def test_a_crash_in_a_rollout_is_reported_not_swallowed(capfd):
+    class Exploding(RandomBot):
+        def decide(self, prompt, options):
+            raise ValueError("rollout bug")
+
+    bot = ForkMonteCarloBot(rollouts_per_option=2, rollout_player=Exploding)
     game = start_game(bot, RandomBot(), seed=6)
-
-    def explode(prompt, options):
-        raise ValueError("rollout bug")
-
-    monkeypatch.setattr(fork_monte_carlo, "_random_decide", explode)
     with pytest.raises(RuntimeError, match="rollout crashed"):
         game.play_game()
     assert "rollout bug" in capfd.readouterr().err
@@ -228,3 +228,73 @@ def test_the_bot_can_also_search_during_setup_when_the_caller_goes_on_to_play_th
     game.play_game()  # each child resumes here, plays the game out and exits from game_over
     assert all(ps.end_of_game_score() > 0 for ps in game.player_states)
     assert_no_children_left()
+
+
+class StandIn(RandomBot):
+    """A rollout player that remembers whose seat it was given and what it was asked (visible only inside a child)"""
+
+    made: ty.ClassVar[list["StandIn"]] = []
+
+    def __init__(self):
+        super().__init__("StandIn")
+        self.asked = 0
+        self.attached = None
+        self.view_handle: ty.Callable | None = None
+        StandIn.made.append(self)
+
+    def set_game_view_handle(self, view_handle):
+        self.view_handle = view_handle
+
+    def attach_game_state(self, game_state):
+        self.attached = game_state
+
+    def decide(self, prompt, options):
+        self.asked += 1
+        assert self.view_handle is not None
+        own_seat = self.view_handle(self).own_player_state.player
+        assert own_seat is not self  # the view is the seat's, not this stand-in's
+        return super().decide(prompt, options)
+
+
+class StandInReportingBot(ForkMonteCarloBot):
+    """Reports, from inside the rollout, how many seats had a stand-in that was asked something"""
+
+    def game_over(self, final_scores):
+        if self._report_fd is not None:
+            asked = sum(1 for stand_in in StandIn.made if stand_in.asked and stand_in.attached is self._game)
+            os.write(self._report_fd, fork_monte_carlo._RESULT.pack(float(asked)))
+            os._exit(0)
+
+
+@needs_fork
+def test_every_seat_in_a_rollout_is_played_by_its_own_stand_in():
+    class Reporter(StandInReportingBot):
+        seen: ty.ClassVar[list[float]] = []
+
+        def decide(self, prompt, options):
+            choice = super().decide(prompt, options)
+            if self._report_fd is None:
+                Reporter.seen.extend(m for ms in self.last_margins for m in ms)
+            return choice
+
+    Reporter.seen.clear()
+    bot = Reporter(rollouts_per_option=1, rollout_player=StandIn)
+    start_game(bot, RandomBot("Other"), seed=3).play_game()
+    assert 2.0 in Reporter.seen  # in some rollout both seats, the opponent's as well as the bot's, were stand-in played
+    assert set(Reporter.seen) <= {0.0, 1.0, 2.0}
+    assert_no_children_left()
+
+
+@needs_fork
+def test_the_real_players_stay_seated_and_stand_ins_play_for_them():
+    game = start_game(RandomBot("A"), RandomBot("B"), seed=2)
+    seats = [ps.player for ps in game.player_states]
+    bot = ForkMonteCarloBot(rollout_player=lambda: RandomBot("Stand-in"))
+    bot._game = game
+    bot._stand_in(game, seats[0])
+    assert [ps.player for ps in game.player_states] == seats
+    assert seats[0].decide.__self__ is not seats[0]  # type: ignore[attr-defined]
+
+
+def test_the_default_rollout_player_is_the_value_bot():
+    assert ForkMonteCarloBot().rollout_player is ValueBot

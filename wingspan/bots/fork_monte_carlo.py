@@ -26,6 +26,7 @@ import time
 import traceback
 import typing as ty
 
+from wingspan.bots.value_bot import ValueBot
 from wingspan.player import Player
 
 if ty.TYPE_CHECKING:
@@ -33,10 +34,6 @@ if ty.TYPE_CHECKING:
     from wingspan.player import TypeWithName
 
 _RESULT = struct.Struct("d")
-
-
-def _random_decide(prompt: str, options: list[TypeWithName]) -> TypeWithName:
-    return random.choice(options)
 
 
 def _ignore_whisper(message: str):
@@ -77,6 +74,7 @@ class ForkMonteCarloBot(Player):
         rollouts_per_option: int = 30,
         max_parallel: int | None = None,
         rollout_timeout_seconds: int = 60,
+        rollout_player: ty.Callable[[], Player] | None = None,
     ):
         if not hasattr(os, "fork"):
             raise RuntimeError("ForkMonteCarloBot needs os.fork, which this platform does not have")
@@ -84,6 +82,8 @@ class ForkMonteCarloBot(Player):
         self.rollouts_per_option = rollouts_per_option
         self.max_parallel = max_parallel or os.cpu_count() or 1
         self.rollout_timeout_seconds = rollout_timeout_seconds
+        # Makes the player that stands in for each seat (this one's included) inside a rollout; ValueBot unless told
+        self.rollout_player = rollout_player if rollout_player is not None else ValueBot
         self.determinize = True
         self._game: GameState | None = None
         self._report_fd: int | None = None  # set only in a forked child
@@ -161,14 +161,22 @@ class ForkMonteCarloBot(Player):
             gc.freeze()  # the inherited heap is shared with the parent; don't let this child's GC touch (and copy) it
             assert self._game is not None
             for player_state in self._game.player_states:
-                player_state.player.decide = _random_decide  # type: ignore[method-assign]
-                player_state.player.receive_whisper = _ignore_whisper  # type: ignore[method-assign]
+                self._stand_in(self._game, player_state.player)
             if self.determinize:
                 determinize(self._game, self)
             return None
         except BaseException:  # noqa: BLE001 - whatever goes wrong, this child must not run the parent's code
             traceback.print_exc()
             os._exit(1)
+
+    def _stand_in(self, game: GameState, seat: Player):
+        """Make `seat` play by a fresh rollout player. The seat's own object stays in the game (pending engine frames
+        hold it, and so does the child's game_over report), so only its decide and receive_whisper are swapped."""
+        stand_in = self.rollout_player()
+        stand_in.set_game_view_handle(lambda _: game.view_from_perspective(seat))
+        stand_in.attach_game_state(game)
+        seat.decide = stand_in.decide  # type: ignore[method-assign]
+        seat.receive_whisper = _ignore_whisper  # type: ignore[method-assign]
 
     def _collect(self, pid: int, read_fd: int, prompt: str) -> float:
         data = b""

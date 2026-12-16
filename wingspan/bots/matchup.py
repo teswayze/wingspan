@@ -35,6 +35,12 @@ def make_player(arg: str, name: str) -> Player:
         return RandomBot(name=name)
     if arg.lower() == "value":
         return ValueBot(name=name)
+    if arg.lower().startswith("monte-carlo-random-"):
+        return ForkMonteCarloBot(
+            name=name,
+            rollouts_per_option=int(arg.lower().removeprefix("monte-carlo-random-")),
+            rollout_player=RandomBot,
+        )
     if arg.lower().startswith("monte-carlo-"):
         return ForkMonteCarloBot(
             name=name,
@@ -155,7 +161,11 @@ def sprt_report(player_args: list[str], sprt: Sprt, results: list[Result]) -> st
 
 def main(argv: list[str]):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("players", nargs="+", help="random | value | monte-carlo-<rollouts per option>")
+    parser.add_argument(
+        "players",
+        nargs="+",
+        help="random | value | monte-carlo-<rollouts per option> (value-guided rollouts) | monte-carlo-random-<n>",
+    )
     parser.add_argument("--games", type=int, default=NUM_GAMES, help="games to play with 3-5 players")
     parser.add_argument("--max-pairs", type=int, default=MAX_PAIRS, help="give up after this many seed pairs")
     parser.add_argument("--p0", type=float, default=0.50, help="H0: the first bot's mean score")

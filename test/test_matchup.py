@@ -3,6 +3,7 @@ import random
 from wingspan.bots.fork_monte_carlo import ForkMonteCarloBot
 from wingspan.bots.matchup import _play_game, by_value, game_score, make_player, unique_names
 from wingspan.bots.random_bot import RandomBot
+from wingspan.bots.value_bot import ValueBot
 from wingspan.expansions import core
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
@@ -17,6 +18,10 @@ def test_make_player_parses_the_rollout_count():
     assert isinstance(make_player("random", "r"), RandomBot)
     bot = make_player("monte-carlo-7", "m")
     assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 7
+    assert bot.rollout_player is ValueBot
+    bot = make_player("monte-carlo-random-3", "m")
+    assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 3
+    assert bot.rollout_player is RandomBot
 
 
 def test_by_value_ranks_by_the_number_not_the_name():
