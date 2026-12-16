@@ -29,7 +29,7 @@ def model_valuing(**values: float) -> PositionValueModel:
 def bot_in_a_game(model: PositionValueModel):
     bot = ValueBot(model=model)
     game, (player_state,) = make_game(bot)
-    bot.attach_game_state(game)
+    bot.set_game_view_handle(game.view_from_perspective)
     return bot, game, player_state
 
 
@@ -117,20 +117,14 @@ def test_it_pays_an_egg_for_a_card_only_when_the_card_is_worth_more_than_the_egg
         assert bot.decide(prompt, [BinaryAnswer.YES, BinaryAnswer.NO]) == expected
 
 
-def test_it_discards_the_lowest_scoring_bird():
-    bot, _, player_state = bot_in_a_game(model_valuing())
-    birds = hand(player_state, make_bird(points=5), make_bird(points=0), make_bird(points=3))
-    assert bot.decide("Choose a bird to discard", list(birds)) is birds[1]
-
-
 def test_decisions_it_does_not_value_are_left_to_chance():
     bot, _, _ = bot_in_a_game(model_valuing())
     seen = {bot.decide("Activate something?", [BinaryAnswer.YES, BinaryAnswer.NO]) for _ in range(50)}
     assert seen == {BinaryAnswer.YES, BinaryAnswer.NO}
 
 
-def test_it_needs_the_game_state():
-    with pytest.raises(AssertionError, match="attach_game_state"):
+def test_it_needs_the_game_view_handle():
+    with pytest.raises(AssertionError, match="set_game_view_handle"):
         ValueBot(model=model_valuing()).decide("Choose an action", ALL_ACTIONS)
 
 
@@ -168,7 +162,6 @@ def test_every_kind_of_decision_it_handles_really_comes_up_in_games():
         value_bot.DISCARD_BIRD_FOR_FOOD,
         value_bot.DISCARD_FOOD_FOR_EGG,
         value_bot.DISCARD_EGG_FOR_CARD,
-        value_bot.CHOOSE_BIRD_TO_DISCARD,
     }
     assert expected <= set(handled), expected - set(handled)
 

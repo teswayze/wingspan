@@ -11,12 +11,13 @@ undervalues resources early in a round, and in round 4 (where no model exists) t
 
 import random
 import time
+import typing as ty
 
 from wingspan.bird import Bird, Habitat
 from wingspan.board import Action, PlayerState
 from wingspan.bots.random_bot import RandomBot
-from wingspan.game import GameState
-from wingspan.player import BinaryAnswer
+from wingspan.game import PlayerView
+from wingspan.player import BinaryAnswer, Player
 from wingspan.position_value.features import FITTED_ROUNDS, HABITAT_FEATURE, Resources, is_repeating_power
 from wingspan.position_value.inference import PositionValueModel
 
@@ -27,7 +28,6 @@ CHOOSE_HABITAT_PREFIX = "Choose a habitat to play "
 DISCARD_BIRD_FOR_FOOD = "Discard a bird to gain an extra food?"
 DISCARD_FOOD_FOR_EGG = "Discard a food to lay an extra egg?"
 DISCARD_EGG_FOR_CARD = "Discard an egg to draw an extra bird card?"
-CHOOSE_BIRD_TO_DISCARD = "Choose a bird to discard"
 
 
 def _best[T](items: list[T], values: list[float]) -> T:
@@ -39,26 +39,16 @@ class ValueBot(RandomBot):
     def __init__(self, name: str = "Value", model: PositionValueModel | None = None):
         super().__init__(name)
         self.model = model if model is not None else PositionValueModel.from_file()
-        self._game: GameState | None = None
+        self._view_handle: ty.Callable[[Player], PlayerView] | None = None
 
-    def attach_game_state(self, game_state: GameState):
-        self._game = game_state
+    def set_game_view_handle(self, view_handle: ty.Callable[[Player], PlayerView]):
+        self._view_handle = view_handle
 
-    # ---- Reading the game ----------------------------------------------------------------------------------------
-
-    def _me(self) -> PlayerState:
-        assert self._game is not None, "ValueBot needs the game state (attach_game_state)"
-        return next(player_state for player_state in self._game.player_states if player_state.player is self)
-
-    def _round(self) -> int:
-        assert self._game is not None
-        return min(self._game.current_round, max(FITTED_ROUNDS))
+    # ---- What each thing is worth --------------------------------------------------------------------------------
 
     def _change(self, resources: Resources, points: int = 0, **changes: int) -> float:
         """Points gained right now, plus the change in expected future points, from changing the named resources"""
-        return points + self.model.delta(resources, self._round(), **changes)
-
-    # ---- What each thing is worth --------------------------------------------------------------------------------
+        return points + self.model.delta(resources, self._view_handle(self).current_round, **changes)
 
     def _gain_food_value(self, resources: Resources) -> float:
         birds = resources.birds_forest
@@ -114,7 +104,7 @@ class ValueBot(RandomBot):
     # ---- Decisions -----------------------------------------------------------------------------------------------
 
     def _choose_action(self, options: list[Action]) -> Action:
-        player_state = self._me()
+        player_state = self._view_handle(self).own_player_state
         resources = Resources.of(player_state)
         value_of = {
             Action.GAIN_FOOD: lambda: self._gain_food_value(resources),
@@ -125,7 +115,7 @@ class ValueBot(RandomBot):
         return _best(options, [value_of[option]() for option in options])
 
     def _choose_bird_to_play(self, birds: list[Bird]) -> Bird:
-        player_state = self._me()
+        player_state = self._view_handle(self).own_player_state
         resources = Resources.of(player_state)
         values = [
             max(
@@ -137,13 +127,13 @@ class ValueBot(RandomBot):
         return _best(birds, values)
 
     def _choose_habitat(self, bird_name: str, habitats: list[Habitat]) -> Habitat:
-        player_state = self._me()
+        player_state = self._view_handle(self).own_player_state
         resources = Resources.of(player_state)
         bird = next(bird for bird in player_state.birds_in_hand if bird.name == bird_name)
         return _best(habitats, [self._play_bird_value(player_state, resources, bird, h) for h in habitats])
 
     def _trade_in_is_worth_it(self, prompt: str) -> bool:
-        resources = Resources.of(self._me())
+        resources = Resources.of(self._view_handle(self).own_player_state)
         if prompt == DISCARD_BIRD_FOR_FOOD:
             return self._change(resources, food=1, hand=-1) > 0
         if prompt == DISCARD_FOOD_FOR_EGG:
@@ -161,13 +151,11 @@ class ValueBot(RandomBot):
             return self._choose_habitat(prompt.removeprefix(CHOOSE_HABITAT_PREFIX).removesuffix(" in"), options)
         if prompt in (DISCARD_BIRD_FOR_FOOD, DISCARD_FOOD_FOR_EGG, DISCARD_EGG_FOR_CARD):
             return BinaryAnswer.YES if self._trade_in_is_worth_it(prompt) else BinaryAnswer.NO
-        if prompt == CHOOSE_BIRD_TO_DISCARD:
-            # The model only counts cards, so keep the ones worth the most points
-            return _best(options, [-bird.points for bird in options])
         return None
 
     def decide(self, prompt, options):
         start = time.perf_counter()
+        assert self._view_handle is not None, "Must call set_game_view_handle before making decisions"
         choice = self._decide_by_value(prompt, options)
         if choice is None:
             return super().decide(prompt, options)
