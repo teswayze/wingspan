@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from wingspan.bots.fork_monte_carlo import ForkMonteCarloBot
 from wingspan.bots.random_bot import RandomBot
 from wingspan.bots.sprt import Sprt, Verdict
+from wingspan.bots.value_bot import ValueBot
 from wingspan.expansions import core
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
@@ -32,6 +33,8 @@ Result = tuple[dict[str, int], dict[str, float]]  # scores by player name, secon
 def make_player(arg: str, name: str) -> Player:
     if arg.lower().startswith("random"):
         return RandomBot(name=name)
+    if arg.lower() == "value":
+        return ValueBot(name=name)
     if arg.lower().startswith("monte-carlo-"):
         return ForkMonteCarloBot(
             name=name,
@@ -152,7 +155,7 @@ def sprt_report(player_args: list[str], sprt: Sprt, results: list[Result]) -> st
 
 def main(argv: list[str]):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("players", nargs="+", help="random | monte-carlo-<rollouts per option>")
+    parser.add_argument("players", nargs="+", help="random | value | monte-carlo-<rollouts per option>")
     parser.add_argument("--games", type=int, default=NUM_GAMES, help="games to play with 3-5 players")
     parser.add_argument("--max-pairs", type=int, default=MAX_PAIRS, help="give up after this many seed pairs")
     parser.add_argument("--p0", type=float, default=0.50, help="H0: the first bot's mean score")

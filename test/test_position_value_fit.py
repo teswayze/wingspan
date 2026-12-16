@@ -4,7 +4,7 @@ import random
 import pytest
 from support import player_state_after_a_round
 
-from wingspan.position_value.features import COLUMNS, LINEAR_FEATURES, design_row, features
+from wingspan.position_value.features import COLUMNS, LINEAR_FEATURES, Resources
 from wingspan.position_value.fit import (
     collect,
     fit_report,
@@ -20,7 +20,7 @@ def test_one_row_per_player_per_round_for_the_first_three_rounds():
     rows = play_and_record(seed=1, num_players=3)
     assert [round_number for round_number, _, _ in rows] == [1, 1, 1, 2, 2, 2, 3, 3, 3]
     for _, feats, gain in rows:
-        assert set(feats) == set(LINEAR_FEATURES)
+        assert isinstance(feats, Resources)
         assert isinstance(gain, int)  # can be negative: some bonus cards lose points
 
 
@@ -33,13 +33,13 @@ def test_collect_records_every_game_across_processes():
 def planted_rows(rng: random.Random, gain, round_number: int = 1) -> list:
     rows = []
     for _ in range(3000):
-        feats = {name: float(rng.randint(0, 8)) for name in LINEAR_FEATURES}
+        feats = Resources(**{name: rng.randint(0, 8) for name in LINEAR_FEATURES})
         rows.append((round_number, feats, gain(feats)))
     return rows
 
 
 def test_the_fit_recovers_a_planted_curve_and_reads_off_its_marginal_values():
-    rows = planted_rows(random.Random(1), lambda f: 1.0 + 2.0 * f["food"] ** 0.5 + 0.5 * f["hand"] - f["bonus_cards"])
+    rows = planted_rows(random.Random(1), lambda f: 1.0 + 2.0 * f.food**0.5 + 0.5 * f.hand - f.bonus_cards)
     fit = fit_round(rows, 1)
     assert fit.r_squared == pytest.approx(1.0)
     values = marginal_values(fit)
@@ -53,7 +53,7 @@ def three_rounds_of_planted_rows(rng: random.Random) -> list:
     return [
         row
         for round_number in (1, 2, 3)
-        for row in planted_rows(rng, lambda f, r=round_number: r * f["food"] + 0.5 * f["eggs"] ** 0.5, round_number)
+        for row in planted_rows(rng, lambda f, r=round_number: r * f.food + 0.5 * f.eggs**0.5, round_number)
     ]
 
 
@@ -72,7 +72,7 @@ def test_coefficients_written_to_json_give_the_fitted_predictions_back(tmp_path)
     assert data["columns"] == COLUMNS and data["num_games"] == 123 and data["num_players"] == 2
 
     player_state = player_state_after_a_round()
-    row = design_row(features(player_state))
+    row = Resources.of(player_state).design_row()
     model = PositionValueModel.from_file(path)
     for round_number in (1, 2, 3):
         fit = fit_round(rows, round_number)

@@ -356,3 +356,24 @@ def test_union_pay_never_spends_food_the_player_does_not_have():
         UnionFoodCost(S, FI).pay(food, ScriptedPlayer(default=lambda _p, options: options[0]))
         assert all(before.count(f) >= food.count(f) for f in set(before))
         assert len(food) < len(before)
+
+
+def test_num_food_paid_matches_what_paying_actually_uses_for_every_core_bird():
+    import random
+
+    from wingspan.bots.random_bot import RandomBot
+    from wingspan.expansions.core import BIRDS
+
+    rng = random.Random(0)
+    checked = 0
+    for bird in BIRDS:
+        for _ in range(30):
+            food = [rng.choice(list(Food)) for _ in range(rng.randint(0, 6))]
+            if not bird.food_cost.can_pay(food):
+                continue
+            expected = bird.food_cost.num_food_paid(food)
+            before = len(food)
+            bird.food_cost.pay(food, RandomBot())
+            assert before - len(food) == expected, (bird.name, bird.food_cost.description())
+            checked += 1
+    assert checked > 1000

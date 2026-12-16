@@ -38,26 +38,27 @@ from wingspan.position_value.features import (
     DEFAULT_COEFFICIENTS_PATH,
     FITTED_ROUNDS,
     LINEAR_FEATURES,
-    design_row,
-    features,
+    Resources,
 )
 
 if ty.TYPE_CHECKING:
     from wingspan.board import PlayerState
 
-Row = tuple[int, dict[str, float], float]  # (round, features, points gained from here to the end of the game)
+Row = tuple[int, Resources, float]  # (round, resources, points gained from here to the end of the game)
 
 
 def play_and_record(seed: int, num_players: int) -> list[Row]:
     random.seed(seed)
     game = GameState()
     game.setup([RandomBot(f"r{i}") for i in range(num_players)], [core], GoalBoardColor.GREEN)
-    snapshots: list[tuple[int, PlayerState, dict[str, float], int]] = []
+    snapshots: list[tuple[int, PlayerState, Resources, int]] = []
     for round_number in range(1, 5):
         game.play_round()
         if round_number < 4:
             for player_state in game.player_states:
-                snapshots.append((round_number, player_state, features(player_state), player_state.end_of_game_score()))
+                snapshots.append(
+                    (round_number, player_state, Resources.of(player_state), player_state.end_of_game_score())
+                )
     return [
         (round_number, feats, player_state.end_of_game_score() - score_now)
         for round_number, player_state, feats, score_now in snapshots
@@ -91,7 +92,7 @@ class Fit:
 
 def fit_round(rows: list[Row], round_number: int) -> Fit:
     selected = [(feats, gain) for r, feats, gain in rows if r == round_number]
-    x = np.array([design_row(feats) for feats, _ in selected])
+    x = np.array([feats.design_row() for feats, _ in selected])
     y = np.array([gain for _, gain in selected])
     # Train on the first 80% of games and score on the rest (rows are in game order)
     split = int(len(y) * 0.8)
