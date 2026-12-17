@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from wingspan.bots.random_bot import RandomBot
+from wingspan.bots.value_bot import ValueBot
 from wingspan.expansions import core
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
@@ -50,7 +50,7 @@ Row = tuple[int, Resources, float]  # (round, resources, points gained from here
 def play_and_record(seed: int, num_players: int) -> list[Row]:
     random.seed(seed)
     game = GameState()
-    game.setup([RandomBot(f"r{i}") for i in range(num_players)], [core], GoalBoardColor.GREEN)
+    game.setup([ValueBot(f"r{i}") for i in range(num_players)], [core], GoalBoardColor.GREEN)
     snapshots: list[tuple[int, PlayerState, Resources, int]] = []
     for round_number in range(1, 5):
         game.play_round()
