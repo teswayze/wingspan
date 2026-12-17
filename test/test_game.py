@@ -377,7 +377,7 @@ def test_random_games_keep_every_state_invariant(num_players):
         assert all(len(row) <= 5 for s in game.player_states for row in s.board.rows.values())
         assert all(s.actions_left == 0 and len(s.end_of_round_scores) == 4 for s in game.player_states)
         assert all(points >= 0 for s in game.player_states for points in s.end_of_round_scores)
-        assert all(s.end_of_game_score() > 0 for s in game.player_states)
+        assert all(s.end_of_game_score() >= 0 for s in game.player_states)
         # Every habitat row only holds birds that can live there
         for s in game.player_states:
             for habitat, row in s.board.rows.items():

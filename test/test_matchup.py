@@ -3,6 +3,10 @@ import random
 from wingspan.bots.fork_monte_carlo import ForkMonteCarloBot
 from wingspan.bots.matchup import _play_game, by_value, game_score, make_player, unique_names
 from wingspan.bots.random_bot import RandomBot
+from wingspan.bots.value_bot import ValueBot
+from wingspan.expansions import core
+from wingspan.game import GameState
+from wingspan.goal import GoalBoardColor
 
 
 def test_unique_names_only_touches_repeats():
@@ -14,6 +18,10 @@ def test_make_player_parses_the_rollout_count():
     assert isinstance(make_player("random", "r"), RandomBot)
     bot = make_player("monte-carlo-7", "m")
     assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 7
+    assert bot.rollout_player is ValueBot
+    bot = make_player("monte-carlo-random-3", "m")
+    assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 3
+    assert bot.rollout_player is RandomBot
 
 
 def test_by_value_ranks_by_the_number_not_the_name():
@@ -32,24 +40,24 @@ def test_game_score_counts_wins_ties_and_losses():
     assert game_score({"a": 40, "b": 40, "c": 30}, "c") == 0.0
 
 
-def test_the_same_seed_replays_the_same_game():
-    scores = _play_game(["random", "random"], seed=5)[0]  # [1] is wall-clock timing, which varies
-    assert scores == _play_game(["random", "random"], seed=5)[0]
-    assert scores != _play_game(["random", "random"], seed=6)[0]
+def deal_after_setup(player_args: list[str], seed: int, reverse: bool = False):
+    random.seed(seed)
+    players = [make_player(arg, name) for arg, name in zip(player_args, unique_names(player_args))]
+    if reverse:
+        players.reverse()
+    game = GameState()
+    game.setup(players, [core], GoalBoardColor.GREEN)
+    return (
+        [bird.name for bird in game.bird_deck[:10]],
+        [card.name for card in game.bonus_deck[:5]],
+        [bird.name for bird in game.bird_tray],
+        [goal.description() for goal in game.end_of_round_goals],
+    )
 
 
-def test_reversing_the_seats_of_identical_bots_mirrors_the_game():
-    """The same seed deals the same cards to the same seats, so identical bots swap results exactly"""
+def test_a_seed_deals_the_same_cards_whatever_the_seat_order():
+    """The deal is what pairs two games. Play is not reproducible: options built from sets vary by process."""
     for seed in range(5):
-        forward, _ = _play_game(["random", "random"], seed=seed)
-        backward, _ = _play_game(["random", "random"], seed=seed, reverse=True)
-        assert forward["random (1)"] == backward["random (2)"]
-        assert forward["random (2)"] == backward["random (1)"]
-
-
-def test_seeding_does_not_leave_the_global_rng_in_a_surprising_place():
-    random.seed(1)
-    expected = random.random()
-    random.seed(1)
-    _play_game(["random", "random"], seed=99)
-    assert random.random() != expected  # it was reseeded by the game; callers must not rely on their own seed
+        forward = deal_after_setup(["random", "random"], seed)
+        assert forward == deal_after_setup(["random", "random"], seed, reverse=True)
+        assert forward != deal_after_setup(["random", "random"], seed + 100)

@@ -10,9 +10,12 @@ from dataclasses import dataclass
 from wingspan.bird import Bird, Habitat, NestType
 from wingspan.board import BirdState, PlayerState
 from wingspan.bonus import BonusCard
+from wingspan.bots.random_bot import RandomBot
+from wingspan.expansions import core
 from wingspan.expansions.core import abilities
 from wingspan.food import FoodDie, SumFoodCost
 from wingspan.game import GameState
+from wingspan.goal import GoalBoardColor
 from wingspan.player import Player
 
 Answer = ty.Any  # a name, an option object, or a callable (prompt, option names) -> one of those
@@ -215,3 +218,12 @@ def force_rolls(monkeypatch, *faces: FoodDie):
     rolls = iter(faces)
     monkeypatch.setattr(random, "choice", lambda _options: next(rolls))
     return rolls
+
+
+def player_state_after_a_round(seed: int = 3) -> PlayerState:
+    """A real player in a real game, at the end of round 1 of a game played by random bots"""
+    random.seed(seed)
+    game = GameState()
+    game.setup([RandomBot("a"), RandomBot("b")], [core], GoalBoardColor.GREEN)
+    game.play_round()
+    return game.player_states[0]

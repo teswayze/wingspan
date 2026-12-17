@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from wingspan.bots.fork_monte_carlo import ForkMonteCarloBot
 from wingspan.bots.random_bot import RandomBot
 from wingspan.bots.sprt import Sprt, Verdict
+from wingspan.bots.value_bot import ValueBot
 from wingspan.expansions import core
 from wingspan.game import GameState
 from wingspan.goal import GoalBoardColor
@@ -32,6 +33,14 @@ Result = tuple[dict[str, int], dict[str, float]]  # scores by player name, secon
 def make_player(arg: str, name: str) -> Player:
     if arg.lower().startswith("random"):
         return RandomBot(name=name)
+    if arg.lower() == "value":
+        return ValueBot(name=name)
+    if arg.lower().startswith("monte-carlo-random-"):
+        return ForkMonteCarloBot(
+            name=name,
+            rollouts_per_option=int(arg.lower().removeprefix("monte-carlo-random-")),
+            rollout_player=RandomBot,
+        )
     if arg.lower().startswith("monte-carlo-"):
         return ForkMonteCarloBot(
             name=name,
@@ -51,7 +60,8 @@ def unique_names(player_args: list[str]) -> list[str]:
 
 
 def _play_game(player_args: list[str], seed: int | None = None, reverse: bool = False) -> Result:
-    """Play one game. With a seed, the deal is reproducible; `reverse` seats the players in the opposite order."""
+    """Play one game. With a seed the deal (decks, goals, tray) is the same every time, but play is not: some options
+    are built from sets, whose order varies by process. `reverse` seats the players in the opposite order."""
     if seed is not None:
         random.seed(seed)
     players = [make_player(arg, name) for arg, name in zip(player_args, unique_names(player_args))]
@@ -151,7 +161,11 @@ def sprt_report(player_args: list[str], sprt: Sprt, results: list[Result]) -> st
 
 def main(argv: list[str]):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("players", nargs="+", help="random | monte-carlo-<rollouts per option>")
+    parser.add_argument(
+        "players",
+        nargs="+",
+        help="random | value | monte-carlo-<rollouts per option> (value-guided rollouts) | monte-carlo-random-<n>",
+    )
     parser.add_argument("--games", type=int, default=NUM_GAMES, help="games to play with 3-5 players")
     parser.add_argument("--max-pairs", type=int, default=MAX_PAIRS, help="give up after this many seed pairs")
     parser.add_argument("--p0", type=float, default=0.50, help="H0: the first bot's mean score")

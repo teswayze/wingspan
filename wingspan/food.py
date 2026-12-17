@@ -125,6 +125,10 @@ class FoodCost(ABC):
         pass
 
     @abstractmethod
+    def num_food_paid(self, available_food: list[Food]) -> int:
+        """How many food paying this cost would use up, given the food that is available (which must cover it)"""
+
+    @abstractmethod
     def pay(self, available_food: list[Food], player: Player):
         pass
 
@@ -155,6 +159,10 @@ class SumFoodCost(FoodCost):
         available_food_copy = available_food.copy()
         _, unmatched_wilds = self._match_common(available_food_copy)
         return len(available_food_copy) >= unmatched_wilds
+
+    def num_food_paid(self, available_food: list[Food]) -> int:
+        matched, unmatched_wilds = self._match_common(available_food.copy())
+        return len(matched) + unmatched_wilds
 
     def pay(self, available_food: list[Food], player: Player):
         paid, unmatched_wilds = self._match_common(available_food)
@@ -187,6 +195,10 @@ class UnionFoodCost(FoodCost):
         if len(available_food) >= 2:
             return True
         return available_food[0] in self.food_costs
+
+    def num_food_paid(self, available_food: list[Food]) -> int:
+        # One matching food, or two of anything else
+        return 1 if any(food in self.food_costs for food in available_food) else 2
 
     def pay(self, available_food: list[Food], player: Player):
         paid = []
