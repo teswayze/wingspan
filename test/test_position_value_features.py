@@ -55,3 +55,17 @@ def test_plus_rejects_unknown_resources_and_negative_amounts():
 def test_resources_are_immutable():
     with pytest.raises(dataclasses.FrozenInstanceError):
         Resources().food = 3  # ty: ignore[invalid-assignment]
+
+
+def test_resources_of_an_opponent_are_read_from_what_everyone_can_see():
+    from support import egg_sink, hand, make_game
+
+    from wingspan.bots.random_bot import RandomBot
+    from wingspan.food import Food
+
+    game, (mine, theirs) = make_game(RandomBot("A"), RandomBot("B"))
+    egg_sink(theirs, eggs=2)
+    hand(theirs, "x", "y")
+    theirs.food.append(Food.SEED)
+    view = game.view_from_perspective(mine.player)
+    assert Resources.of_public(view.other_player_states[0]) == Resources.of(theirs)

@@ -35,6 +35,8 @@ def make_player(arg: str, name: str) -> Player:
         return RandomBot(name=name)
     if arg.lower() == "value":
         return ValueBot(name=name)
+    if arg.lower() == "value-no-abilities":
+        return ValueBot(name=name, use_abilities=False)
     if arg.lower().startswith("monte-carlo-random-"):
         return ForkMonteCarloBot(
             name=name,
@@ -164,7 +166,7 @@ def main(argv: list[str]):
     parser.add_argument(
         "players",
         nargs="+",
-        help="random | value | monte-carlo-<rollouts per option> (value-guided rollouts) | monte-carlo-random-<n>",
+        help="random | value | value-no-abilities | monte-carlo-<rollouts per option> (value-guided rollouts) | monte-carlo-random-<n>",
     )
     parser.add_argument("--games", type=int, default=NUM_GAMES, help="games to play with 3-5 players")
     parser.add_argument("--max-pairs", type=int, default=MAX_PAIRS, help="give up after this many seed pairs")

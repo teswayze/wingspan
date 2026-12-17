@@ -23,7 +23,7 @@ from wingspan.bird import Habitat
 
 if ty.TYPE_CHECKING:
     from wingspan.bird import Bird
-    from wingspan.board import PlayerState
+    from wingspan.board import Board, PlayerState, PublicPlayerState
 
 LINEAR_FEATURES = [
     "food",
@@ -71,12 +71,27 @@ class Resources:
 
     @classmethod
     def of(cls, player_state: PlayerState) -> Resources:
-        board = player_state.board
-        birds = board.all_birds()
-        return cls(
+        return cls._from_board(
+            player_state.board,
             food=len(player_state.food),
             hand=len(player_state.birds_in_hand),
             bonus_cards=len(player_state.bonus_cards),
+        )
+
+    @classmethod
+    def of_public(cls, public: PublicPlayerState) -> Resources:
+        """An opponent's resources as far as anyone can see them: the sizes of the hidden hands, and the whole board"""
+        return cls._from_board(
+            public.board, food=len(public.food), hand=public.num_birds_in_hand, bonus_cards=public.num_bonus_cards
+        )
+
+    @classmethod
+    def _from_board(cls, board: Board, food: int, hand: int, bonus_cards: int) -> Resources:
+        birds = board.all_birds()
+        return cls(
+            food=food,
+            hand=hand,
+            bonus_cards=bonus_cards,
             birds_forest=len(board.rows[Habitat.FOREST]),
             birds_grassland=len(board.rows[Habitat.GRASSLAND]),
             birds_wetlands=len(board.rows[Habitat.WETLANDS]),
@@ -84,6 +99,10 @@ class Resources:
             free_nest_space=sum(b.bird.nest_size - b.eggs for b in birds),
             eggs=board.num_eggs(),
         )
+
+    def can_change(self, **changes: int) -> bool:
+        """Whether `plus` would accept these changes"""
+        return all(getattr(self, name) + change >= 0 for name, change in changes.items())
 
     def plus(self, **changes: int) -> Resources:
         """These resources with each named one changed by the given amount (negative to lose some)"""

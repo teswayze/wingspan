@@ -19,6 +19,9 @@ def test_make_player_parses_the_rollout_count():
     bot = make_player("monte-carlo-7", "m")
     assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 7
     assert bot.rollout_player is ValueBot
+    plain, full = make_player("value-no-abilities", "v"), make_player("value", "v")
+    assert isinstance(plain, ValueBot) and not plain.use_abilities
+    assert isinstance(full, ValueBot) and full.use_abilities
     bot = make_player("monte-carlo-random-3", "m")
     assert isinstance(bot, ForkMonteCarloBot) and bot.rollouts_per_option == 3
     assert bot.rollout_player is RandomBot

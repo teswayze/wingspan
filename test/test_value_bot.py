@@ -138,7 +138,11 @@ class CountingValueBot(ValueBot):
     def _decide_by_value(self, prompt, options):
         choice = super()._decide_by_value(prompt, options)
         if choice is not None:
-            self.handled[prompt if not prompt.startswith(value_bot.CHOOSE_HABITAT_PREFIX) else "habitat"] += 1
+            if prompt.startswith(value_bot.CHOOSE_HABITAT_PREFIX):
+                prompt = "habitat"
+            elif prompt.startswith(value_bot.ACTIVATE_PREFIX):
+                prompt = "activate"
+            self.handled[prompt] += 1
         return choice
 
 
@@ -162,6 +166,7 @@ def test_every_kind_of_decision_it_handles_really_comes_up_in_games():
         value_bot.DISCARD_BIRD_FOR_FOOD,
         value_bot.DISCARD_FOOD_FOR_EGG,
         value_bot.DISCARD_EGG_FOR_CARD,
+        "activate",
     }
     assert expected <= set(handled), expected - set(handled)
 
