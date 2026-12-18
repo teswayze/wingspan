@@ -16,4 +16,4 @@ if __name__ == "__main__":
     game.play_game()
 
     # So we can look at the boards after the game is over
-    user.decide('Exit game', [BinaryAnswer.YES])
+    user.decide("Exit game", [BinaryAnswer.YES])
