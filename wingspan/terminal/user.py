@@ -6,10 +6,12 @@ import typing as ty
 
 from wingspan.bird import Bird
 from wingspan.bonus import BonusCard
+from wingspan.bots.fork_monte_carlo import Evaluation, ForkMonteCarloBot
 from wingspan.player import Player
 from wingspan.terminal import views
 
 if ty.TYPE_CHECKING:
+    from wingspan.game import GameState
     from wingspan.player import TypeWithName
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,12 +26,16 @@ class TerminalUser(Player):
         "\tboard <player>: Look at another player's board\n"
         "\thand: Look at your bird cards and bonus cards\n"
         "\tdiscard: See the discard pile\n"
+        "\tengine: Ask the engine (Monte Carlo rollouts) how each option scores. Takes a while\n"
         "\tprompt: Show the decision prompt and options again\n"
         "\thelp: Show this message"
     )
 
-    def __init__(self):
+    def __init__(self, engine_rollouts: int = 100):
         self.view_handle = None
+        self.engine_rollouts = engine_rollouts
+        self._game: GameState | None = None
+        self._engine: ForkMonteCarloBot | None = None
         self.width = shutil.get_terminal_size((views.DEFAULT_TERMINAL_WIDTH, 24)).columns
 
     def name(self) -> str:
@@ -72,9 +78,40 @@ class TerminalUser(Player):
             except (ValueError, IndexError):
                 pass
 
+            if response.lower() == "engine":
+                result = self._ask_engine(options, prompt)
+                if result is not None:
+                    return result  # we are inside a rollout, which carries on with this option
+                continue
+
             if response and self._run_command(response):
                 continue
             print("Invalid response! Enter the number corresponding to your choice, or type 'help' for more options")
+
+    def _ask_engine(self, options: list[TypeWithName], prompt: str) -> TypeWithName | None:
+        """Print what the engine makes of each option. Returns None in the usual case; in a rollout (a forked copy of
+        the game) it returns the option under test, which has to be this decision's answer."""
+        if len(options) < 2:
+            print("There is nothing to decide between.")
+            return None
+        if self._game is None:
+            print("The engine needs the game, and this player has not been attached to one.")
+            return None
+        try:
+            if self._engine is None:
+                self._engine = ForkMonteCarloBot("Engine", rollouts_per_option=self.engine_rollouts)
+                self._engine.attach_game_state(self._game)
+        except RuntimeError as error:  # no os.fork on this platform
+            print(f"The engine is not available: {error}")
+            return None
+
+        print(f"Thinking ({self.engine_rollouts} rollouts for each of {len(options)} options)...", flush=True)
+        result = self._engine.search(prompt, options, self)
+        if not isinstance(result, Evaluation):
+            return result
+        names = [opt.name.replace("_", " ") for opt in options]
+        print(views.render_engine_scores(names, result.means, result.win_rates, self.engine_rollouts, result.best))
+        return None
 
     def _run_command(self, response: str) -> bool:
         """Run a command that views the game state. Returns False if `response` is not a command."""
@@ -103,6 +140,9 @@ class TerminalUser(Player):
             found = views.find_player_board(view, argument)
             print(found if isinstance(found, str) else views.render_board(found[0], found[1], self.width))
         return True
+
+    def attach_game_state(self, game_state: GameState):
+        self._game = game_state
 
     def receive_whisper(self, message):
         _LOGGER.info(message)

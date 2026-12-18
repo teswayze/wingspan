@@ -25,6 +25,7 @@ import sys
 import time
 import traceback
 import typing as ty
+from dataclasses import dataclass
 
 from wingspan.bots.value_bot import ValueBot
 from wingspan.player import Player
@@ -37,6 +38,10 @@ _RESULT = struct.Struct("d")
 
 
 def _ignore_whisper(message: str):
+    pass
+
+
+def _ignore_scores(final_scores: list[tuple[Player, int]]):
     pass
 
 
@@ -60,6 +65,27 @@ def _shuffle_hidden[T](deck: list[T], hands: list[list[T]]):
         hand[:] = pool[start : start + size]
         start += size
     deck[:] = pool[start:]
+
+
+@dataclass
+class Evaluation:
+    """What the rollouts found at one decision: for each option (in order), the final score margins of its rollouts"""
+
+    margins: list[list[float]]
+
+    @property
+    def means(self) -> list[float]:
+        return [sum(m) / len(m) for m in self.margins]
+
+    @property
+    def win_rates(self) -> list[float]:
+        """Share of rollouts won, a tie counting for half"""
+        return [sum(1.0 if x > 0 else 0.5 if x == 0 else 0.0 for x in m) / len(m) for m in self.margins]
+
+    @property
+    def best(self) -> int:
+        means = self.means
+        return means.index(max(means))
 
 
 class ForkMonteCarloBot(Player):
@@ -105,7 +131,20 @@ class ForkMonteCarloBot(Player):
 
     def decide(self, prompt: str, options: list[TypeWithName]) -> TypeWithName:
         start = time.perf_counter()
+        result = self.search(prompt, options, self)
+        if not isinstance(result, Evaluation):
+            return result  # in a rollout: the option under test
+        self.last_margins = result.margins
+        self._total_time += time.perf_counter() - start
+        return options[result.best]
 
+    def search(self, prompt: str, options: list[TypeWithName], me: Player) -> TypeWithName | Evaluation:
+        """Run the rollouts for a decision that `me` (a player in this game, perhaps not this bot) has to make.
+
+        In the process that asked, this returns an Evaluation once every rollout is done. In a rollout it returns the
+        option under test instead, and the caller must go on to return that from its own `decide`, so that the game
+        carries on in the rollout.
+        """
         assert self._game is not None, "ForkMonteCarloBot must be attached to a game to make decisions"
         assert len(options) >= 2, f"Only {len(options)} options"
 
@@ -117,7 +156,7 @@ class ForkMonteCarloBot(Player):
             while waiting or running:
                 while waiting and len(running) < self.max_parallel:
                     i = waiting.pop()
-                    child = self._fork_rollout()
+                    child = self._fork_rollout(me)
                     if child is None:
                         # We are the child: answer with the option under test and play on
                         self._option_index = i
@@ -126,22 +165,17 @@ class ForkMonteCarloBot(Player):
                 i, pid, read_fd = running.pop(0)
                 margins[i].append(self._collect(pid, read_fd, prompt))
         except BaseException:
-            # A rollout failed. Don't leave the others behind. (Not a `finally`: a child returns through here too, and
-            # its `running` list holds its siblings.)
+            # A rollout failed, or the user interrupted. Don't leave the others behind. (Not a `finally`: a child
+            # returns through here too, and its `running` list holds its siblings.)
             for _, pid, read_fd in running:
                 os.kill(pid, signal.SIGKILL)
                 os.waitpid(pid, 0)
                 os.close(read_fd)
             raise
 
-        self.last_margins = margins
-        means = [sum(m) / len(m) for m in margins]
-        choice = options[means.index(max(means))]
+        return Evaluation(margins)
 
-        self._total_time += time.perf_counter() - start
-        return choice
-
-    def _fork_rollout(self) -> tuple[int, int] | None:
+    def _fork_rollout(self, me: Player) -> tuple[int, int] | None:
         """Returns None in the child, and (pid, read fd) in the parent."""
         sys.stdout.flush()
         sys.stderr.flush()
@@ -157,13 +191,19 @@ class ForkMonteCarloBot(Player):
             self._report_fd = write_fd
             signal.alarm(self.rollout_timeout_seconds)  # a child that escapes into the caller's code must not live on
             random.seed()  # forked children share the parent's RNG state, so without this every rollout is identical
+            signal.signal(signal.SIGINT, signal.SIG_IGN)  # a Ctrl-C at the terminal is for the parent, which stops us
             logging.disable(logging.CRITICAL)
             gc.freeze()  # the inherited heap is shared with the parent; don't let this child's GC touch (and copy) it
             assert self._game is not None
             for player_state in self._game.player_states:
                 self._stand_in(self._game, player_state.player)
+                if player_state.player is not self:
+                    player_state.player.game_over = _ignore_scores  # type: ignore[method-assign]
+                    player_state.player.game_aborted = self.game_aborted  # type: ignore[method-assign]
+            if me is not self:
+                me.game_over = lambda final_scores: self._report(final_scores, me)  # type: ignore[method-assign]
             if self.determinize:
-                determinize(self._game, self)
+                determinize(self._game, me)
             return None
         except BaseException:  # noqa: BLE001 - whatever goes wrong, this child must not run the parent's code
             traceback.print_exc()
@@ -180,11 +220,17 @@ class ForkMonteCarloBot(Player):
 
     def _collect(self, pid: int, read_fd: int, prompt: str) -> float:
         data = b""
-        while len(data) < _RESULT.size:
-            chunk = os.read(read_fd, _RESULT.size - len(data))
-            if not chunk:
-                break
-            data += chunk
+        try:
+            while len(data) < _RESULT.size:
+                chunk = os.read(read_fd, _RESULT.size - len(data))
+                if not chunk:
+                    break
+                data += chunk
+        except BaseException:  # e.g. Ctrl-C while waiting: this child is no longer in the caller's list to be killed
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+            os.close(read_fd)
+            raise
         os.close(read_fd)
         _, status = os.waitpid(pid, 0)
         if len(data) < _RESULT.size:
@@ -194,8 +240,13 @@ class ForkMonteCarloBot(Player):
     def game_over(self, final_scores: list[tuple[Player, int]]):
         if self._report_fd is None:
             return
-        mine = next(score for player, score in final_scores if player is self)
-        best_other = max(score for player, score in final_scores if player is not self)
+        self._report(final_scores, self)
+
+    def _report(self, final_scores: list[tuple[Player, int]], me: Player):
+        """In a rollout: tell the parent how `me` did against the best opponent, and end"""
+        assert self._report_fd is not None
+        mine = next(score for player, score in final_scores if player is me)
+        best_other = max(score for player, score in final_scores if player is not me)
         os.write(self._report_fd, _RESULT.pack(mine - best_other))
         os._exit(0)  # never return into the parent's code
 

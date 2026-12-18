@@ -156,3 +156,13 @@ def render_discard(view: PlayerView, width: int = DEFAULT_TERMINAL_WIDTH) -> str
         )
 
     return bird_card_part + "\n" + bc_part
+
+
+def render_engine_scores(names: list[str], means: list[float], win_rates: list[float], rollouts: int, best: int) -> str:
+    """What the engine made of each option: its average final score margin over the best opponent, and its win rate"""
+    lines = [f"Engine ({rollouts} rollouts per option):  average final margin, share of rollouts won"]
+    for i, (name, mean, win_rate) in enumerate(zip(names, means, win_rates)):
+        marker = "*" if i == best else " "
+        lines.append(f"{marker} {i + 1} {name}: {mean:+.1f}, {win_rate:.0%}")
+    lines.append(f"The engine would choose {best + 1}.")
+    return "\n".join(lines)
