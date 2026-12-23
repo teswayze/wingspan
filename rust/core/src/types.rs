@@ -159,6 +159,8 @@ pub struct BirdCard {
     pub nest_size: u8,
     pub wingspan: u16,
     pub power: Power,
+    /// The power as printed on the card, e.g. `WHEN ACTIVATED: Gain 1 SEED ...` (empty for no power).
+    pub text: &'static str,
 }
 
 /// A set of bird cards, as a bitmask over card indices.
@@ -201,6 +203,7 @@ pub enum BonusRule {
 pub struct BonusCard {
     pub name: &'static str,
     pub rule: BonusRule,
+    pub text: &'static str,
 }
 
 /// A bird on a player's board.

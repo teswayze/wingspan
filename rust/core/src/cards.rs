@@ -21,6 +21,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "AMERICAN AVOCET",
@@ -35,6 +36,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::BroodParasite(NestType::Ground),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a GROUND nest.",
     },
     BirdCard {
         name: "AMERICAN BITTERN",
@@ -49,6 +51,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 107,
         power: Power::BenefitForSmallest(Habitat::Wetlands),
+        text: "WHEN ACTIVATED: Player(s) with the fewest birds in their WETLANDS draw 1 bird card.",
     },
     BirdCard {
         name: "AMERICAN COOT",
@@ -59,6 +62,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 61,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "AMERICAN CROW",
@@ -69,6 +73,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 99,
         power: Power::EatEggs(1),
+        text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
         name: "AMERICAN GOLDFINCH",
@@ -79,6 +84,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::GainThreeFromSupply(Food::Seed),
+        text: "WHEN PLAYED: Gain 3 SEED from the supply",
     },
     BirdCard {
         name: "AMERICAN KESTREL",
@@ -89,6 +95,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 56,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "AMERICAN OYSTERCATCHER",
@@ -99,6 +106,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 81,
         power: Power::BirdCardDraft,
+        text: "WHEN PLAYED: Draw bird cards equal to the number of players +1. Starting with you and proceeding clockwise, each player selects 1 of those cards and places it into their hand. You keep the last card.",
     },
     BirdCard {
         name: "AMERICAN REDSTART",
@@ -112,6 +120,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 31,
             cache: false,
         },
+        text: "WHEN ACTIVATED: Gain 1 food from the birdfeeder.",
     },
     BirdCard {
         name: "AMERICAN ROBIN",
@@ -122,6 +131,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 43,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "AMERICAN WHITE PELICAN",
@@ -132,6 +142,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 274,
         power: Power::DiscardFoodTuckTwo(Food::Fish),
+        text: "WHEN ACTIVATED: discard 1 FISH to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
         name: "AMERICAN WOODCOCK",
@@ -146,6 +157,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 46,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "ANHINGA",
@@ -156,6 +168,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 114,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "ANNA'S HUMMINGBIRD",
@@ -166,6 +179,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 13,
         power: Power::BirdfeederDraft,
+        text: "WHEN ACTIVATED: Each player gains 1 food from the birdfeeder, starting with the player of your choice",
     },
     BirdCard {
         name: "ASH-THROATED FLYCATCHER",
@@ -180,6 +194,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::LayOnTypedNests(NestType::Cavity),
+        text: "WHEN PLAYED: Lay 1 egg on each of your birds with a CAVITY nest",
     },
     BirdCard {
         name: "ATLANTIC PUFFIN",
@@ -194,6 +209,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 53,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "BAIRD'S SPARROW",
@@ -204,6 +220,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 23,
         power: Power::LayEggOnAnyBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
         name: "BALD EAGLE",
@@ -218,6 +235,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 203,
         power: Power::GainAllFromFeeder(Food::Fish),
+        text: "WHEN PLAYED: Gain all FISH that are in the birdfeeder.",
     },
     BirdCard {
         name: "BALTIMORE ORIOLE",
@@ -232,6 +250,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::AllPlayersGainFromSupply(Food::Fruit),
+        text: "WHEN ACTIVATED: All players gain 1 FRUIT from the supply.",
     },
     BirdCard {
         name: "BARN OWL",
@@ -242,6 +261,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 107,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "BARN SWALLOW",
@@ -252,6 +272,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 38,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "BARRED OWL",
@@ -262,6 +283,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 107,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "BARROW'S GOLDENEYE",
@@ -276,6 +298,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 71,
         power: Power::BroodParasite(NestType::Cavity),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a CAVITY nest.",
     },
     BirdCard {
         name: "BELL'S VIREO",
@@ -286,6 +309,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 18,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "BELTED KINGFISHER",
@@ -299,6 +323,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             habitat: Habitat::Wetlands,
             food: Food::Fish,
         },
+        text: "ONCE BETWEEN TURNS: When another player plays a bird in their WETLANDS, gain 1 FISH from the supply.",
     },
     BirdCard {
         name: "BEWICK'S WREN",
@@ -313,6 +338,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "BLACK SKIMMER",
@@ -323,6 +349,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "BLACK TERN",
@@ -333,6 +360,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 61,
         power: Power::DrawThenDiscardAtEnd(1),
+        text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "BLACK VULTURE",
@@ -343,6 +371,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 150,
         power: Power::Scavenge,
+        text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
         name: "BLACK-BELLIED WHISTLING-DUCK",
@@ -353,6 +382,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 76,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
         name: "BLACK-BILLED MAGPIE",
@@ -363,6 +393,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 64,
         power: Power::Scavenge,
+        text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
         name: "BLACK-CHINNED HUMMINGBIRD",
@@ -373,6 +404,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 8,
         power: Power::AllPlayersGainFromSupply(Food::Fruit),
+        text: "WHEN ACTIVATED: All players gain 1 FRUIT from the supply.",
     },
     BirdCard {
         name: "BLACK-CROWNED NIGHT-HERON",
@@ -387,6 +419,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::EatEggs(1),
+        text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
         name: "BLACK-NECKED STILT",
@@ -397,6 +430,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 74,
         power: Power::DrawTwo,
+        text: "WHEN PLAYED: Draw 2 cards.",
     },
     BirdCard {
         name: "BLUE GROSBEAK",
@@ -411,6 +445,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "BLUE JAY",
@@ -424,6 +459,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "BLUE-GRAY GNATCATCHER",
@@ -434,6 +470,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 15,
         power: Power::GainFromSupply(Food::Worm),
+        text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "BLUE-WINGED WARBLER",
@@ -444,6 +481,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "BOBOLINK",
@@ -458,6 +496,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 30,
         power: Power::LayOnTypedNests(NestType::Ground),
+        text: "WHEN PLAYED: Lay 1 egg on each of your birds with a GROUND nest",
     },
     BirdCard {
         name: "BRANT",
@@ -468,6 +507,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 114,
         power: Power::DrawAllFromTray,
+        text: "WHEN PLAYED: Draw the 3 face-up cards in the bird tray.",
     },
     BirdCard {
         name: "BREWER'S BLACKBIRD",
@@ -478,6 +518,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 41,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "BROAD-WINGED HAWK",
@@ -488,6 +529,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 85,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "BRONZED COWBIRD",
@@ -498,6 +540,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 0,
         wingspan: 36,
         power: Power::BroodParasite(NestType::Bowl),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
         name: "BROWN PELICAN",
@@ -508,6 +551,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 201,
         power: Power::GainThreeFromSupply(Food::Fish),
+        text: "WHEN PLAYED: Gain 3 FISH from the supply",
     },
     BirdCard {
         name: "BROWN-HEADED COWBIRD",
@@ -518,6 +562,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 0,
         wingspan: 30,
         power: Power::BroodParasite(NestType::Bowl),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
         name: "BURROWING OWL",
@@ -528,6 +573,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 53,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "BUSHTIT",
@@ -538,6 +584,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 15,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "CALIFORNIA CONDOR",
@@ -548,6 +595,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 277,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "CALIFORNIA QUAIL",
@@ -562,6 +610,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 36,
         power: Power::LayEggOnThisBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
         name: "CANADA GOOSE",
@@ -572,6 +621,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 132,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
         name: "CANVASBACK",
@@ -582,6 +632,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 82,
         power: Power::AllPlayersDraw,
+        text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
         name: "CAROLINA CHICKADEE",
@@ -592,6 +643,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 20,
         power: Power::CacheFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
         name: "CAROLINA WREN",
@@ -602,6 +654,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 20,
         power: Power::DrawTwo,
+        text: "WHEN PLAYED: Draw 2 cards.",
     },
     BirdCard {
         name: "CASSIN'S FINCH",
@@ -612,6 +665,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 30,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "CASSIN'S SPARROW",
@@ -622,6 +676,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::LayEggOnAnyBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
         name: "CEDAR WAXWING",
@@ -632,6 +687,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::TuckThenGain(4),
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 FRUIT from the supply.",
     },
     BirdCard {
         name: "CERULEAN WARBLER",
@@ -642,6 +698,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "CHESTNUT-COLLARED LONGSPUR",
@@ -656,6 +713,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 25,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "CHIHUAHUAN RAVEN",
@@ -666,6 +724,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 112,
         power: Power::EatEggs(2),
+        text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 2 food from the supply.",
     },
     BirdCard {
         name: "CHIMNEY SWIFT",
@@ -676,6 +735,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 36,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "CHIPPING SPARROW",
@@ -686,6 +746,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::LayEggOnAnyBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
         name: "CLARK'S GREBE",
@@ -696,6 +757,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 61,
         power: Power::DrawThenDiscardAtEnd(1),
+        text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "CLARK'S NUTCRACKER",
@@ -709,6 +771,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "COMMON GRACKLE",
@@ -719,6 +782,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 43,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "COMMON LOON",
@@ -729,6 +793,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 117,
         power: Power::BenefitForSmallest(Habitat::Wetlands),
+        text: "WHEN ACTIVATED: Player(s) with the fewest birds in their WETLANDS draw 1 bird card.",
     },
     BirdCard {
         name: "COMMON MERGANSER",
@@ -739,6 +804,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 86,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "COMMON NIGHTHAWK",
@@ -749,6 +815,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 56,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "COMMON RAVEN",
@@ -759,6 +826,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 135,
         power: Power::EatEggs(2),
+        text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 2 food from the supply.",
     },
     BirdCard {
         name: "COMMON YELLOWTHROAT",
@@ -769,6 +837,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 18,
         power: Power::DrawThenDiscardAtEnd(2),
+        text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "COOPER'S HAWK",
@@ -779,6 +848,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "DARK-EYED JUNCO",
@@ -789,6 +859,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::TuckThenGain(2),
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 SEED from the supply.",
     },
     BirdCard {
         name: "DICKCISSEL",
@@ -803,6 +874,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "DOUBLE-CRESTED CORMORANT",
@@ -813,6 +885,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 132,
         power: Power::DiscardFoodTuckTwo(Food::Fish),
+        text: "WHEN ACTIVATED: discard 1 FISH to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
         name: "DOWNY WOODPECKER",
@@ -823,6 +896,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "EASTERN BLUEBIRD",
@@ -833,6 +907,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 33,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "EASTERN KINGBIRD",
@@ -846,6 +921,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             habitat: Habitat::Forest,
             food: Food::Worm,
         },
+        text: "ONCE BETWEEN TURNS: When another player plays a bird in their FOREST, gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "EASTERN PHOEBE",
@@ -856,6 +932,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::AllPlayersGainFromSupply(Food::Worm),
+        text: "WHEN ACTIVATED: All players gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "EASTERN SCREECH-OWL",
@@ -866,6 +943,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 51,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "FERRUGINOUS HAWK",
@@ -876,6 +954,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 142,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "FISH CROW",
@@ -886,6 +965,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::EatEggs(1),
+        text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
         name: "FORSTER'S TERN",
@@ -896,6 +976,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::DrawThenDiscardAtEnd(1),
+        text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "FRANKLIN'S GULL",
@@ -906,6 +987,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::DiscardEggDrawTwo,
+        text: "WHEN ACTIVATED: Discard 1 egg to draw 2 cards.",
     },
     BirdCard {
         name: "GOLDEN EAGLE",
@@ -920,6 +1002,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 201,
         power: Power::HuntForBird(100),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "GRASSHOPPER SPARROW",
@@ -930,6 +1013,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::LayEggOnAnyBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
         name: "GRAY CATBIRD",
@@ -944,6 +1028,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::RepeatBrownPower { hunt_only: false },
+        text: "WHEN ACTIVATED: Repeat a brown power on another bird in this habitat.",
     },
     BirdCard {
         name: "GREAT BLUE HERON",
@@ -954,6 +1039,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 183,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "GREAT CRESTED FLYCATCHER",
@@ -967,6 +1053,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 1,
             cache: false,
         },
+        text: "WHEN ACTIVATED: Gain 1 WORM from the birdfeeder, if available.",
     },
     BirdCard {
         name: "GREAT EGRET",
@@ -981,6 +1068,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 130,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "GREAT HORNED OWL",
@@ -995,6 +1083,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::HuntForBird(100),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "GREATER PRAIRIE-CHICKEN",
@@ -1009,6 +1098,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 71,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "GREATER ROADRUNNER",
@@ -1019,6 +1109,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 56,
         power: Power::HuntForBird(50),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 50cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "GREEN HERON",
@@ -1029,6 +1120,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 66,
         power: Power::TradeFood,
+        text: "WHEN ACTIVATED: Trade 1 food for any other type from the supply.",
     },
     BirdCard {
         name: "HERMIT THRUSH",
@@ -1043,6 +1135,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::BenefitForSmallest(Habitat::Forest),
+        text: "WHEN ACTIVATED: Player(s) with the fewest birds in their FOREST gain 1 food from the birdfeeder.",
     },
     BirdCard {
         name: "HOODED MERGANSER",
@@ -1053,6 +1146,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 61,
         power: Power::RepeatBrownPower { hunt_only: true },
+        text: "WHEN ACTIVATED: Repeat a HUNT power in this habitat.",
     },
     BirdCard {
         name: "HOODED WARBLER",
@@ -1063,6 +1157,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "HORNED LARK",
@@ -1073,6 +1168,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::OtherPlaysBirdTuck(Habitat::Grassland),
+        text: "ONCE BETWEEN TURNS: When another player plays a bird in their GRASSLAND, tuck 1 card from your hand behind this bird.",
     },
     BirdCard {
         name: "HOUSE FINCH",
@@ -1083,6 +1179,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 25,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "HOUSE WREN",
@@ -1093,6 +1190,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 15,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "INCA DOVE",
@@ -1103,6 +1201,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::LayOnTypedNests(NestType::Platform),
+        text: "WHEN PLAYED: Lay 1 egg on each of your birds with a PLATFORM nest",
     },
     BirdCard {
         name: "INDIGO BUNTING",
@@ -1120,6 +1219,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 5,
             cache: false,
         },
+        text: "WHEN ACTIVATED: Gain 1 WORM/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
         name: "JUNIPER TITMOUSE",
@@ -1130,6 +1230,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
         name: "KILLDEER",
@@ -1140,6 +1241,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 46,
         power: Power::DiscardEggDrawTwo,
+        text: "WHEN ACTIVATED: Discard 1 egg to draw 2 cards.",
     },
     BirdCard {
         name: "KING RAIL",
@@ -1150,6 +1252,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 51,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "LAZULI BUNTING",
@@ -1164,6 +1267,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::AllPlayersLayOnNest(NestType::Bowl),
+        text: "WHEN ACTIVATED: All players lay 1 egg on any 1 BOWL bird. You may lay 1 egg on 1 additional BOWL bird.",
     },
     BirdCard {
         name: "LINCOLN'S SPARROW",
@@ -1174,6 +1278,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "LOGGERHEAD SHRIKE",
@@ -1184,6 +1289,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::OtherGainsFoodCache(Food::Mouse),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'gain food' action, if they gain any number of MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "MALLARD",
@@ -1194,6 +1300,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 89,
         power: Power::DrawOne,
+        text: "WHEN ACTIVATED: Draw 1 card.",
     },
     BirdCard {
         name: "MISSISSIPPI KITE",
@@ -1204,6 +1311,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 79,
         power: Power::HuntForFood(Food::Mouse),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
         name: "MOUNTAIN BLUEBIRD",
@@ -1214,6 +1322,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 36,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "MOUNTAIN CHICKADEE",
@@ -1224,6 +1333,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
         name: "MOURNING DOVE",
@@ -1234,6 +1344,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 46,
         power: Power::LayEggOnThisBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
         name: "NORTHERN BOBWHITE",
@@ -1248,6 +1359,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 33,
         power: Power::LayEggOnThisBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
         name: "NORTHERN CARDINAL",
@@ -1258,6 +1370,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 30,
         power: Power::GainFromSupply(Food::Fruit),
+        text: "WHEN ACTIVATED: Gain 1 FRUIT from the supply.",
     },
     BirdCard {
         name: "NORTHERN FLICKER",
@@ -1268,6 +1381,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 51,
         power: Power::GainAllFromFeeder(Food::Worm),
+        text: "WHEN PLAYED: Gain all WORM that are in the birdfeeder.",
     },
     BirdCard {
         name: "NORTHERN HARRIER",
@@ -1278,6 +1392,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 109,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "NORTHERN MOCKINGBIRD",
@@ -1288,6 +1403,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 36,
         power: Power::RepeatBrownPower { hunt_only: false },
+        text: "WHEN ACTIVATED: Repeat a brown power on another bird in this habitat.",
     },
     BirdCard {
         name: "NORTHERN SHOVELER",
@@ -1302,6 +1418,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 76,
         power: Power::AllPlayersDraw,
+        text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
         name: "OSPREY",
@@ -1312,6 +1429,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 160,
         power: Power::AllPlayersGainFromSupply(Food::Fish),
+        text: "WHEN ACTIVATED: All players gain 1 FISH from the supply.",
     },
     BirdCard {
         name: "PAINTED BUNTING",
@@ -1326,6 +1444,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "PAINTED WHITESTART",
@@ -1336,6 +1455,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 22,
         power: Power::GainFromSupply(Food::Worm),
+        text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "PEREGRINE FALCON",
@@ -1346,6 +1466,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 104,
         power: Power::HuntForBird(100),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "PIED-BILLED GREBE",
@@ -1356,6 +1477,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 41,
         power: Power::DrawThenDiscardAtEnd(2),
+        text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "PILEATED WOODPECKER",
@@ -1366,6 +1488,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 74,
         power: Power::AllPlayersLayOnNest(NestType::Cavity),
+        text: "WHEN ACTIVATED: All players lay 1 egg on any 1 CAVITY bird. You may lay 1 egg on 1 additional CAVITY bird.",
     },
     BirdCard {
         name: "PINE SISKIN",
@@ -1376,6 +1499,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 23,
         power: Power::TuckThenGain(2),
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 SEED from the supply.",
     },
     BirdCard {
         name: "PROTHONOTARY WARBLER",
@@ -1390,6 +1514,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "PURPLE GALLINULE",
@@ -1400,6 +1525,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 56,
         power: Power::AllPlayersDraw,
+        text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
         name: "PURPLE MARTIN",
@@ -1410,6 +1536,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 46,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "PYGMY NUTHATCH",
@@ -1420,6 +1547,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 20,
         power: Power::TuckThenGain(3),
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 WORM or SEED from the supply.",
     },
     BirdCard {
         name: "RED CROSSBILL",
@@ -1430,6 +1558,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 28,
         power: Power::AllPlayersGainFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: All players gain 1 SEED from the supply.",
     },
     BirdCard {
         name: "RED-BELLIED WOODPECKER",
@@ -1443,6 +1572,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "RED-BREASTED MERGANSER",
@@ -1453,6 +1583,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 78,
         power: Power::DrawThenDiscardAtEnd(2),
+        text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "RED-BREASTED NUTHATCH",
@@ -1463,6 +1594,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
         name: "RED-COCKADED WOODPECKER",
@@ -1473,6 +1605,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 36,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "RED-EYED VIREO",
@@ -1483,6 +1616,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 25,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "RED-HEADED WOODPECKER",
@@ -1496,6 +1630,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "RED-SHOULDERED HAWK",
@@ -1506,6 +1641,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 102,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "RED-TAILED HAWK",
@@ -1516,6 +1652,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 124,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "RED-WINGED BLACKBIRD",
@@ -1526,6 +1663,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 33,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "RING-BILLED GULL",
@@ -1536,6 +1674,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 122,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "ROSE-BREASTED GROSBEAK",
@@ -1553,6 +1692,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 6,
             cache: false,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
         name: "ROSEATE SPOONBILL",
@@ -1567,6 +1707,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 127,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "RUBY-CROWNED KINGLET",
@@ -1577,6 +1718,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 20,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "RUBY-THROATED HUMMINGBIRD",
@@ -1587,6 +1729,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 10,
         power: Power::BirdfeederDraft,
+        text: "WHEN ACTIVATED: Each player gains 1 food from the birdfeeder, starting with the player of your choice",
     },
     BirdCard {
         name: "RUDDY DUCK",
@@ -1597,6 +1740,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 48,
         power: Power::DrawThenDiscardAtEnd(2),
+        text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "SANDHILL CRANE",
@@ -1607,6 +1751,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 196,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
         name: "SAVANNAH SPARROW",
@@ -1617,6 +1762,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "SAY'S PHOEBE",
@@ -1631,6 +1777,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 33,
         power: Power::LayOnTypedNests(NestType::Bowl),
+        text: "WHEN PLAYED: Lay 1 egg on each of your birds with a BOWL nest",
     },
     BirdCard {
         name: "SCALED QUAIL",
@@ -1641,6 +1788,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 36,
         power: Power::LayEggOnThisBird,
+        text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
         name: "SCISSOR-TAILED FLYCATCHER",
@@ -1655,6 +1803,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::AllPlayersGainFromSupply(Food::Worm),
+        text: "WHEN ACTIVATED: All players gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "SNOWY EGRET",
@@ -1665,6 +1814,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 104,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "SONG SPARROW",
@@ -1675,6 +1825,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 20,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "SPOTTED OWL",
@@ -1685,6 +1836,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 102,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "SPOTTED SANDPIPER",
@@ -1695,6 +1847,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::AllPlayersDraw,
+        text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
         name: "SPOTTED TOWHEE",
@@ -1705,6 +1858,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::GainFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Gain 1 SEED from the supply.",
     },
     BirdCard {
         name: "SPRAGUE'S PIPIT",
@@ -1715,6 +1869,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "STELLER'S JAY",
@@ -1728,6 +1883,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
         name: "SWAINSON'S HAWK",
@@ -1738,6 +1894,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 130,
         power: Power::HuntForBird(75),
+        text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
         name: "TREE SWALLOW",
@@ -1748,6 +1905,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 38,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "TRUMPETER SWAN",
@@ -1758,6 +1916,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 203,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "TUFTED TITMOUSE",
@@ -1768,6 +1927,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::PlayAdditionalBird,
+        text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
         name: "TURKEY VULTURE",
@@ -1778,6 +1938,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 170,
         power: Power::Scavenge,
+        text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
         name: "VAUX'S SWIFT",
@@ -1788,6 +1949,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 31,
         power: Power::TuckThenGain(1),
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "VIOLET-GREEN SWALLOW",
@@ -1798,6 +1960,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 36,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
         name: "WESTERN MEADOWLARK",
@@ -1808,6 +1971,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 38,
         power: Power::AllPlayersLayOnNest(NestType::Ground),
+        text: "WHEN ACTIVATED: All players lay 1 egg on any 1 GROUND bird. You may lay 1 egg on 1 additional GROUND bird.",
     },
     BirdCard {
         name: "WESTERN TANAGER",
@@ -1825,6 +1989,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 5,
             cache: false,
         },
+        text: "WHEN ACTIVATED: Gain 1 WORM/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
         name: "WHITE-BREASTED NUTHATCH",
@@ -1835,6 +2000,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::CacheFromSupply(Food::Seed),
+        text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
         name: "WHITE-CROWNED SPARROW",
@@ -1845,6 +2011,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 25,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "WHITE-FACED IBIS",
@@ -1859,6 +2026,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "WHITE-THROATED SWIFT",
@@ -1869,6 +2037,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::TuckAndLayEggOnAnyBird,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, lay 1 egg on any bird.",
     },
     BirdCard {
         name: "WHOOPING CRANE",
@@ -1879,6 +2048,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 221,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "WILD TURKEY",
@@ -1893,6 +2063,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 135,
         power: Power::None,
+        text: "",
     },
     BirdCard {
         name: "WILLET",
@@ -1903,6 +2074,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 66,
         power: Power::HuntForFood(Food::Fish),
+        text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
         name: "WILSON'S SNIPE",
@@ -1913,6 +2085,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 41,
         power: Power::AllPlayersDraw,
+        text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
         name: "WOOD DUCK",
@@ -1927,6 +2100,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 76,
         power: Power::DrawThenDiscardAtEnd(2),
+        text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
         name: "WOOD STORK",
@@ -1937,6 +2111,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 155,
         power: Power::DrawTwoBonusKeepOne,
+        text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
         name: "YELLOW-BELLIED SAPSUCKER",
@@ -1947,6 +2122,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 41,
         power: Power::GainFromSupply(Food::Worm),
+        text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
         name: "YELLOW-BILLED CUCKOO",
@@ -1957,6 +2133,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 46,
         power: Power::BroodParasite(NestType::Bowl),
+        text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
         name: "YELLOW-BREASTED CHAT",
@@ -1971,6 +2148,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::MoveIfRightmost,
+        text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
         name: "YELLOW-HEADED BLACKBIRD",
@@ -1981,6 +2159,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 38,
         power: Power::TuckAndLayEggOnThis,
+        text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
         name: "YELLOW-RUMPED WARBLER",
@@ -1991,6 +2170,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::TuckAndDraw,
+        text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
 ];
 
@@ -2001,6 +2181,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x284322760404000, 0x200020000400150, 0xf81e000107fef],
             tiers: &[(2, 3), (4, 7)],
         },
+        text: "Birds with body parts in their names
+2 to 3 birds: 3 points
+4+ birds: 7 points",
     },
     BonusCard {
         name: "CARTOGRAPHER",
@@ -2008,6 +2191,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x41b800000048ffe, 0x1fb80402003c00, 0x1800030000],
             tiers: &[(2, 3), (4, 7)],
         },
+        text: "Birds with geography terms in their names
+2 to 3 birds: 3 points
+4+ birds: 7 points",
     },
     BonusCard {
         name: "PHOTOGRAPHER",
@@ -2015,6 +2201,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x3001d3ffc404520, 0x6080908808344410, 0xf81e40020fbff],
             tiers: &[(4, 3), (6, 6)],
         },
+        text: "Birds with colors in their names
+4 to 5 birds: 3 points
+6+ birds: 6 points",
     },
     BonusCard {
         name: "HISTORIAN",
@@ -2022,6 +2211,8 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x6060010002c12000, 0x10000030020, 0x10021c040000],
             each: 2,
         },
+        text: "Birds named after a person
+2 points per bird",
     },
     BonusCard {
         name: "BACKYARD BIRDER",
@@ -2029,6 +2220,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x98dbd19870310228, 0xca8f6727000a1b74, 0x8816fa64aa2ae],
             tiers: &[(5, 3), (7, 6)],
         },
+        text: "Birds worth less than 4 points
+5 to 6 birds: 3 points
+7+ birds: 6 points",
     },
     BonusCard {
         name: "LARGE BIRD SPECIALIST",
@@ -2036,6 +2230,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x4068a83346a1496, 0x5340c000ba7c12b, 0x6e8150a11584],
             tiers: &[(4, 3), (6, 6)],
         },
+        text: "Birds with wingspans over 65 cm
+4 to 5 birds: 3 points
+6+ birds: 6 points",
     },
     BonusCard {
         name: "PASSERINE SPECIALIST",
@@ -2043,10 +2240,15 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x13f8507482856120, 0x98c1239fd01812d0, 0xa007086426029],
             tiers: &[(4, 3), (6, 6)],
         },
+        text: "Birds with wingspans 30 cm or less
+4 to 5 birds: 3 points
+6+ birds: 6 points",
     },
     BonusCard {
         name: "ECOLOGIST",
         rule: BonusRule::Ecologist,
+        text: "Birds in your habitat with the fewest birds
+2 points per bird",
     },
     BonusCard {
         name: "FORESTER",
@@ -2054,6 +2256,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x4138021810240101, 0x8c81201051402220, 0x98032888028bb],
             tiers: &[(3, 4), (5, 8)],
         },
+        text: "Birds that can only live in the forest
+3 to 4 birds: 4 points
+5 birds: 8 points",
     },
     BonusCard {
         name: "PRAIRIE MANAGER",
@@ -2061,6 +2266,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x640354040014060, 0x40908486084480, 0x108141e0000],
             tiers: &[(2, 3), (4, 8)],
         },
+        text: "Birds that can only live in grassland
+2 to 3 birds: 3 points
+4+ birds: 8 points",
     },
     BonusCard {
         name: "WETLAND SCIENTIST",
@@ -2068,6 +2276,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x200408832d42948e, 0x2230044028a10113, 0x45a8061209404],
             tiers: &[(3, 3), (5, 7)],
         },
+        text: "Birds that can only live in wetland
+3 to 4 birds: 3 points
+5 birds: 7 points",
     },
     BonusCard {
         name: "BIRD FEEDER",
@@ -2075,6 +2286,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0xd36f55cc2241082b, 0xb853e5bd820802c0, 0xc2468ce4bba4b],
             tiers: &[(5, 3), (8, 7)],
         },
+        text: "Birds that eat seed
+5 to 7 birds: 3 points
+8+ birds: 7 points",
     },
     BonusCard {
         name: "FISHERY MANAGER",
@@ -2082,6 +2296,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x200008010d429404, 0x220004028a38103, 0x488000201004],
             tiers: &[(2, 3), (4, 8)],
         },
+        text: "Birds that eat fish
+2 to 3 birds: 3 points
+4+ birds: 8 points",
     },
     BonusCard {
         name: "VITICULTURALIST",
@@ -2089,6 +2306,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0xb0000000044300, 0x240b108910501e00, 0xaa410a2502830],
             tiers: &[(2, 3), (4, 7)],
         },
+        text: "Birds that eat fruit
+2 to 3 birds: 3 points
+4+ birds: 7 points",
     },
     BonusCard {
         name: "RODENTOLOGIST",
@@ -2096,6 +2316,8 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x4002201002a0044, 0x1040a0005846028, 0x400010800180],
             each: 2,
         },
+        text: "Birds that eat rodents
+2 points per bird",
     },
     BonusCard {
         name: "OMNIVORE EXPERT",
@@ -2103,6 +2325,8 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0xc4040188c1002018, 0x200000400402810b, 0x1420048014440],
             each: 2,
         },
+        text: "Birds that eat wild (any food)
+2 points per bird",
     },
     BonusCard {
         name: "FOOD WEB EXPERT",
@@ -2110,6 +2334,8 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x800003200900080, 0x4080000240000014, 0x110601040000],
             each: 2,
         },
+        text: "Birds that eat only invertebrates
+2 points per bird",
     },
     BonusCard {
         name: "ENCLOSURE BUILDER",
@@ -2117,6 +2343,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x2a47e0c24d958c82, 0x908520920b10c5, 0x1e48470b0424],
             tiers: &[(4, 4), (6, 7)],
         },
+        text: "Birds with ground nests
+4 to 5 birds: 4 points
+6+ birds: 7 points",
     },
     BonusCard {
         name: "NEST BOX BUILDER",
@@ -2124,6 +2353,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x281c60007bfcc041, 0xd402301230433602, 0xa127a080007a],
             tiers: &[(4, 4), (6, 7)],
         },
+        text: "Birds with cavity nests
+4 to 5 birds: 4 points
+6+ birds: 7 points",
     },
     BonusCard {
         name: "PLATFORM BUILDER",
@@ -2131,6 +2363,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x6c046a014996901c, 0x232448441da7d128, 0x14080102091a0],
             tiers: &[(4, 4), (6, 7)],
         },
+        text: "Birds with platform nests
+4 to 5 birds: 4 points
+6+ birds: 7 points",
     },
     BonusCard {
         name: "WILDLIFE GARDENER",
@@ -2138,6 +2373,9 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0xb9a4613cc994a320, 0x849028950131810, 0xe001008546a21],
             tiers: &[(4, 4), (6, 7)],
         },
+        text: "Birds with bowl nests
+4 to 5 birds: 4 points
+6+ birds: 7 points",
     },
     BonusCard {
         name: "BIRD COUNTER",
@@ -2145,6 +2383,8 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x8082410020100608, 0xc8000001800001c0, 0xc010620010600],
             each: 2,
         },
+        text: "Birds with a flocking power
+2 points per bird",
     },
     BonusCard {
         name: "FALCONER",
@@ -2152,10 +2392,14 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             birds: [0x220004281040, 0x104080005046022, 0x88010200180],
             each: 2,
         },
+        text: "Birds with a predator power
+2 points per bird",
     },
     BonusCard {
         name: "BREEDING MANAGER",
         rule: BonusRule::EggCountEach { min_eggs: 4, each: 1 },
+        text: "Birds with at least 4 eggs laid on them
+1 point per bird",
     },
     BonusCard {
         name: "OOLOGIST",
@@ -2163,11 +2407,17 @@ pub static BONUS_CARDS: &[BonusCard] = &[
             min_eggs: 1,
             tiers: &[(7, 3), (9, 6)],
         },
+        text: "Birds with at least 1 egg laid on them
+7 to 8 birds: 3 points
+9+ birds: 6 points",
     },
     BonusCard {
         name: "VISIONARY LEADER",
         rule: BonusRule::VisionaryLeader {
             tiers: &[(5, 4), (8, 7)],
         },
+        text: "Birds in your hand at end of game
+5 to 7 birds: 4 points
+8+ birds: 7 points",
     },
 ];

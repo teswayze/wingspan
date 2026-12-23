@@ -61,6 +61,11 @@ pub struct Config {
     pub iterations: usize,
     /// UCB exploration constant, in points.
     pub exploration: f64,
+    /// The most root options to compare. A position with more clumps than this (a big board with many powers
+    /// to chain) is cut down to a sample spread evenly over the different kinds of first decision (see
+    /// `sample_clumps`), the same sample in every world, so the cost of a search stays
+    /// about what it is for an ordinary position.
+    pub max_clumps: usize,
 }
 
 impl Default for Config {
@@ -70,6 +75,7 @@ impl Default for Config {
             min_worlds: 100,
             iterations: 200,
             exploration: 10.0,
+            max_clumps: 1000,
         }
     }
 }
@@ -87,6 +93,8 @@ pub struct SearchResult {
     pub options: Vec<RootOption>,
     pub best: usize,
     pub worlds: usize,
+    /// How many clumps the position has; more than `options.len()` when a sample was taken.
+    pub clumps_found: usize,
 }
 
 /// Every distinct way for `me` to play out the decisions before the game next needs chance or another player.
@@ -283,7 +291,11 @@ fn search_world(
 /// Search from the position `game` (a decision of some player is pending, and that player is searching).
 pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
     let me = game.pending().expect("a decision is pending").player as usize;
-    let clump_list = clumps(game, me);
+    let mut clump_list = clumps(game, me);
+    let clumps_found = clump_list.len();
+    if clumps_found > config.max_clumps {
+        clump_list = sample_clumps(clump_list, config.max_clumps, 0, &mut Rng::new(seed ^ 0x5EED));
+    }
     let worlds = make_worlds(game, me, config.min_worlds, seed);
     let mut rng = Rng::new(seed ^ 0xA5A5_5A5A);
     let mut total = vec![0.0; clump_list.len()];
@@ -318,7 +330,47 @@ pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
         options,
         best,
         worlds: worlds.len(),
+        clumps_found,
     }
+}
+
+/// Choose `budget` of the clumps without letting a crowd of similar ones squeeze out a rare kind: the budget is
+/// shared out evenly among the different answers at decision number `depth` (smaller groups getting all of what
+/// they have and the rest of the budget going to the bigger ones), and each group is then divided the same way
+/// at the next decision. So every action, every bird to play, every habitat for it, and so on, stays represented
+/// however many ways there are to chain brown powers afterwards.
+pub fn sample_clumps(list: Vec<Vec<usize>>, budget: usize, depth: usize, rng: &mut Rng) -> Vec<Vec<usize>> {
+    if list.len() <= budget {
+        return list;
+    }
+    let mut groups: Vec<(Option<usize>, Vec<Vec<usize>>)> = vec![];
+    for clump in list {
+        let key = clump.get(depth).copied();
+        match groups.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, members)) => members.push(clump),
+            None => groups.push((key, vec![clump])),
+        }
+    }
+    if groups.len() == 1 {
+        let (key, mut members) = groups.pop().unwrap();
+        if key.is_none() {
+            rng.shuffle(&mut members);
+            members.truncate(budget);
+            return members;
+        }
+        return sample_clumps(members, budget, depth + 1, rng);
+    }
+    groups.sort_by_key(|(_, members)| members.len());
+    let mut left = budget;
+    let mut out = vec![];
+    let count = groups.len();
+    for (i, (_, members)) in groups.into_iter().enumerate() {
+        let share = left / (count - i);
+        let take = members.len().min(share.max(1)).min(left);
+        left -= take;
+        out.extend(sample_clumps(members, take, depth + 1, rng));
+    }
+    out
 }
 
 /// A bot that searches with [`search`] and plays out the chosen clump before searching again.

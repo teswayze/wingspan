@@ -1,16 +1,19 @@
 //! Play a game in the terminal against the MCTS bot.
 //!
 //! `cargo run --release -p wingspan-cli -- [--players N] [--board green|blue] [--iterations N]
-//! [--rollout none|turn|round|game] [--worlds N] [--seat S] [--opponent mcts|random] [--seed N]`
+//! [--rollout none|turn|round|game] [--worlds N] [--width N] [--seat S] [--opponent mcts|random] [--seed N]`
 
 use std::io::{self, BufRead, Write};
+
+mod render;
+mod views;
 
 use wingspan_bots::Bot;
 use wingspan_bots::mcts::{Config, MctsBot, Rollout};
 use wingspan_core::cards::{BIRDS, BONUS_CARDS};
 use wingspan_core::decision::{Action, Choice, Decision, FoodDie, Prompt};
 use wingspan_core::rng::Rng;
-use wingspan_core::score::{GoalBoard, goal_count};
+use wingspan_core::score::GoalBoard;
 use wingspan_core::state::Game;
 use wingspan_core::types::{Food, Habitat};
 
@@ -22,98 +25,13 @@ fn habitat_name(h: Habitat) -> &'static str {
     ["forest", "grassland", "wetlands"][h as usize]
 }
 
-fn die_name(d: FoodDie) -> &'static str {
+pub(crate) fn die_name(d: FoodDie) -> &'static str {
     ["worm", "seed", "fruit", "fish", "mouse", "worm/seed"][d as usize]
 }
 
 fn bird(card: u8) -> String {
     let b = &BIRDS[card as usize];
     format!("{} ({} pts, nest {:?} {})", b.name, b.points, b.nest, b.nest_size)
-}
-
-fn foods(food: &[u8; 5]) -> String {
-    let parts: Vec<String> = Food::ALL
-        .iter()
-        .filter(|&&f| food[f as usize] > 0)
-        .map(|&f| format!("{}x{}", food[f as usize], food_name(f)))
-        .collect();
-    if parts.is_empty() {
-        "none".into()
-    } else {
-        parts.join(" ")
-    }
-}
-
-fn board(game: &Game, seat: usize) -> String {
-    let mut out = String::new();
-    for h in Habitat::ALL {
-        out += &format!("    {:<9}", habitat_name(h));
-        let row = game.players[seat].board.row(h);
-        if row.is_empty() {
-            out += " (empty)";
-        }
-        for b in row {
-            out += &format!(
-                " [{} e{} c{} t{}]",
-                BIRDS[b.card as usize].name, b.eggs, b.cached, b.tucked
-            );
-        }
-        out += "\n";
-    }
-    out
-}
-
-fn show_state(game: &Game, me: usize) {
-    println!("\n=== Round {} (turn {}) ===", game.round, game.turn);
-    println!(
-        "Goal: {:?}  (you have {})",
-        game.goals[game.round as usize - 1],
-        goal_count(game.goals[game.round as usize - 1], &game.players[me].board)
-    );
-    println!(
-        "Feeder: {}",
-        game.feeder.iter().map(|&d| die_name(d)).collect::<Vec<_>>().join(", ")
-    );
-    println!(
-        "Tray: {}",
-        game.tray
-            .iter()
-            .map(|&c| BIRDS[c as usize].name)
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    for seat in 0..game.players.len() {
-        let p = &game.players[seat];
-        if seat == me {
-            println!(
-                "You: food {}  hand {} cards  actions left {}",
-                foods(&p.food),
-                p.hand.len(),
-                p.actions_left
-            );
-            println!("  hand: {}", p.hand.iter().map(bird).collect::<Vec<_>>().join("; "));
-            println!(
-                "  bonus: {}",
-                p.bonus
-                    .iter()
-                    .map(|&b| BONUS_CARDS[b as usize].name)
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            );
-        } else if matches!(game.phase, wingspan_core::state::Phase::Setup { .. }) {
-            // Starting discards are secret until everyone has made them.
-            println!("Player {seat}: choosing a starting hand");
-        } else {
-            println!(
-                "Player {}: food {}  hand {}  actions left {}",
-                seat,
-                foods(&p.food),
-                p.hand.len(),
-                p.actions_left
-            );
-        }
-        print!("{}", board(game, seat));
-    }
 }
 
 fn prompt_text(game: &Game, d: &Decision) -> String {
@@ -137,10 +55,7 @@ fn prompt_text(game: &Game, d: &Decision) -> String {
         Prompt::TuckBird => "Choose a bird card to tuck".into(),
         Prompt::LayEggOn => "Lay an egg on which bird?".into(),
         Prompt::CardSource => "Draw from the tray or the deck?".into(),
-        Prompt::Activate(c) => format!(
-            "Activate {}'s power? ({:?})",
-            BIRDS[c as usize].name, BIRDS[c as usize].power
-        ),
+        Prompt::Activate(c) => format!("Activate {}'s power?", BIRDS[c as usize].name),
         Prompt::CacheGained(f) => format!("Cache the {} on this bird instead of keeping it?", food_name(f)),
         Prompt::GainFromSupply => "Choose a food from the supply".into(),
         Prompt::TradeAway => "Choose a food to trade away".into(),
@@ -195,6 +110,21 @@ struct Options {
     seat: usize,
     random_opponents: bool,
     seed: u64,
+    width: usize,
+}
+
+/// The terminal's width in columns: asked of the terminal itself, else `COLUMNS`, else room for five cards a row.
+fn terminal_width() -> usize {
+    let asked = std::process::Command::new("sh")
+        .args(["-c", "stty size < /dev/tty 2>/dev/null"])
+        .output()
+        .ok()
+        .and_then(|out| String::from_utf8(out.stdout).ok())
+        .and_then(|text| text.split_whitespace().nth(1)?.parse().ok());
+    asked
+        .or_else(|| std::env::var("COLUMNS").ok().and_then(|c| c.parse().ok()))
+        .filter(|&w| w > 0)
+        .unwrap_or(5 * render::CARD_WIDTH + 4 * 2)
 }
 
 fn parse_options() -> Result<Options, String> {
@@ -206,6 +136,7 @@ fn parse_options() -> Result<Options, String> {
         worlds: 100,
         seat: 0,
         random_opponents: false,
+        width: terminal_width(),
         seed: std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(1, |d| d.as_nanos() as u64),
@@ -219,6 +150,7 @@ fn parse_options() -> Result<Options, String> {
             "--iterations" => o.iterations = number(value()?)?,
             "--worlds" => o.worlds = number(value()?)?,
             "--seat" => o.seat = number(value()?)?,
+            "--width" => o.width = number(value()?)?,
             "--seed" => o.seed = number(value()?)? as u64,
             "--board" => {
                 o.board = match value()?.as_str() {
@@ -279,24 +211,43 @@ fn main() {
     let stdin = io::stdin();
     let mut lines = stdin.lock().lines();
     let mut last_round = 0;
+    let width = o.width;
     while let Some(d) = game.pending() {
         let d = d.clone();
         let index = if d.player as usize == me {
             if game.round != last_round || d.prompt == Prompt::ChooseAction {
-                show_state(&game, me);
+                if matches!(game.phase, wingspan_core::state::Phase::Playing) {
+                    print!("{}", views::status(&game, me));
+                }
                 last_round = game.round;
             }
-            println!("\n{}", prompt_text(&game, &d));
-            for (i, &c) in d.options.iter().enumerate() {
-                println!("  {}. {}", i + 1, choice_text(&game, me, c));
-            }
+            show_decision(&game, &d, me, width);
             loop {
                 print!("> ");
                 io::stdout().flush().ok();
                 let Some(Ok(line)) = lines.next() else { return };
-                match line.trim().parse::<usize>() {
-                    Ok(n) if (1..=d.options.len()).contains(&n) => break n - 1,
-                    _ => println!("Enter a number from 1 to {}", d.options.len()),
+                let line = line.trim();
+                if let Ok(n) = line.parse::<usize>() {
+                    if (1..=d.options.len()).contains(&n) {
+                        break n - 1;
+                    }
+                    println!("Enter a number from 1 to {}, or type 'help'", d.options.len());
+                    continue;
+                }
+                let (command, argument) = line.split_once(' ').unwrap_or((line, ""));
+                match command.to_lowercase().as_str() {
+                    "prompt" => show_decision(&game, &d, me, width),
+                    "help" => println!("{HELP}"),
+                    "common" => println!("{}", views::common(&game, width)),
+                    "resource" | "resources" => println!("{}", views::resources(&game, me)),
+                    "hand" => println!("{}", views::hand(&game, me, width)),
+                    "discard" => println!("{}", views::discard(&game, width)),
+                    "board" => match views::find_seat(&game, me, argument) {
+                        Ok(seat) => println!("{}", views::board(&game, me, seat, width)),
+                        Err(e) => println!("{e}"),
+                    },
+                    "engine" => ask_engine(&game, &d, &config, o.seed),
+                    _ => println!("Enter the number of your choice, or type 'help' for the other commands"),
                 }
             }
         } else {
@@ -317,6 +268,98 @@ fn main() {
     }
     println!("\n=== Game over ===");
     for (seat, score) in game.scores().iter().enumerate() {
-        println!("Player {seat}{}: {score}", if seat == me { " (you)" } else { "" });
+        println!("{}: {score}", views::player_name(seat, me));
     }
+}
+
+const HELP: &str = "Available commands:
+\tcommon: Show the bird tray, birdfeeder, and end of round goals
+\tresource: See what resources all players have, including yourself
+\tboard: Look at your own board
+\tboard <player>: Look at another player's board (a seat number, or 'opp' with two players)
+\thand: Look at your bird cards and bonus cards
+\tdiscard: See the discard pile
+\tengine: Ask the search how each option looks. Takes a while
+\tprompt: Show the decision prompt and options again
+\thelp: Show this message";
+
+/// Print the prompt, the numbered options, and a drawing of any cards among the options.
+fn show_decision(game: &Game, d: &Decision, me: usize, width: usize) {
+    println!("\n{}", prompt_text(game, d));
+    let mut birds = vec![];
+    let mut bonuses = vec![];
+    for (i, &c) in d.options.iter().enumerate() {
+        println!("  {}. {}", i + 1, choice_text(game, me, c));
+        match c {
+            Choice::Bird(card) => birds.push(card),
+            Choice::Bonus(card) => bonuses.push(card),
+            _ => {}
+        }
+    }
+    if let Prompt::Activate(card) | Prompt::ChooseHabitat(card) | Prompt::MoveTo(card) = d.prompt {
+        birds.push(card);
+    }
+    if !birds.is_empty() {
+        println!("\n{}", render::bird_cards(&birds, width));
+    }
+    for card in bonuses {
+        println!("{}", render::bonus_card(card, Some(&game.players[me])));
+    }
+    println!("\nEnter the number corresponding to your choice, or type 'help' for more options");
+}
+
+/// Search the position and print what each first option is worth: the expected final score margin over the best
+/// opponent, taking the best sequence of your own decisions that starts with it.
+fn ask_engine(game: &Game, d: &Decision, config: &Config, seed: u64) {
+    if d.options.len() < 2 {
+        println!("There is nothing to decide between.");
+        return;
+    }
+    println!(
+        "Thinking ({} iterations in each of at least {} worlds)...",
+        config.iterations, config.min_worlds
+    );
+    let result = wingspan_bots::mcts::search(game, config, seed ^ 0xE61E ^ game.turn as u64);
+    // The search compares whole clumps of your own decisions (a bird, where it goes, how it is paid for), not
+    // single answers. For each answer to this decision, show the best clump that starts with it.
+    let sampled = result.clumps_found > result.options.len();
+    println!("Search (expected final margin over the best opponent; best line for each option):");
+    for (n, &c) in d.options.iter().enumerate() {
+        let best = result
+            .options
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| o.sequence[0] == n)
+            .max_by(|a, b| a.1.value.total_cmp(&b.1.value));
+        let name = choice_text(game, d.player as usize, c);
+        let Some((k, option)) = best else {
+            let why = if sampled {
+                "not searched (cut by the sample)"
+            } else {
+                "no separate line (the same position is reached by taking its options in another order)"
+            };
+            println!("  {}. {name}: {why}", n + 1);
+            continue;
+        };
+        let mut replay = game.clone();
+        let mut steps = vec![];
+        for &i in &option.sequence {
+            let step = replay.pending().expect("a decision is pending");
+            steps.push(choice_text(&replay, step.player as usize, step.options[i]));
+            replay.apply(i);
+        }
+        let then = if steps.len() > 1 {
+            format!("  then {}", steps[1..].join(" > "))
+        } else {
+            String::new()
+        };
+        println!(
+            "{} {}. {name}: {:+.1}{then}",
+            if k == result.best { "*" } else { " " },
+            n + 1,
+            option.value
+        );
+    }
+    let top = result.options[result.best].sequence[0];
+    println!("The search would choose {}.", top + 1);
 }

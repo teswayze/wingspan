@@ -99,6 +99,7 @@ fn search_prefers_playing_a_free_bird_worth_points() {
         min_worlds: 20,
         iterations: 30,
         exploration: 10.0,
+        max_clumps: 1000,
     };
     let result = search(&game, &config, 1);
     let best = &result.options[result.best];
@@ -135,5 +136,20 @@ fn what_an_opponent_discarded_in_setup_stays_hidden() {
         let p = &w.players[0];
         assert_eq!(p.total_food() + p.hand.len() as u32, 5);
         assert_eq!(p.bonus.len(), 1);
+    }
+}
+
+#[test]
+fn a_rare_kind_of_clump_survives_sampling() {
+    // 5000 clumps that start with answer 0 and one that starts with answer 1.
+    let mut list: Vec<Vec<usize>> = (0..5000).map(|i| vec![0, i % 7, i]).collect();
+    list.push(vec![1, 0, 0]);
+    for seed in 0..5 {
+        let picked = wingspan_bots::mcts::sample_clumps(list.clone(), 100, 0, &mut wingspan_core::rng::Rng::new(seed));
+        assert_eq!(picked.len(), 100);
+        assert!(picked.contains(&vec![1, 0, 0]));
+        // ... and the crowd is spread over the second decision's seven answers too.
+        let sevens: std::collections::HashSet<usize> = picked.iter().filter(|c| c[0] == 0).map(|c| c[1]).collect();
+        assert_eq!(sevens.len(), 7);
     }
 }
