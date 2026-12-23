@@ -2178,7 +2178,7 @@ pub static BONUS_CARDS: &[BonusCard] = &[
     BonusCard {
         name: "ANATOMIST",
         rule: BonusRule::Tiered {
-            birds: [0x284322760404000, 0x200020000400150, 0xf81e000107fef],
+            birds: [0x2841227e0404000, 0x200020000400150, 0xf81e000107fef],
             tiers: &[(2, 3), (4, 7)],
         },
         text: "Birds with body parts in their names

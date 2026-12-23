@@ -165,9 +165,16 @@ impl Game {
     /// Run until a decision is pending or the game is over.
     pub fn advance(&mut self) {
         while self.pending.is_none() && self.phase != Phase::Over {
-            match self.frames.last().copied() {
+            let before = self.snap();
+            let frame = self.frames.last().copied();
+            let cause = frame.map(|f| crate::log::Cause::of_frame(self, f));
+            match frame {
                 Some(frame) => self.step_frame(frame),
                 None => self.step_phase(),
+            }
+            if let Some(before) = before {
+                let cause = cause.unwrap_or_else(|| crate::log::Cause::of_phase(self));
+                self.log_diff(&before, &cause);
             }
         }
     }
@@ -176,7 +183,13 @@ impl Game {
     pub fn apply(&mut self, index: usize) {
         let decision = self.pending.take().expect("no decision is pending");
         let choice = decision.options[index];
+        let before = self.snap();
         self.resolve(decision.player as usize, decision.prompt, choice);
+        if let Some(before) = before {
+            let cause = crate::log::Cause::of_answer(self, decision.player as usize, decision.prompt);
+            self.note_activation(decision.player as usize, decision.prompt, choice);
+            self.log_diff(&before, &cause);
+        }
         self.advance();
     }
 

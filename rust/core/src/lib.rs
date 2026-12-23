@@ -4,6 +4,7 @@ pub mod board;
 pub mod cards;
 pub mod decision;
 pub mod engine;
+pub mod log;
 pub mod power;
 pub mod rng;
 pub mod score;

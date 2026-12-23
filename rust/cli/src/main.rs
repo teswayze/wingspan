@@ -5,6 +5,7 @@
 
 use std::io::{self, BufRead, Write};
 
+mod events;
 mod render;
 mod views;
 
@@ -89,11 +90,14 @@ fn choice_text(game: &Game, seat: usize, c: Choice) -> String {
         Choice::Die(d) => die_name(d).into(),
         Choice::Slot(s) => {
             let b = &game.players[seat].board.row(s.habitat)[s.index as usize];
+            let card = &BIRDS[b.card as usize];
             format!(
-                "{} in {} (eggs {})",
-                BIRDS[b.card as usize].name,
+                "{} in {} (eggs {}/{}, {} nest)",
+                card.name,
                 habitat_name(s.habitat),
-                b.eggs
+                b.eggs,
+                card.nest_size,
+                render::nest_upper(card.nest).to_lowercase()
             )
         }
         Choice::Deck => "top of the deck".into(),
@@ -197,6 +201,7 @@ fn main() {
     };
     let me = o.seat;
     let mut game = Game::start(o.players, o.board, o.seed);
+    game.enable_log();
     let config = Config {
         rollout: o.rollout,
         iterations: o.iterations,
@@ -235,19 +240,12 @@ fn main() {
                     continue;
                 }
                 let (command, argument) = line.split_once(' ').unwrap_or((line, ""));
-                match command.to_lowercase().as_str() {
-                    "prompt" => show_decision(&game, &d, me, width),
-                    "help" => println!("{HELP}"),
-                    "common" => println!("{}", views::common(&game, width)),
-                    "resource" | "resources" => println!("{}", views::resources(&game, me)),
-                    "hand" => println!("{}", views::hand(&game, me, width)),
-                    "discard" => println!("{}", views::discard(&game, width)),
-                    "board" => match views::find_seat(&game, me, argument) {
-                        Ok(seat) => println!("{}", views::board(&game, me, seat, width)),
-                        Err(e) => println!("{e}"),
-                    },
-                    "engine" => ask_engine(&game, &d, &config, o.seed),
-                    _ => println!("Enter the number of your choice, or type 'help' for the other commands"),
+                if command.eq_ignore_ascii_case("engine") {
+                    ask_engine(&game, &d, &config, o.seed);
+                } else if command.eq_ignore_ascii_case("prompt") {
+                    show_decision(&game, &d, me, width);
+                } else if !run_command(&game, me, width, command, argument) {
+                    println!("Enter the number of your choice, or type 'help' for the other commands");
                 }
             }
         } else {
@@ -264,13 +262,61 @@ fn main() {
             }
             index
         };
+        let was_setup = d.prompt == Prompt::SetupDiscard;
         game.apply(index);
+        events::print_log(&mut game, me);
+        if was_setup
+            && game
+                .pending()
+                .is_none_or(|n| n.prompt != Prompt::SetupDiscard || n.player != d.player)
+        {
+            println!("  {} chose a starting hand", views::player_name(d.player as usize, me));
+        }
     }
     println!("\n=== Game over ===");
+    println!("{}", events::final_scores(&game, me));
+    println!("Final scores:");
     for (seat, score) in game.scores().iter().enumerate() {
-        println!("{}: {score}", views::player_name(seat, me));
+        println!("  {}: {score}", views::player_name(seat, me));
+    }
+    println!("\nLook around with the commands below (type 'quit' to exit).\n{HELP_AFTER}");
+    loop {
+        print!("> ");
+        io::stdout().flush().ok();
+        let Some(Ok(line)) = lines.next() else { return };
+        let line = line.trim();
+        let (command, argument) = line.split_once(' ').unwrap_or((line, ""));
+        if matches!(command.to_lowercase().as_str(), "quit" | "exit" | "q") {
+            return;
+        }
+        if command.eq_ignore_ascii_case("scores") {
+            println!("{}", events::final_scores(&game, me));
+        } else if !run_command(&game, me, width, command, argument) {
+            println!("Unknown command; type 'help'");
+        }
     }
 }
+
+/// The commands that only look at the game. Returns false if `command` is not one of them.
+fn run_command(game: &Game, me: usize, width: usize, command: &str, argument: &str) -> bool {
+    match command.to_lowercase().as_str() {
+        "help" => println!("{HELP}"),
+        "common" => println!("{}", views::common(game, width)),
+        "resource" | "resources" => println!("{}", views::resources(game, me)),
+        "hand" => println!("{}", views::hand(game, me, width)),
+        "discard" => println!("{}", views::discard(game, width)),
+        "board" => match views::find_seat(game, me, argument) {
+            Ok(seat) => println!("{}", views::board(game, me, seat, width)),
+            Err(e) => println!("{e}"),
+        },
+        _ => return false,
+    }
+    true
+}
+
+const HELP_AFTER: &str = "\tscores: the itemised final scores again
+\tcommon, resource, board [player], hand, discard, help: as during the game
+\tquit: exit";
 
 const HELP: &str = "Available commands:
 \tcommon: Show the bird tray, birdfeeder, and end of round goals

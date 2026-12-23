@@ -462,3 +462,44 @@ fn random_games_finish_and_conserve_cards() {
         assert_eq!(game.scores().len(), n);
     }
 }
+
+#[test]
+fn the_log_accounts_for_every_change_in_a_whole_game() {
+    use wingspan_core::log::LogEvent;
+    // Replay random games with logging on and check the events against the final state.
+    for seed in 0..40 {
+        let mut game = Game::start(2 + (seed % 3) as usize, GoalBoard::Green, seed);
+        game.enable_log();
+        let mut rng = wingspan_core::rng::Rng::new(seed ^ 0xABC);
+        let n = game.players.len();
+        let mut eggs = vec![0i64; n];
+        let mut played = vec![0usize; n];
+        let mut round_scored = 0;
+        while let Some(d) = game.pending() {
+            let i = rng.below(d.options.len());
+            game.apply(i);
+            for e in game.take_log() {
+                match e {
+                    LogEvent::EggsLaid { player, n, .. } => eggs[player as usize] += n as i64,
+                    LogEvent::EggsLost { player, n, .. } => eggs[player as usize] -= n as i64,
+                    LogEvent::Played { player, .. } => played[player as usize] += 1,
+                    LogEvent::RoundScored { .. } => round_scored += 1,
+                    _ => {}
+                }
+            }
+        }
+        for (p, player) in game.players.iter().enumerate() {
+            assert_eq!(eggs[p], player.board.eggs() as i64, "eggs, seed {seed}, player {p}");
+            assert_eq!(played[p], player.board.num_birds(), "birds, seed {seed}, player {p}");
+        }
+        assert_eq!(round_scored, 4, "seed {seed}");
+    }
+}
+
+#[test]
+fn clones_of_a_game_do_not_log() {
+    let mut game = Game::start(2, GoalBoard::Green, 1);
+    game.enable_log();
+    assert!(game.log.is_some());
+    assert!(game.clone().log.is_none());
+}

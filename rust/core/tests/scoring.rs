@@ -143,3 +143,75 @@ fn green_board_scores_nothing_for_zero() {
 fn five_players_only_three_places_score() {
     assert_eq!(goal_points(GoalBoard::Green, 1, &[5, 4, 3, 2, 1]), vec![4, 1, 0, 0, 0]);
 }
+
+/// How many of the 180 birds each name- or attribute-based bonus card counts. The same table as the Python
+/// `test_matching_bird_counts_handshake_with_wingsearch` test (Breeding Manager and Oologist depend on eggs).
+#[test]
+fn bonus_cards_match_the_expected_number_of_birds() {
+    use wingspan_core::cards::{BIRDS, BONUS_CARDS};
+    use wingspan_core::types::BonusRule;
+    let expected = [
+        ("ANATOMIST", 44),
+        ("BACKYARD BIRDER", 77),
+        ("BIRD COUNTER", 27),
+        ("BIRD FEEDER", 78),
+        ("CARTOGRAPHER", 38),
+        ("ENCLOSURE BUILDER", 59),
+        ("FALCONER", 23),
+        ("FISHERY MANAGER", 31),
+        ("FOOD WEB EXPERT", 19),
+        ("FORESTER", 44),
+        ("HISTORIAN", 20),
+        ("LARGE BIRD SPECIALIST", 61),
+        ("NEST BOX BUILDER", 57),
+        ("OMNIVORE EXPERT", 31),
+        ("PASSERINE SPECIALIST", 63),
+        ("PHOTOGRAPHER", 63),
+        ("PLATFORM BUILDER", 56),
+        ("PRAIRIE MANAGER", 33),
+        ("RODENTOLOGIST", 26),
+        ("VITICULTURALIST", 38),
+        ("WETLAND SCIENTIST", 48),
+        ("WILDLIFE GARDENER", 57),
+    ];
+    for (name, count) in expected {
+        let card = BONUS_CARDS
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap_or_else(|| panic!("no card {name}"));
+        let (BonusRule::Count { birds, .. } | BonusRule::Tiered { birds, .. }) = card.rule else {
+            panic!("{name} is not a bird-count card");
+        };
+        let matching = (0..BIRDS.len()).filter(|&b| birds[b / 64] >> (b % 64) & 1 == 1).count();
+        assert_eq!(matching, count, "{name}");
+    }
+}
+
+#[test]
+fn anatomist_counts_the_right_names() {
+    use wingspan_core::cards::{BIRDS, BONUS_CARDS};
+    use wingspan_core::types::BonusRule;
+    let card = BONUS_CARDS.iter().find(|c| c.name == "ANATOMIST").unwrap();
+    let BonusRule::Tiered { birds, .. } = card.rule else {
+        panic!()
+    };
+    let counts = |name: &str| {
+        let i = BIRDS
+            .iter()
+            .position(|b| b.name.eq_ignore_ascii_case(name))
+            .unwrap_or_else(|| panic!("{name}"));
+        birds[i / 64] >> (i % 64) & 1 == 1
+    };
+    for yes in [
+        "Great Crested Flycatcher",
+        "Red-bellied Woodpecker",
+        "Red-breasted Merganser",
+        "Black-chinned Hummingbird",
+    ] {
+        assert!(counts(yes), "{yes}");
+    }
+    // HOOD and TUFT are not in the official list of body parts, and BURROWING only ends in WING by accident.
+    for no in ["Hooded Merganser", "Hooded Warbler", "Tufted Titmouse", "Burrowing Owl"] {
+        assert!(!counts(no), "{no}");
+    }
+}

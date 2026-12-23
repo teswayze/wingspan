@@ -113,6 +113,8 @@ pub struct Game {
     /// When set, the random generator is reseeded from this at the start of every turn, so a "world" plays out
     /// the same way whatever the players did in earlier turns.
     pub world_seed: Option<u64>,
+    /// Recorded events, when logging is on (see `crate::log`).
+    pub log: crate::log::EventLog,
     pub rng: Rng,
 }
 
@@ -155,6 +157,7 @@ impl Game {
             draft_pool: ArrayVec::new(),
             bonus_pool: ArrayVec::new(),
             chance_count: 0,
+            log: Default::default(),
             world_seed: None,
             rng,
         };
