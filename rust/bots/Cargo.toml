@@ -1,0 +1,7 @@
+[package]
+name = "wingspan-bots"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+wingspan-core = { path = "../core" }

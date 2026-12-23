@@ -239,7 +239,7 @@ def score_of_n_birds_named(card, name: str, n: int) -> int:
     "name, counts",
     [
         ("CANVASBACK", True),  # ends in BACK
-        ("TUFTED TITMOUSE", True),  # tufted: the card icon shows a tuft
+        ("TUFTED TITMOUSE", False),  # TUFT is not in the official body-part appendix
         ("RED-HEADED WOODPECKER", True),  # HEADED
         ("RED-WINGED BLACKBIRD", True),
         ("BLACK-BILLED MAGPIE", True),
@@ -433,7 +433,7 @@ def test_every_card_scores_without_error_on_real_birds():
             assert isinstance(points, int) and 0 <= points <= 30, (card.name, points)
 
 
-@pytest.mark.parametrize("name", ["CANVASBACK", "TUFTED TITMOUSE"])
+@pytest.mark.parametrize("name", ["CANVASBACK", "RED-HEADED WOODPECKER"])
 def test_real_birds_that_the_anatomist_should_count(name):
     bird = next(b for b in BIRDS if b.name == name)
     assert CARDS["ANATOMIST"].score(board_with(bird, bird)) == 3
@@ -496,7 +496,7 @@ def test_matching_bird_counts_handshake_with_wingsearch():
                 counts[card.name] += 1
 
     assert counts == {
-        "ANATOMIST": 45,
+        "ANATOMIST": 44,
         "BACKYARD BIRDER": 77,
         "BIRD COUNTER": 27,
         "BIRD FEEDER": 78,

@@ -121,8 +121,7 @@ COLOR_WORDS = (
 )
 
 
-# Official appendix list, plus TUFT (not in the appendix, so Tufted Titmouse counts
-# here; delete it to follow the rules strictly).
+# Official appendix list.
 BODY_PART_WORDS = (
     "BACK",
     "BEAK",
@@ -142,7 +141,6 @@ BODY_PART_WORDS = (
     "SHOULDER",
     "TAIL",
     "THROAT",
-    "TUFT",
     "WING",
 )
 
