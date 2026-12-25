@@ -100,6 +100,7 @@ fn search_prefers_playing_a_free_bird_worth_points() {
         iterations: 30,
         exploration: 10.0,
         max_clumps: 1000,
+        shared_tree: true,
     };
     let result = search(&game, &config, 1);
     let best = &result.options[result.best];

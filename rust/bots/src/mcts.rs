@@ -66,6 +66,9 @@ pub struct Config {
     /// `sample_clumps`), the same sample in every world, so the cost of a search stays
     /// about what it is for an ordinary position.
     pub max_clumps: usize,
+    /// Search with one tree shared by all worlds up to the first chance event (the default), rather than
+    /// comparing flat clumps.
+    pub shared_tree: bool,
 }
 
 impl Default for Config {
@@ -76,6 +79,7 @@ impl Default for Config {
             iterations: 200,
             exploration: 10.0,
             max_clumps: 1000,
+            shared_tree: true,
         }
     }
 }
@@ -288,8 +292,10 @@ fn search_world(
         .collect()
 }
 
-/// Search from the position `game` (a decision of some player is pending, and that player is searching).
-pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
+/// The first way of searching: compare whole clumps of the searching player's decisions as separate root options
+/// (see [`clumps`]). It favours options that split into many clumps, because the best of many noisy estimates
+/// looks better than one estimate, so [`search`] is the default.
+pub fn search_flat(game: &Game, config: &Config, seed: u64) -> SearchResult {
     let me = game.pending().expect("a decision is pending").player as usize;
     let mut clump_list = clumps(game, me);
     let clumps_found = clump_list.len();
@@ -331,6 +337,229 @@ pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
         best,
         worlds: worlds.len(),
         clumps_found,
+    }
+}
+
+/// One decision of the searching player in the tree shared by every world. Its position differs from world to
+/// world only in hidden things, so as long as no chance event or other player has intervened the same answers
+/// are available everywhere and what they are worth can be pooled.
+struct SharedNode {
+    edges: Vec<SharedEdge>,
+    visits: u32,
+}
+
+struct SharedEdge {
+    visits: u32,
+    sum: f64,
+    next: Next,
+}
+
+enum Next {
+    Unvisited,
+    /// Another of my decisions, still before any chance event.
+    Shared(usize),
+    /// Chance or another player came first, so from here each world has a tree of its own: the root of world
+    /// `w`'s subtree in the arena, once it has been visited.
+    Worlds(Vec<Option<usize>>),
+    /// The game ended.
+    End,
+}
+
+fn mine_before_chance(state: &Game, me: usize, chance: u32) -> bool {
+    state.chance_count == chance && state.pending().is_some_and(|d| d.player as usize == me)
+}
+
+/// One pass of UCT through a single world's own tree, starting at `at`, backing the value up along the way.
+fn world_pass(nodes: &mut Vec<Node>, at: usize, config: &Config, rng: &mut Rng) -> [f64; MAX_SEATS] {
+    let mut at = at;
+    let mut path: Vec<(usize, usize)> = vec![];
+    let value = loop {
+        let node = &nodes[at];
+        if node.edges.is_empty() {
+            let mut end = node.state.clone();
+            roll_out(&mut end, config.rollout, rng);
+            break leaf_value(&end);
+        }
+        let unvisited: Vec<usize> = (0..node.edges.len())
+            .filter(|&e| node.edges[e].child.is_none())
+            .collect();
+        let edge = if !unvisited.is_empty() {
+            unvisited[rng.below(unvisited.len())]
+        } else {
+            let log_n = (node.visits.max(1) as f64).ln();
+            let player = node.player;
+            (0..node.edges.len())
+                .max_by(|&a, &b| {
+                    let score = |e: usize| {
+                        let edge = &node.edges[e];
+                        edge.sum[player] / edge.visits as f64 + config.exploration * (log_n / edge.visits as f64).sqrt()
+                    };
+                    score(a).total_cmp(&score(b))
+                })
+                .unwrap()
+        };
+        path.push((at, edge));
+        match nodes[at].edges[edge].child {
+            Some(child) => at = child,
+            None => {
+                let mut state = nodes[at].state.clone();
+                state.apply(nodes[at].edges[edge].answer);
+                let mut end = state.clone();
+                roll_out(&mut end, config.rollout, rng);
+                let value = leaf_value(&end);
+                nodes.push(make_node(state));
+                let child = nodes.len() - 1;
+                nodes[at].edges[edge].child = Some(child);
+                break value;
+            }
+        }
+    };
+    for (node, edge) in path {
+        nodes[node].visits += 1;
+        let e = &mut nodes[node].edges[edge];
+        e.visits += 1;
+        for (sum, v) in e.sum.iter_mut().zip(value.iter()) {
+            *sum += v;
+        }
+    }
+    value
+}
+
+/// The default search. My own decisions up to the first chance event or other player's move form a single tree
+/// shared by all worlds, searched by UCT, so an option's value is an average over the worlds (and so over the
+/// chance that follows it), not the best of many separate estimates. Past that point each world has its own tree.
+pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
+    if !config.shared_tree {
+        return search_flat(game, config, seed);
+    }
+    let me = game.pending().expect("a decision is pending").player as usize;
+    let worlds = make_worlds(game, me, config.min_worlds, seed);
+    let mut rng = Rng::new(seed ^ 0xA5A5_5A5A);
+    let chance = game.chance_count;
+    let mut shared = vec![SharedNode {
+        edges: vec![],
+        visits: 0,
+    }];
+    let mut arena: Vec<Node> = vec![];
+    for pass in 0..worlds.len() * config.iterations {
+        let w = pass % worlds.len();
+        let mut state = worlds[w].clone();
+        let mut at = 0;
+        let mut path: Vec<(usize, usize)> = vec![];
+        let value = loop {
+            if shared[at].edges.is_empty() {
+                let options = state.pending().expect("a decision is pending").options.len();
+                shared[at].edges = (0..options)
+                    .map(|_| SharedEdge {
+                        visits: 0,
+                        sum: 0.0,
+                        next: Next::Unvisited,
+                    })
+                    .collect();
+            }
+            let node = &shared[at];
+            let unvisited: Vec<usize> = (0..node.edges.len()).filter(|&e| node.edges[e].visits == 0).collect();
+            let edge = if !unvisited.is_empty() {
+                unvisited[rng.below(unvisited.len())]
+            } else {
+                let log_n = (node.visits.max(1) as f64).ln();
+                (0..node.edges.len())
+                    .max_by(|&a, &b| {
+                        let score = |e: usize| {
+                            let edge = &node.edges[e];
+                            edge.sum / edge.visits as f64 + config.exploration * (log_n / edge.visits as f64).sqrt()
+                        };
+                        score(a).total_cmp(&score(b))
+                    })
+                    .unwrap()
+            };
+            path.push((at, edge));
+            state.apply(edge);
+            if state.pending().is_none() {
+                let value = leaf_value(&state)[me];
+                shared[at].edges[edge].next = Next::End;
+                break [value; MAX_SEATS];
+            }
+            if mine_before_chance(&state, me, chance) {
+                match shared[at].edges[edge].next {
+                    Next::Shared(child) => at = child,
+                    _ => {
+                        let mut end = state.clone();
+                        roll_out(&mut end, config.rollout, &mut rng);
+                        let value = leaf_value(&end);
+                        shared.push(SharedNode {
+                            edges: vec![],
+                            visits: 0,
+                        });
+                        shared[at].edges[edge].next = Next::Shared(shared.len() - 1);
+                        break value;
+                    }
+                }
+            } else {
+                let slots = match &mut shared[at].edges[edge].next {
+                    Next::Worlds(slots) => slots,
+                    next => {
+                        *next = Next::Worlds(vec![None; worlds.len()]);
+                        let Next::Worlds(slots) = next else { unreachable!() };
+                        slots
+                    }
+                };
+                match slots[w] {
+                    Some(root) => break world_pass(&mut arena, root, config, &mut rng),
+                    None => {
+                        let mut end = state.clone();
+                        roll_out(&mut end, config.rollout, &mut rng);
+                        let value = leaf_value(&end);
+                        arena.push(make_node(state));
+                        slots[w] = Some(arena.len() - 1);
+                        break value;
+                    }
+                }
+            }
+        };
+        for (node, edge) in path {
+            shared[node].visits += 1;
+            let e = &mut shared[node].edges[edge];
+            e.visits += 1;
+            e.sum += value[me];
+        }
+    }
+    // Report each root option with the line of play that was searched most under it.
+    let root = &shared[0];
+    let options: Vec<RootOption> = root
+        .edges
+        .iter()
+        .enumerate()
+        .map(|(first, edge)| {
+            let mut sequence = vec![first];
+            let mut next = &edge.next;
+            while let Next::Shared(id) = next {
+                let node = &shared[*id];
+                let Some(best) = (0..node.edges.len()).max_by_key(|&e| node.edges[e].visits) else {
+                    break;
+                };
+                if node.edges[best].visits == 0 {
+                    break;
+                }
+                sequence.push(best);
+                next = &node.edges[best].next;
+            }
+            RootOption {
+                sequence,
+                value: if edge.visits > 0 {
+                    edge.sum / edge.visits as f64
+                } else {
+                    f64::NEG_INFINITY
+                },
+            }
+        })
+        .collect();
+    let best = (0..root.edges.len()).max_by_key(|&e| root.edges[e].visits).unwrap();
+    SearchResult {
+        clumps_found: options.len(),
+        options,
+        best,
+        worlds: worlds.len(),
     }
 }
 

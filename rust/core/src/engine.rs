@@ -1004,9 +1004,19 @@ impl Game {
                 let rolls = 5 - self.feeder.len();
                 self.chance_count += 1;
                 let mut success = false;
+                let mut dice = ArrayVec::<FoodDie, 5>::new();
                 for _ in 0..rolls {
-                    success |= FoodDie::ALL[self.rng.below(6)].meets(1 << food as u8);
+                    let die = FoodDie::ALL[self.rng.below(6)];
+                    success |= die.meets(1 << food as u8);
+                    dice.push(die);
                 }
+                self.note(crate::log::LogEvent::HuntRolled {
+                    player: s,
+                    card,
+                    food,
+                    dice,
+                    success,
+                });
                 if success {
                     self.bird_at_mut(seat, slot).cached += 1;
                     self.push(Frame::Pink {
@@ -1018,7 +1028,14 @@ impl Game {
             }
             Power::HuntForBird(limit) => {
                 let drawn = self.draw_from_deck();
-                if BIRDS[drawn as usize].wingspan < limit {
+                let success = BIRDS[drawn as usize].wingspan < limit;
+                self.note(crate::log::LogEvent::HuntRevealed {
+                    player: s,
+                    card,
+                    revealed: drawn,
+                    success,
+                });
+                if success {
                     self.bird_at_mut(seat, slot).tucked += 1;
                     self.push(Frame::Pink {
                         event: Event::Hunt,

@@ -111,7 +111,13 @@ pub fn bird_card(card: u8, state: Option<&BirdSlot>) -> Vec<String> {
         Color::Pink => "PINK",
         Color::White => "WHITE",
     };
-    let hunt = if b.power.is_hunt() { ", HUNT" } else { "" };
+    let hunt = if b.power.is_hunt() {
+        ", HUNT"
+    } else if b.flock {
+        ", FLOCK"
+    } else {
+        ""
+    };
     if b.text.is_empty() {
         lines.push(row("No power"));
     } else {
@@ -210,5 +216,25 @@ pub fn goal_text(goal: Goal) -> String {
         Goal::EggsInHabitat(h) => format!("Number of eggs in {}", habitat_upper(h)),
         Goal::TotalBirds => "Total number of birds".into(),
         Goal::SetsOfEggsInEachHabitat => "Sets of eggs in each habitat".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn predator_and_flocking_powers_are_labelled_on_the_card() {
+        let text = |label: &str| {
+            let card = (0..BIRDS.len() as u8)
+                .find(|&c| match label {
+                    "HUNT" => BIRDS[c as usize].power.is_hunt(),
+                    _ => BIRDS[c as usize].flock,
+                })
+                .unwrap();
+            bird_card(card, None).join("\n")
+        };
+        assert!(text("HUNT").contains(", HUNT]"));
+        assert!(text("FLOCK").contains(", FLOCK]"));
     }
 }

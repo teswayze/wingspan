@@ -159,6 +159,8 @@ pub struct BirdCard {
     pub nest_size: u8,
     pub wingspan: u16,
     pub power: Power,
+    /// A flocking power (tucking cards behind birds).
+    pub flock: bool,
     /// The power as printed on the card, e.g. `WHEN ACTIVATED: Gain 1 SEED ...` (empty for no power).
     pub text: &'static str,
 }

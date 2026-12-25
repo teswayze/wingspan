@@ -94,6 +94,21 @@ pub enum LogEvent {
         player: u8,
         card: u8,
     },
+    /// A predator rolled dice for food (the dice that were not in the birdfeeder).
+    HuntRolled {
+        player: u8,
+        card: u8,
+        food: Food,
+        dice: ArrayVec<FoodDie, 5>,
+        success: bool,
+    },
+    /// A predator turned over the top card of the deck to see whether its wingspan was small enough.
+    HuntRevealed {
+        player: u8,
+        card: u8,
+        revealed: u8,
+        success: bool,
+    },
     RoundScored {
         round: u8,
         goal: Goal,

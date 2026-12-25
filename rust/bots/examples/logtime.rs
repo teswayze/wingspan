@@ -3,7 +3,11 @@ use wingspan_bots::mcts::{Config, Rollout, search};
 use wingspan_core::score::GoalBoard;
 use wingspan_core::state::Game;
 fn main() {
-    let config = Config { rollout: Rollout::Game, iterations: 300, ..Config::default() };
+    let config = Config {
+        rollout: Rollout::Game,
+        iterations: 300,
+        ..Config::default()
+    };
     for logging in [false, true] {
         let mut game = Game::start(2, GoalBoard::Green, 3);
         if logging {

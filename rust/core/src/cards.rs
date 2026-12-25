@@ -21,6 +21,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -36,6 +37,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::BroodParasite(NestType::Ground),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a GROUND nest.",
     },
     BirdCard {
@@ -51,6 +53,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 107,
         power: Power::BenefitForSmallest(Habitat::Wetlands),
+        flock: false,
         text: "WHEN ACTIVATED: Player(s) with the fewest birds in their WETLANDS draw 1 bird card.",
     },
     BirdCard {
@@ -62,6 +65,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 61,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -73,6 +77,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 99,
         power: Power::EatEggs(1),
+        flock: false,
         text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
@@ -84,6 +89,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::GainThreeFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN PLAYED: Gain 3 SEED from the supply",
     },
     BirdCard {
@@ -95,6 +101,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 56,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -106,6 +113,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 81,
         power: Power::BirdCardDraft,
+        flock: false,
         text: "WHEN PLAYED: Draw bird cards equal to the number of players +1. Starting with you and proceeding clockwise, each player selects 1 of those cards and places it into their hand. You keep the last card.",
     },
     BirdCard {
@@ -120,6 +128,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 31,
             cache: false,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 food from the birdfeeder.",
     },
     BirdCard {
@@ -131,6 +140,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 43,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -142,6 +152,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 274,
         power: Power::DiscardFoodTuckTwo(Food::Fish),
+        flock: true,
         text: "WHEN ACTIVATED: discard 1 FISH to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
@@ -157,6 +168,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 46,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -168,6 +180,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 114,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -179,6 +192,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 13,
         power: Power::BirdfeederDraft,
+        flock: false,
         text: "WHEN ACTIVATED: Each player gains 1 food from the birdfeeder, starting with the player of your choice",
     },
     BirdCard {
@@ -194,6 +208,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::LayOnTypedNests(NestType::Cavity),
+        flock: false,
         text: "WHEN PLAYED: Lay 1 egg on each of your birds with a CAVITY nest",
     },
     BirdCard {
@@ -209,6 +224,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 53,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -220,6 +236,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 23,
         power: Power::LayEggOnAnyBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
@@ -235,6 +252,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 203,
         power: Power::GainAllFromFeeder(Food::Fish),
+        flock: false,
         text: "WHEN PLAYED: Gain all FISH that are in the birdfeeder.",
     },
     BirdCard {
@@ -250,6 +268,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::AllPlayersGainFromSupply(Food::Fruit),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 FRUIT from the supply.",
     },
     BirdCard {
@@ -261,6 +280,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 107,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -272,6 +292,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 38,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -283,6 +304,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 107,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -298,6 +320,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 71,
         power: Power::BroodParasite(NestType::Cavity),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a CAVITY nest.",
     },
     BirdCard {
@@ -309,6 +332,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 18,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -323,6 +347,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             habitat: Habitat::Wetlands,
             food: Food::Fish,
         },
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player plays a bird in their WETLANDS, gain 1 FISH from the supply.",
     },
     BirdCard {
@@ -338,6 +363,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -349,6 +375,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -360,6 +387,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 61,
         power: Power::DrawThenDiscardAtEnd(1),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -371,6 +399,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 150,
         power: Power::Scavenge,
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
@@ -382,6 +411,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 76,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        flock: true,
         text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
@@ -393,6 +423,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 64,
         power: Power::Scavenge,
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
@@ -404,6 +435,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 8,
         power: Power::AllPlayersGainFromSupply(Food::Fruit),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 FRUIT from the supply.",
     },
     BirdCard {
@@ -419,6 +451,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::EatEggs(1),
+        flock: false,
         text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
@@ -430,6 +463,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 74,
         power: Power::DrawTwo,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 cards.",
     },
     BirdCard {
@@ -445,6 +479,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -459,6 +494,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -470,6 +506,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 15,
         power: Power::GainFromSupply(Food::Worm),
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -481,6 +518,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -496,6 +534,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 30,
         power: Power::LayOnTypedNests(NestType::Ground),
+        flock: false,
         text: "WHEN PLAYED: Lay 1 egg on each of your birds with a GROUND nest",
     },
     BirdCard {
@@ -507,6 +546,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 114,
         power: Power::DrawAllFromTray,
+        flock: false,
         text: "WHEN PLAYED: Draw the 3 face-up cards in the bird tray.",
     },
     BirdCard {
@@ -518,6 +558,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 41,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -529,6 +570,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 85,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -540,6 +582,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 0,
         wingspan: 36,
         power: Power::BroodParasite(NestType::Bowl),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
@@ -551,6 +594,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 201,
         power: Power::GainThreeFromSupply(Food::Fish),
+        flock: false,
         text: "WHEN PLAYED: Gain 3 FISH from the supply",
     },
     BirdCard {
@@ -562,6 +606,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 0,
         wingspan: 30,
         power: Power::BroodParasite(NestType::Bowl),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
@@ -573,6 +618,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 53,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -584,6 +630,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 15,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -595,6 +642,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 277,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -610,6 +658,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 36,
         power: Power::LayEggOnThisBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
@@ -621,6 +670,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 132,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        flock: true,
         text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
@@ -632,6 +682,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 82,
         power: Power::AllPlayersDraw,
+        flock: false,
         text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
@@ -643,6 +694,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 20,
         power: Power::CacheFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
@@ -654,6 +706,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 20,
         power: Power::DrawTwo,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 cards.",
     },
     BirdCard {
@@ -665,6 +718,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 30,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -676,6 +730,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::LayEggOnAnyBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
@@ -687,6 +742,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::TuckThenGain(4),
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 FRUIT from the supply.",
     },
     BirdCard {
@@ -698,6 +754,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -713,6 +770,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 25,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -724,6 +782,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 112,
         power: Power::EatEggs(2),
+        flock: false,
         text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 2 food from the supply.",
     },
     BirdCard {
@@ -735,6 +794,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 36,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -746,6 +806,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::LayEggOnAnyBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
@@ -757,6 +818,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 61,
         power: Power::DrawThenDiscardAtEnd(1),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -771,6 +833,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -782,6 +845,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 43,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -793,6 +857,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 117,
         power: Power::BenefitForSmallest(Habitat::Wetlands),
+        flock: false,
         text: "WHEN ACTIVATED: Player(s) with the fewest birds in their WETLANDS draw 1 bird card.",
     },
     BirdCard {
@@ -804,6 +869,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 86,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -815,6 +881,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 56,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -826,6 +893,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 135,
         power: Power::EatEggs(2),
+        flock: false,
         text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 2 food from the supply.",
     },
     BirdCard {
@@ -837,6 +905,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 18,
         power: Power::DrawThenDiscardAtEnd(2),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -848,6 +917,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -859,6 +929,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::TuckThenGain(2),
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 SEED from the supply.",
     },
     BirdCard {
@@ -874,6 +945,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -885,6 +957,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 132,
         power: Power::DiscardFoodTuckTwo(Food::Fish),
+        flock: true,
         text: "WHEN ACTIVATED: discard 1 FISH to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
@@ -896,6 +969,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -907,6 +981,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 33,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -921,6 +996,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             habitat: Habitat::Forest,
             food: Food::Worm,
         },
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player plays a bird in their FOREST, gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -932,6 +1008,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::AllPlayersGainFromSupply(Food::Worm),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -943,6 +1020,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 51,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -954,6 +1032,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 142,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -965,6 +1044,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::EatEggs(1),
+        flock: false,
         text: "WHEN ACTIVATED: Discard one egg from any of your other birds to gain 1 food from the supply.",
     },
     BirdCard {
@@ -976,6 +1056,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 79,
         power: Power::DrawThenDiscardAtEnd(1),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 1 card. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -987,6 +1068,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::DiscardEggDrawTwo,
+        flock: false,
         text: "WHEN ACTIVATED: Discard 1 egg to draw 2 cards.",
     },
     BirdCard {
@@ -1002,6 +1084,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 201,
         power: Power::HuntForBird(100),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1013,6 +1096,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::LayEggOnAnyBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on any bird.",
     },
     BirdCard {
@@ -1028,6 +1112,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::RepeatBrownPower { hunt_only: false },
+        flock: false,
         text: "WHEN ACTIVATED: Repeat a brown power on another bird in this habitat.",
     },
     BirdCard {
@@ -1039,6 +1124,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 183,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1053,6 +1139,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 1,
             cache: false,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM from the birdfeeder, if available.",
     },
     BirdCard {
@@ -1068,6 +1155,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 130,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1083,6 +1171,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 112,
         power: Power::HuntForBird(100),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1098,6 +1187,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 71,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1109,6 +1199,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 56,
         power: Power::HuntForBird(50),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 50cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1120,6 +1211,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 66,
         power: Power::TradeFood,
+        flock: false,
         text: "WHEN ACTIVATED: Trade 1 food for any other type from the supply.",
     },
     BirdCard {
@@ -1135,6 +1227,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 30,
         power: Power::BenefitForSmallest(Habitat::Forest),
+        flock: false,
         text: "WHEN ACTIVATED: Player(s) with the fewest birds in their FOREST gain 1 food from the birdfeeder.",
     },
     BirdCard {
@@ -1146,6 +1239,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 61,
         power: Power::RepeatBrownPower { hunt_only: true },
+        flock: false,
         text: "WHEN ACTIVATED: Repeat a HUNT power in this habitat.",
     },
     BirdCard {
@@ -1157,6 +1251,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -1168,6 +1263,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::OtherPlaysBirdTuck(Habitat::Grassland),
+        flock: true,
         text: "ONCE BETWEEN TURNS: When another player plays a bird in their GRASSLAND, tuck 1 card from your hand behind this bird.",
     },
     BirdCard {
@@ -1179,6 +1275,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 25,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -1190,6 +1287,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 15,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1201,6 +1299,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::LayOnTypedNests(NestType::Platform),
+        flock: false,
         text: "WHEN PLAYED: Lay 1 egg on each of your birds with a PLATFORM nest",
     },
     BirdCard {
@@ -1219,6 +1318,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 5,
             cache: false,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
@@ -1230,6 +1330,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
@@ -1241,6 +1342,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 46,
         power: Power::DiscardEggDrawTwo,
+        flock: false,
         text: "WHEN ACTIVATED: Discard 1 egg to draw 2 cards.",
     },
     BirdCard {
@@ -1252,6 +1354,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 51,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1267,6 +1370,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::AllPlayersLayOnNest(NestType::Bowl),
+        flock: false,
         text: "WHEN ACTIVATED: All players lay 1 egg on any 1 BOWL bird. You may lay 1 egg on 1 additional BOWL bird.",
     },
     BirdCard {
@@ -1278,6 +1382,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 20,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -1289,6 +1394,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 30,
         power: Power::OtherGainsFoodCache(Food::Mouse),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'gain food' action, if they gain any number of MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -1300,6 +1406,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 89,
         power: Power::DrawOne,
+        flock: false,
         text: "WHEN ACTIVATED: Draw 1 card.",
     },
     BirdCard {
@@ -1311,6 +1418,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 79,
         power: Power::HuntForFood(Food::Mouse),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are MOUSE, cache 1 MOUSE from the supply on this bird.",
     },
     BirdCard {
@@ -1322,6 +1430,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 36,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1333,6 +1442,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
@@ -1344,6 +1454,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 46,
         power: Power::LayEggOnThisBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
@@ -1359,6 +1470,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 33,
         power: Power::LayEggOnThisBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
@@ -1370,6 +1482,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 30,
         power: Power::GainFromSupply(Food::Fruit),
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 FRUIT from the supply.",
     },
     BirdCard {
@@ -1381,6 +1494,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 51,
         power: Power::GainAllFromFeeder(Food::Worm),
+        flock: false,
         text: "WHEN PLAYED: Gain all WORM that are in the birdfeeder.",
     },
     BirdCard {
@@ -1392,6 +1506,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 109,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1403,6 +1518,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 36,
         power: Power::RepeatBrownPower { hunt_only: false },
+        flock: false,
         text: "WHEN ACTIVATED: Repeat a brown power on another bird in this habitat.",
     },
     BirdCard {
@@ -1418,6 +1534,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 76,
         power: Power::AllPlayersDraw,
+        flock: false,
         text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
@@ -1429,6 +1546,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 160,
         power: Power::AllPlayersGainFromSupply(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 FISH from the supply.",
     },
     BirdCard {
@@ -1444,6 +1562,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1455,6 +1574,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 22,
         power: Power::GainFromSupply(Food::Worm),
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -1466,6 +1586,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 104,
         power: Power::HuntForBird(100),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 100cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1477,6 +1598,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 41,
         power: Power::DrawThenDiscardAtEnd(2),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -1488,6 +1610,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 74,
         power: Power::AllPlayersLayOnNest(NestType::Cavity),
+        flock: false,
         text: "WHEN ACTIVATED: All players lay 1 egg on any 1 CAVITY bird. You may lay 1 egg on 1 additional CAVITY bird.",
     },
     BirdCard {
@@ -1499,6 +1622,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 23,
         power: Power::TuckThenGain(2),
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 SEED from the supply.",
     },
     BirdCard {
@@ -1514,6 +1638,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -1525,6 +1650,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 56,
         power: Power::AllPlayersDraw,
+        flock: false,
         text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
@@ -1536,6 +1662,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 46,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -1547,6 +1674,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 20,
         power: Power::TuckThenGain(3),
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 WORM or SEED from the supply.",
     },
     BirdCard {
@@ -1558,6 +1686,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 28,
         power: Power::AllPlayersGainFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 SEED from the supply.",
     },
     BirdCard {
@@ -1572,6 +1701,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -1583,6 +1713,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 78,
         power: Power::DrawThenDiscardAtEnd(2),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -1594,6 +1725,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 23,
         power: Power::CacheFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
@@ -1605,6 +1737,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 36,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1616,6 +1749,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 25,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1630,6 +1764,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -1641,6 +1776,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 102,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1652,6 +1788,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 124,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1663,6 +1800,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 33,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -1674,6 +1812,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 122,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -1692,6 +1831,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 6,
             cache: false,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
@@ -1707,6 +1847,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 127,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1718,6 +1859,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 20,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1729,6 +1871,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 10,
         power: Power::BirdfeederDraft,
+        flock: false,
         text: "WHEN ACTIVATED: Each player gains 1 food from the birdfeeder, starting with the player of your choice",
     },
     BirdCard {
@@ -1740,6 +1883,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 48,
         power: Power::DrawThenDiscardAtEnd(2),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -1751,6 +1895,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 196,
         power: Power::DiscardFoodTuckTwo(Food::Seed),
+        flock: true,
         text: "WHEN ACTIVATED: discard 1 SEED to tuck 2 birds from the deck behind this card.",
     },
     BirdCard {
@@ -1762,6 +1907,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 18,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1777,6 +1923,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 33,
         power: Power::LayOnTypedNests(NestType::Bowl),
+        flock: false,
         text: "WHEN PLAYED: Lay 1 egg on each of your birds with a BOWL nest",
     },
     BirdCard {
@@ -1788,6 +1935,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 6,
         wingspan: 36,
         power: Power::LayEggOnThisBird,
+        flock: false,
         text: "WHEN ACTIVATED: Lay 1 egg on this bird.",
     },
     BirdCard {
@@ -1803,6 +1951,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::AllPlayersGainFromSupply(Food::Worm),
+        flock: false,
         text: "WHEN ACTIVATED: All players gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -1814,6 +1963,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 104,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -1825,6 +1975,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 20,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -1836,6 +1987,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 102,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1847,6 +1999,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::AllPlayersDraw,
+        flock: false,
         text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
@@ -1858,6 +2011,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 28,
         power: Power::GainFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the supply.",
     },
     BirdCard {
@@ -1869,6 +2023,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -1883,6 +2038,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 2,
             cache: true,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 SEED from the birdfeeder, if available. You may cache it on this bird.",
     },
     BirdCard {
@@ -1894,6 +2050,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 130,
         power: Power::HuntForBird(75),
+        flock: false,
         text: "WHEN ACTIVATED: Look at a card from the deck. If less than 75cm, tuck it behind this bird. If not, discard it.",
     },
     BirdCard {
@@ -1905,6 +2062,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 38,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -1916,6 +2074,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 203,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -1927,6 +2086,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::PlayAdditionalBird,
+        flock: false,
         text: "WHEN PLAYED: Play an additional bird in this bird's habitat. Pay its normal cost.",
     },
     BirdCard {
@@ -1938,6 +2098,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 170,
         power: Power::Scavenge,
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player's predator succeeds, gain 1 die from the birdfeeder.",
     },
     BirdCard {
@@ -1949,6 +2110,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 31,
         power: Power::TuckThenGain(1),
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -1960,6 +2122,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 36,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
     BirdCard {
@@ -1971,6 +2134,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 38,
         power: Power::AllPlayersLayOnNest(NestType::Ground),
+        flock: false,
         text: "WHEN ACTIVATED: All players lay 1 egg on any 1 GROUND bird. You may lay 1 egg on 1 additional GROUND bird.",
     },
     BirdCard {
@@ -1989,6 +2153,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
             restrict: 5,
             cache: false,
         },
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM/FRUIT from the birdfeeder, if available.",
     },
     BirdCard {
@@ -2000,6 +2165,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 28,
         power: Power::CacheFromSupply(Food::Seed),
+        flock: false,
         text: "WHEN ACTIVATED: Cache 1 SEED from the supply on this bird.",
     },
     BirdCard {
@@ -2011,6 +2177,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 25,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -2026,6 +2193,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 91,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -2037,6 +2205,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 38,
         power: Power::TuckAndLayEggOnAnyBird,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, lay 1 egg on any bird.",
     },
     BirdCard {
@@ -2048,6 +2217,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 1,
         wingspan: 221,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -2063,6 +2233,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 5,
         wingspan: 135,
         power: Power::None,
+        flock: false,
         text: "",
     },
     BirdCard {
@@ -2074,6 +2245,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 66,
         power: Power::HuntForFood(Food::Fish),
+        flock: false,
         text: "WHEN ACTIVATED: Roll all dice not in birdfeeder. If any are FISH, cache 1 FISH from the supply on this bird.",
     },
     BirdCard {
@@ -2085,6 +2257,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 41,
         power: Power::AllPlayersDraw,
+        flock: false,
         text: "WHEN ACTIVATED: All players draw 1 card from the deck.",
     },
     BirdCard {
@@ -2100,6 +2273,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 76,
         power: Power::DrawThenDiscardAtEnd(2),
+        flock: false,
         text: "WHEN ACTIVATED: Draw 2 cards. If you do, discard 1 card from your hand at the end of your turn.",
     },
     BirdCard {
@@ -2111,6 +2285,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 155,
         power: Power::DrawTwoBonusKeepOne,
+        flock: false,
         text: "WHEN PLAYED: Draw 2 new bonus cards and keep 1.",
     },
     BirdCard {
@@ -2122,6 +2297,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 41,
         power: Power::GainFromSupply(Food::Worm),
+        flock: false,
         text: "WHEN ACTIVATED: Gain 1 WORM from the supply.",
     },
     BirdCard {
@@ -2133,6 +2309,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 2,
         wingspan: 46,
         power: Power::BroodParasite(NestType::Bowl),
+        flock: false,
         text: "ONCE BETWEEN TURNS: When another player takes the 'lay eggs' action, lay one egg on another bird with a BOWL nest.",
     },
     BirdCard {
@@ -2148,6 +2325,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 25,
         power: Power::MoveIfRightmost,
+        flock: false,
         text: "WHEN ACTIVATED: If this bird is to the right of all other birds in its habitat, move it to another habitat.",
     },
     BirdCard {
@@ -2159,6 +2337,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 3,
         wingspan: 38,
         power: Power::TuckAndLayEggOnThis,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 card from your hand behind this bird. If you do, you may also lay 1 egg on this bird.",
     },
     BirdCard {
@@ -2170,6 +2349,7 @@ pub static BIRDS: [BirdCard; NUM_BIRDS] = [
         nest_size: 4,
         wingspan: 23,
         power: Power::TuckAndDraw,
+        flock: true,
         text: "WHEN ACTIVATED: Tuck 1 bird from your hand behind this bird. If you do, draw one bird card.",
     },
 ];

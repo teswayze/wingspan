@@ -9,7 +9,7 @@ use wingspan_bots::{Bot, play_out};
 use wingspan_core::score::GoalBoard;
 use wingspan_core::state::Game;
 
-const NAMES: [&str; 5] = ["random", "no-rollout", "turn", "round", "game"];
+const NAMES: [&str; 6] = ["random", "no-rollout", "turn", "round", "game", "game-flat"];
 
 fn make(kind: usize, iterations: usize, seed: u64) -> Box<dyn Bot> {
     let rollout = match kind {
@@ -19,9 +19,11 @@ fn make(kind: usize, iterations: usize, seed: u64) -> Box<dyn Bot> {
         3 => Rollout::Round,
         _ => Rollout::Game,
     };
+    let shared_tree = kind != 5;
     Box::new(MctsBot::new(
         Config {
             rollout,
+            shared_tree,
             iterations,
             ..Config::default()
         },
@@ -34,11 +36,11 @@ fn main() {
     let games = args.first().copied().unwrap_or(20);
     let iterations = args.get(1).copied().unwrap_or(1000);
     let only: Option<(usize, usize)> = args.get(2).copied().zip(args.get(3).copied());
-    let mut points = [0.0f64; 5];
-    let mut scored = [0.0f64; 5];
-    let mut played = [0usize; 5];
-    for a in 0..5 {
-        for b in a + 1..5 {
+    let mut points = [0.0f64; 6];
+    let mut scored = [0.0f64; 6];
+    let mut played = [0usize; 6];
+    for a in 0..6 {
+        for b in a + 1..6 {
             if only.is_some_and(|p| p != (a, b)) {
                 continue;
             }
@@ -93,7 +95,7 @@ fn main() {
         }
     }
     println!();
-    for k in 0..5 {
+    for k in 0..6 {
         if played[k] > 0 {
             println!(
                 "{:<10} {:>5.1}/{} wins  mean score {:.1}",

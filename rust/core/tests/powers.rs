@@ -119,7 +119,16 @@ fn hunting_for_a_bird_tucks_a_small_one_and_discards_a_large_one() {
         game.deck.retain(|c| *c != top);
         game.tray.retain(|c| *c != top);
         game.deck.push(top);
+        game.enable_log();
         game.run_power(0, slot);
+        let log = game.take_log();
+        assert!(
+            log.iter().any(|e| matches!(
+                e,
+                wingspan_core::log::LogEvent::HuntRevealed { revealed, success, .. } if *revealed == top && *success == (tucked == 1)
+            )),
+            "{log:?}"
+        );
         assert_eq!(game.players[0].board.tucked(), tucked);
         assert_eq!(game.discard.contains(&top), tucked == 0);
     }
@@ -134,6 +143,16 @@ fn hunting_for_food_needs_a_die_outside_the_feeder() {
     assert!(!game.can_activate(0, slot));
     game.feeder.pop();
     assert!(game.can_activate(0, slot));
+    game.enable_log();
+    game.run_power(0, slot);
+    let log = game.take_log();
+    let rolled = log.iter().find_map(|e| match e {
+        wingspan_core::log::LogEvent::HuntRolled { dice, success, .. } => Some((dice.len(), *success)),
+        _ => None,
+    });
+    let (dice, success) = rolled.expect("the roll is logged");
+    assert_eq!(dice, 1);
+    assert_eq!(game.players[0].board.cached() == 1, success);
 }
 
 #[test]

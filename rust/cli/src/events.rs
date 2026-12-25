@@ -72,6 +72,33 @@ pub fn describe(e: &LogEvent, me: usize) -> String {
         ),
         LogEvent::Activated { player, card } => format!("{} activated {}", who(*player), bird(*card)),
         LogEvent::Skipped { player, card } => format!("{} skipped {}", who(*player), bird(*card)),
+        LogEvent::HuntRolled {
+            player,
+            card,
+            food,
+            dice,
+            success,
+        } => format!(
+            "{} hunted for {} with {}: rolled {} -> {}",
+            who(*player),
+            food_name(*food),
+            bird(*card),
+            dice.iter().map(|&d| crate::die_name(d)).collect::<Vec<_>>().join(", "),
+            if *success { "success" } else { "failed" }
+        ),
+        LogEvent::HuntRevealed {
+            player,
+            card,
+            revealed,
+            success,
+        } => format!(
+            "{} hunted with {}: revealed {} ({}cm) -> {}",
+            who(*player),
+            bird(*card),
+            bird(*revealed),
+            BIRDS[*revealed as usize].wingspan,
+            if *success { "tucked it" } else { "discarded it" }
+        ),
         LogEvent::RoundScored {
             round,
             goal,
