@@ -6,27 +6,16 @@ on:
   pull_request:
 
 jobs:
-  test:
+  rust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-
-      - name: Install dependencies
-        run: uv sync --locked
+      - name: Check formatting
+        run: cargo fmt --check
 
       - name: Lint
-        run: uv run ruff check
-
-      - name: Check formatting
-        run: uv run ruff format --check
-
-      - name: Type check
-        run: uv run ty check
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Test
-        run: uv run pytest
+        run: cargo test

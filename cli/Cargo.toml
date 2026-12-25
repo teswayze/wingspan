@@ -1,0 +1,12 @@
+[package]
+name = "wingspan-cli"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "wingspan"
+path = "src/main.rs"
+
+[dependencies]
+wingspan-core = { path = "../core" }
+wingspan-bots = { path = "../bots" }
