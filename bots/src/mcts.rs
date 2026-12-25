@@ -77,7 +77,7 @@ impl Default for Config {
             rollout: Rollout::None,
             min_worlds: 100,
             iterations: 200,
-            exploration: 10.0,
+            exploration: 20.0,
             max_clumps: 1000,
             shared_tree: true,
         }
