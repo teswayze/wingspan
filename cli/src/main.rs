@@ -366,27 +366,16 @@ fn ask_engine(game: &Game, d: &Decision, config: &Config, seed: u64) {
         config.iterations, config.min_worlds
     );
     let result = wingspan_bots::mcts::search(game, config, seed ^ 0xE61E ^ game.turn as u64);
-    // The search compares whole clumps of your own decisions (a bird, where it goes, how it is paid for), not
-    // single answers. For each answer to this decision, show the best clump that starts with it.
-    let sampled = result.clumps_found > result.options.len();
+    // For each answer to this decision: its value, and the line of play searched most under it (your decisions up to
+    // the next chance event or other player's move).
     println!("Search (expected final margin over the best opponent; best line for each option):");
     for (n, &c) in d.options.iter().enumerate() {
-        let best = result
-            .options
-            .iter()
-            .enumerate()
-            .filter(|(_, o)| o.sequence[0] == n)
-            .max_by(|a, b| a.1.value.total_cmp(&b.1.value));
         let name = choice_text(game, d.player as usize, c);
-        let Some((k, option)) = best else {
-            let why = if sampled {
-                "not searched (cut by the sample)"
-            } else {
-                "no separate line (the same position is reached by taking its options in another order)"
-            };
-            println!("  {}. {name}: {why}", n + 1);
+        let Some(option) = result.options.get(n).filter(|o| o.value.is_finite()) else {
+            println!("  {}. {name}: not searched", n + 1);
             continue;
         };
+        let k = n;
         let mut replay = game.clone();
         let mut steps = vec![];
         for &i in &option.sequence {

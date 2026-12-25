@@ -1,16 +1,15 @@
 //! Monte Carlo tree search over stratified worlds.
 //!
 //! Each world is a complete game (deck order, opponents' hands and future dice are all fixed), so inside a world
-//! every player sees everything and the game is deterministic. One tree is grown per world with plain UCT
-//! (no priors, no rollouts): a leaf is valued by the current score, each seat's score minus the best other
-//! seat's. Opponents maximise their own value (max-n).
+//! every player sees everything and the game is deterministic. Leaves are valued by playing the game on with
+//! random decisions (see [`Rollout`]) and scoring each seat as its score minus the best other seat's.
 //!
-//! The root options are not single decisions but *clumps*: complete sequences of the searching player's own
-//! decisions up to the first thing the real game has not settled (a deck draw, a dice roll, or another player's
-//! decision). Their values are averaged over the worlds.
+//! The searching player's own decisions, up to the first thing the real game has not settled (a deck draw, a dice
+//! roll, or another player's decision), form a single UCT tree shared by every world: an option's value is the
+//! average over all worlds, and so over the chance that follows it. Past that point each world grows a tree of
+//! its own, in which opponents maximise their own value (max-n).
 
-use std::collections::{HashSet, VecDeque};
-use std::hash::{Hash, Hasher};
+use std::collections::VecDeque;
 
 use wingspan_core::rng::Rng;
 use wingspan_core::state::Game;
@@ -61,14 +60,6 @@ pub struct Config {
     pub iterations: usize,
     /// UCB exploration constant, in points.
     pub exploration: f64,
-    /// The most root options to compare. A position with more clumps than this (a big board with many powers
-    /// to chain) is cut down to a sample spread evenly over the different kinds of first decision (see
-    /// `sample_clumps`), the same sample in every world, so the cost of a search stays
-    /// about what it is for an ordinary position.
-    pub max_clumps: usize,
-    /// Search with one tree shared by all worlds up to the first chance event (the default), rather than
-    /// comparing flat clumps.
-    pub shared_tree: bool,
 }
 
 impl Default for Config {
@@ -78,8 +69,6 @@ impl Default for Config {
             min_worlds: 100,
             iterations: 200,
             exploration: 20.0,
-            max_clumps: 1000,
-            shared_tree: true,
         }
     }
 }
@@ -97,52 +86,6 @@ pub struct SearchResult {
     pub options: Vec<RootOption>,
     pub best: usize,
     pub worlds: usize,
-    /// How many clumps the position has; more than `options.len()` when a sample was taken.
-    pub clumps_found: usize,
-}
-
-/// Every distinct way for `me` to play out the decisions before the game next needs chance or another player.
-pub fn clumps(game: &Game, me: usize) -> Vec<Vec<usize>> {
-    fn walk(game: &Game, me: usize, prefix: &mut Vec<usize>, out: &mut Vec<Vec<usize>>, seen: &mut HashSet<u64>) {
-        let options = game.pending().expect("a decision is pending").options.len();
-        for i in 0..options {
-            let mut next = game.clone();
-            next.apply(i);
-            prefix.push(i);
-            let chance = next.chance_count != game.chance_count;
-            let mine = next.pending().is_some_and(|d| d.player as usize == me);
-            if !chance && mine {
-                if seen.insert(next.fingerprint()) {
-                    walk(&next, me, prefix, out, seen);
-                }
-            } else {
-                // A leaf. If chance was involved the resulting position differs from world to world, so what
-                // identifies it is where it came from and the last answer.
-                let mut h = std::collections::hash_map::DefaultHasher::new();
-                if chance {
-                    (game.fingerprint(), i).hash(&mut h);
-                } else {
-                    next.fingerprint().hash(&mut h);
-                }
-                if seen.insert(h.finish() ^ 0x5bd1_e995) {
-                    out.push(prefix.clone());
-                }
-            }
-            prefix.pop();
-        }
-    }
-    let mut out = vec![];
-    let mut seen = HashSet::new();
-    walk(game, me, &mut vec![], &mut out, &mut seen);
-    out
-}
-
-fn replay(world: &Game, sequence: &[usize]) -> Game {
-    let mut game = world.clone();
-    for &i in sequence {
-        game.apply(i);
-    }
-    game
 }
 
 /// Each seat's score minus the best other seat's.
@@ -168,8 +111,6 @@ struct Edge {
     child: Option<usize>,
     visits: u32,
     sum: [f64; MAX_SEATS],
-    /// The position this edge leads to, when already computed (root edges).
-    ready: Option<Game>,
 }
 
 struct Node {
@@ -189,7 +130,6 @@ fn make_node(state: Game) -> Node {
                     child: None,
                     visits: 0,
                     sum: [0.0; MAX_SEATS],
-                    ready: None,
                 })
                 .collect(),
         ),
@@ -200,143 +140,6 @@ fn make_node(state: Game) -> Node {
         player,
         edges,
         visits: 0,
-    }
-}
-
-/// Grow one world's tree from the root position, whose edges are the given clumps. Returns the mean value (from
-/// `me`'s side) of each clump, or None where the clump was never tried.
-fn search_world(
-    world: &Game,
-    me: usize,
-    clump_list: &[Vec<usize>],
-    config: &Config,
-    rng: &mut Rng,
-) -> Vec<Option<f64>> {
-    let mut root = make_node(world.clone());
-    root.edges = clump_list
-        .iter()
-        .map(|sequence| Edge {
-            answer: 0,
-            child: None,
-            visits: 0,
-            sum: [0.0; MAX_SEATS],
-            ready: Some(replay(world, sequence)),
-        })
-        .collect();
-    root.player = me;
-    let mut nodes = vec![root];
-    for _ in 0..config.iterations.max(clump_list.len()) {
-        let mut path: Vec<(usize, usize)> = vec![];
-        let mut at = 0;
-        let value = loop {
-            let node = &nodes[at];
-            if node.edges.is_empty() {
-                let mut end = node.state.clone();
-                roll_out(&mut end, config.rollout, rng);
-                break leaf_value(&end);
-            }
-            let unvisited: Vec<usize> = (0..node.edges.len())
-                .filter(|&e| node.edges[e].child.is_none())
-                .collect();
-            let edge = if !unvisited.is_empty() {
-                unvisited[rng.below(unvisited.len())]
-            } else {
-                let log_n = (node.visits.max(1) as f64).ln();
-                let player = node.player;
-                (0..node.edges.len())
-                    .max_by(|&a, &b| {
-                        let score = |e: usize| {
-                            let edge = &node.edges[e];
-                            edge.sum[player] / edge.visits as f64
-                                + config.exploration * (log_n / edge.visits as f64).sqrt()
-                        };
-                        score(a).total_cmp(&score(b))
-                    })
-                    .unwrap()
-            };
-            path.push((at, edge));
-            match nodes[at].edges[edge].child {
-                Some(child) => at = child,
-                None => {
-                    let state = match nodes[at].edges[edge].ready.take() {
-                        Some(state) => state,
-                        None => {
-                            let mut state = nodes[at].state.clone();
-                            state.apply(nodes[at].edges[edge].answer);
-                            state
-                        }
-                    };
-                    let mut end = state.clone();
-                    roll_out(&mut end, config.rollout, rng);
-                    let value = leaf_value(&end);
-                    nodes.push(make_node(state));
-                    let child = nodes.len() - 1;
-                    nodes[at].edges[edge].child = Some(child);
-                    break value;
-                }
-            }
-        };
-        for (node, edge) in path {
-            nodes[node].visits += 1;
-            let e = &mut nodes[node].edges[edge];
-            e.visits += 1;
-            for (sum, v) in e.sum.iter_mut().zip(value.iter()) {
-                *sum += v;
-            }
-        }
-    }
-    nodes[0]
-        .edges
-        .iter()
-        .map(|e| (e.visits > 0).then(|| e.sum[me] / e.visits as f64))
-        .collect()
-}
-
-/// The first way of searching: compare whole clumps of the searching player's decisions as separate root options
-/// (see [`clumps`]). It favours options that split into many clumps, because the best of many noisy estimates
-/// looks better than one estimate, so [`search`] is the default.
-pub fn search_flat(game: &Game, config: &Config, seed: u64) -> SearchResult {
-    let me = game.pending().expect("a decision is pending").player as usize;
-    let mut clump_list = clumps(game, me);
-    let clumps_found = clump_list.len();
-    if clumps_found > config.max_clumps {
-        clump_list = sample_clumps(clump_list, config.max_clumps, 0, &mut Rng::new(seed ^ 0x5EED));
-    }
-    let worlds = make_worlds(game, me, config.min_worlds, seed);
-    let mut rng = Rng::new(seed ^ 0xA5A5_5A5A);
-    let mut total = vec![0.0; clump_list.len()];
-    let mut count = vec![0u32; clump_list.len()];
-    for world in &worlds {
-        for (i, q) in search_world(world, me, &clump_list, config, &mut rng)
-            .into_iter()
-            .enumerate()
-        {
-            if let Some(q) = q {
-                total[i] += q;
-                count[i] += 1;
-            }
-        }
-    }
-    let options: Vec<RootOption> = clump_list
-        .into_iter()
-        .enumerate()
-        .map(|(i, sequence)| RootOption {
-            sequence,
-            value: if count[i] > 0 {
-                total[i] / count[i] as f64
-            } else {
-                f64::NEG_INFINITY
-            },
-        })
-        .collect();
-    let best = (0..options.len())
-        .max_by(|&a, &b| options[a].value.total_cmp(&options[b].value))
-        .unwrap();
-    SearchResult {
-        options,
-        best,
-        worlds: worlds.len(),
-        clumps_found,
     }
 }
 
@@ -425,13 +228,10 @@ fn world_pass(nodes: &mut Vec<Node>, at: usize, config: &Config, rng: &mut Rng) 
     value
 }
 
-/// The default search. My own decisions up to the first chance event or other player's move form a single tree
+/// Search from the position `game`, where a decision of some player is pending and that player is searching. My own decisions up to the first chance event or other player's move form a single tree
 /// shared by all worlds, searched by UCT, so an option's value is an average over the worlds (and so over the
 /// chance that follows it), not the best of many separate estimates. Past that point each world has its own tree.
 pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
-    if !config.shared_tree {
-        return search_flat(game, config, seed);
-    }
     let me = game.pending().expect("a decision is pending").player as usize;
     let worlds = make_worlds(game, me, config.min_worlds, seed);
     let mut rng = Rng::new(seed ^ 0xA5A5_5A5A);
@@ -556,53 +356,14 @@ pub fn search(game: &Game, config: &Config, seed: u64) -> SearchResult {
         .collect();
     let best = (0..root.edges.len()).max_by_key(|&e| root.edges[e].visits).unwrap();
     SearchResult {
-        clumps_found: options.len(),
         options,
         best,
         worlds: worlds.len(),
     }
 }
 
-/// Choose `budget` of the clumps without letting a crowd of similar ones squeeze out a rare kind: the budget is
-/// shared out evenly among the different answers at decision number `depth` (smaller groups getting all of what
-/// they have and the rest of the budget going to the bigger ones), and each group is then divided the same way
-/// at the next decision. So every action, every bird to play, every habitat for it, and so on, stays represented
-/// however many ways there are to chain brown powers afterwards.
-pub fn sample_clumps(list: Vec<Vec<usize>>, budget: usize, depth: usize, rng: &mut Rng) -> Vec<Vec<usize>> {
-    if list.len() <= budget {
-        return list;
-    }
-    let mut groups: Vec<(Option<usize>, Vec<Vec<usize>>)> = vec![];
-    for clump in list {
-        let key = clump.get(depth).copied();
-        match groups.iter_mut().find(|(k, _)| *k == key) {
-            Some((_, members)) => members.push(clump),
-            None => groups.push((key, vec![clump])),
-        }
-    }
-    if groups.len() == 1 {
-        let (key, mut members) = groups.pop().unwrap();
-        if key.is_none() {
-            rng.shuffle(&mut members);
-            members.truncate(budget);
-            return members;
-        }
-        return sample_clumps(members, budget, depth + 1, rng);
-    }
-    groups.sort_by_key(|(_, members)| members.len());
-    let mut left = budget;
-    let mut out = vec![];
-    let count = groups.len();
-    for (i, (_, members)) in groups.into_iter().enumerate() {
-        let share = left / (count - i);
-        let take = members.len().min(share.max(1)).min(left);
-        left -= take;
-        out.extend(sample_clumps(members, take, depth + 1, rng));
-    }
-    out
-}
-
-/// A bot that searches with [`search`] and plays out the chosen clump before searching again.
+/// A bot that searches with [`search`] and plays out the chosen line (its decisions up to the next chance event or
+/// other player's move) before searching again.
 pub struct MctsBot {
     pub config: Config,
     seed: u64,
